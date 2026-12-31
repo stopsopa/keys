@@ -12,3 +12,5 @@ node_modules
 /keys/*.d.ts
 /demo/vanilla/**/*.js
 /demo/vanilla/**/*.d.ts
+/demo/shared/**/*.js
+/demo/shared/**/*.d.ts
