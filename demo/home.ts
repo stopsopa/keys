@@ -2,7 +2,11 @@
  * Homepage (index.html): table of demos, table of problematic shortcuts and the generator of the attribute.
  * Built by vite. The generator reads keys with the same function the library uses: eventToShortcut().
  */
+import "./lib/ace-web-component.js";
+import type AceEditorComponent from "./lib/ace-web-component.js";
 import "./lib/alert-box.js";
+import { createLocationStore } from "./lib/queryparams/core/locationStore.ts";
+import { createQueryParams } from "./lib/queryparams/core/queryParams.ts";
 import vanillaTabs from "./lib/vanilla-tabs.esm.js";
 import { ATTRIBUTE, detectPlatform, eventToShortcut, parseAttr } from "../keys/keys.ts";
 import { PROBLEMS, findProblems } from "./problems.ts";
@@ -54,7 +58,49 @@ for (const { level, platform, shortcuts, problem } of PROBLEMS) {
   byTestId("problems").append(tr);
 }
 
+// ---- selected tab in the url: ?p=format, ?p=generator, no p = demos ----
+
+// order of the tabs in index.html
+const PAGES = ["demos", "format", "generator"];
+
+const store = createLocationStore(
+  createQueryParams({
+    page: {
+      default: "demos",
+      key: "p",
+      history: "push", // back button returns to the previous tab
+      encode: (value) => value,
+      decode: (value) => (PAGES.includes(value) ? value : "demos"),
+    },
+  }),
+);
+
+const tabs = byTestId("tabs");
+
+function showPage() {
+  const buttons = [...tabs.querySelectorAll("[data-buttons] > *")];
+
+  const index = PAGES.indexOf(store.getParams().page);
+
+  if (!buttons[index].classList.contains("active")) {
+    vanillaTabs.activeByIndex(tabs, index);
+  }
+}
+
 vanillaTabs.autoenable();
+
+showPage();
+
+store.subscribe(showPage);
+
+// registered after the initial tab is shown: only later changes are written to the url
+tabs.addEventListener("vanilla-tabs:change", (event) => {
+  const { index } = (event as CustomEvent<{ index: number }>).detail;
+
+  if (PAGES[index] !== store.getParams().page) {
+    store.setParam("page", PAGES[index]);
+  }
+});
 
 // ---- generator ----
 
@@ -65,7 +111,7 @@ const prefix = byTestId<HTMLInputElement>("gen-prefix");
 const useMod = byTestId<HTMLInputElement>("gen-mod");
 const add = byTestId<HTMLButtonElement>("gen-add");
 const copy = byTestId<HTMLButtonElement>("gen-copy");
-const output = byTestId("gen-output");
+const output = byTestId<AceEditorComponent>("gen-output");
 const error = byTestId("gen-error");
 const warnings = byTestId("gen-warnings");
 
@@ -96,7 +142,8 @@ function refresh() {
 
   capture.value = shortcuts;
 
-  output.textContent = "";
+  let result = "";
+
   error.textContent = "";
 
   if (captured.length > 0) {
@@ -105,13 +152,15 @@ function refresh() {
 
       const escaped = value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
-      output.textContent = `${ATTRIBUTE}="${escaped}"`;
+      result = `${ATTRIBUTE}="${escaped}"`;
     } catch (e) {
       error.textContent = (e as Error).message;
     }
   }
 
-  copy.disabled = output.textContent === "";
+  output.value = result;
+
+  copy.disabled = result === "";
 
   add.disabled = captured.length === 0 || isAppending;
 
@@ -164,7 +213,7 @@ add.addEventListener("click", () => {
 });
 
 copy.addEventListener("click", async () => {
-  await navigator.clipboard.writeText(output.textContent);
+  await navigator.clipboard.writeText(output.value);
 
   copy.textContent = "Copied";
 

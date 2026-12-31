@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { both, clearLog, expectCount, expectLog } from "./helpers.ts";
+import { both, clearLog, expectCount, expectLog, hoverTip } from "./helpers.ts";
 
 both("static", "initial scan, click, alternatives", async (page) => {
   await expectLog(page, [
@@ -50,8 +50,6 @@ both("static", "key held down counts once", async (page) => {
 });
 
 both("static", "tooltip built from the attribute", async (page) => {
-  await page.getByTestId("btn-save").hover();
-
-  await expect(page.locator("#shortcut-tip")).toBeVisible();
+  await hoverTip(page, "btn-save", page.locator("#shortcut-tip"));
   await expect(page.locator("#shortcut-tip")).toHaveText(/^(Alt\+S|⌥ S)$/);
 });

@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Modal - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
     <link rel="stylesheet" href="../lib/popover.css" />
@@ -11,68 +12,113 @@
     <script type="module" src="./modal.js"></script>
   </head>
   <body>
-    <main class="gcp-css">
-      <p>Four buttons, one shortcut: alt+k. Only the topmost open modal gets it.</p>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-page"
-          data-counter="page"
-          data-keybinding="page::alt+k"
-          interestfor="shortcut-tip"
-        >
-          on the page: alt+k
-        </button>
-        page
-        <output data-testid="count-page">0</output>
-        modal
-        <output data-testid="count-modal">0</output>
-        second
-        <output data-testid="count-second">0</output>
-        dialog
-        <output data-testid="count-dialog">0</output>
+    <main class="gcp-css demo">
+      <div class="sections">
+        <p>
+          Four buttons, one shortcut: alt+k. Only the topmost open modal gets it. Modals are opened by shortcuts too:
+          alt+j, inside of it alt+i, native dialog alt+l. Esc closes.
+        </p>
+        <p>
+          page <output data-testid="count-page">0</output> modal <output data-testid="count-modal">0</output> second
+          <output data-testid="count-second">0</output> dialog <output data-testid="count-dialog">0</output>
+        </p>
+        <section data-section="page">
+          <h2>Button on the page</h2>
+
+          <div class="example">
+            <button
+              type="button"
+              data-testid="btn-page"
+              data-counter="page"
+              data-keybinding="page::alt+k"
+              interestfor="shortcut-tip"
+            >
+              on the page: alt+k
+            </button>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="modal">
+          <h2>Modals: popover-modal</h2>
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                class="secondary"
+                data-testid="open-modal"
+                data-keybinding="open-modal::alt+j"
+                interestfor="shortcut-tip"
+              >
+                open modal: alt+j
+              </button>
+            </div>
+            <popover-modal class="gcp-css" data-testid="modal" header="Modal" width="420px">
+              <button
+                type="button"
+                data-testid="btn-modal"
+                data-counter="modal"
+                data-keybinding="modal::alt+k"
+                interestfor="shortcut-tip"
+              >
+                in the modal: alt+k
+              </button>
+              <button
+                type="button"
+                slot="footer"
+                class="secondary"
+                data-testid="open-second"
+                data-keybinding="open-second::alt+i"
+                interestfor="shortcut-tip"
+              >
+                open second: alt+i
+              </button>
+              <button type="button" slot="footer" class="secondary" data-testid="close-modal">close</button>
+            </popover-modal>
+            <popover-modal class="gcp-css" data-testid="second" header="Second modal" width="320px">
+              <button
+                type="button"
+                data-testid="btn-second"
+                data-counter="second"
+                data-keybinding="second::alt+k"
+                interestfor="shortcut-tip"
+              >
+                in the second: alt+k
+              </button>
+              <button type="button" slot="footer" class="secondary" data-testid="close-second">close second</button>
+            </popover-modal>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="dialog">
+          <h2>Native dialog</h2>
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                class="secondary"
+                data-testid="open-dialog"
+                data-keybinding="open-dialog::alt+l"
+                interestfor="shortcut-tip"
+              >
+                open native dialog: alt+l
+              </button>
+            </div>
+            <dialog data-testid="dialog">
+              <button
+                type="button"
+                data-testid="btn-dialog"
+                data-counter="dialog"
+                data-keybinding="dialog::alt+k"
+                interestfor="shortcut-tip"
+              >
+                in the dialog: alt+k
+              </button>
+              <button type="button" class="secondary" data-testid="close-dialog">close dialog</button>
+            </dialog>
+          </div>
+          <div class="code"></div>
+        </section>
       </div>
-      <div class="row">
-        <button type="button" class="secondary" data-testid="open-modal">open modal</button>
-        <button type="button" class="secondary" data-testid="open-dialog">open native dialog</button>
-      </div>
-      <popover-modal class="gcp-css" data-testid="modal" header="Modal" width="420px">
-        <button
-          type="button"
-          data-testid="btn-modal"
-          data-counter="modal"
-          data-keybinding="modal::alt+k"
-          interestfor="shortcut-tip"
-        >
-          in the modal: alt+k
-        </button>
-        <button type="button" slot="footer" class="secondary" data-testid="open-second">open second</button>
-        <button type="button" slot="footer" class="secondary" data-testid="close-modal">close</button>
-      </popover-modal>
-      <popover-modal class="gcp-css" data-testid="second" header="Second modal" width="320px">
-        <button
-          type="button"
-          data-testid="btn-second"
-          data-counter="second"
-          data-keybinding="second::alt+k"
-          interestfor="shortcut-tip"
-        >
-          in the second: alt+k
-        </button>
-        <button type="button" slot="footer" class="secondary" data-testid="close-second">close second</button>
-      </popover-modal>
-      <dialog data-testid="dialog">
-        <button
-          type="button"
-          data-testid="btn-dialog"
-          data-counter="dialog"
-          data-keybinding="dialog::alt+k"
-          interestfor="shortcut-tip"
-        >
-          in the dialog: alt+k
-        </button>
-        <button type="button" class="secondary" data-testid="close-dialog">close dialog</button>
-      </dialog>
     </main>
   </body>
 </html>

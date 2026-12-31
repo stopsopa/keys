@@ -1,7 +1,6 @@
 /** Demo 3: every way of blocking an element, each with a toggle. Twin: demo/react/disabled.tsx */
 import { activate } from "../../keys/keys.ts";
 import { byTestId, mountPage } from "./common.ts";
-import { withLog } from "./shared.ts";
 
 const log = mountPage("disabled");
 
@@ -22,4 +21,18 @@ onToggle("hidden", (checked) => {
   byTestId("hidden").style.display = checked ? "none" : "";
 });
 
-activate(withLog(log.write));
+activate({
+  onCreated(el, _prefix, attrValue) {
+    log.write(`+ created ${el.tagName} ${attrValue}`);
+  },
+  onRemoved(el, _prefix, attrValue) {
+    log.write(`- removed ${el.tagName} ${attrValue}`);
+  },
+  onDetect(el, _prefix, attrValue) {
+    const action = "click";
+
+    log.write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+    return action;
+  },
+});

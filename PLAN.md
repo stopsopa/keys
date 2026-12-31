@@ -270,7 +270,7 @@ Structure copied from the linked projects (`__linked/STOPSOPA__queryParams/index
   shortcut hint on hover `popover-*-tooltip` (never `title`)
 - every interactive element has unique `data-testid`
 
-Homepage tabs:
+Homepage tabs (the selected one is kept in the url: `?p=format`, `?p=generator`, no `p` = Demos):
 
 1. **Demos** - the table with links
 2. **Format** - explanation from section 2: format of the attribute, why macOS and Windows differ
@@ -284,6 +284,12 @@ Homepage tabs:
    3. checkbox "use `mod`": primary modifier of the current platform written as `mod`
    4. button "add alternative": next captured shortcut appended after `|`
    5. output `data-keybinding="..."` + copy button
+
+Demo pages use the full width of a wide screen. Every section is a row of columns: controls | example | "HTML now"
+(live html of the example in `<ace-editor>`, printed again after every change, hover over the example highlights
+its lines). The last row, in the column of the html: real source files of the page (the demo itself with its
+`activate()` and callbacks writing to the log, helpers folded), never snippets written for presentation. The last column has only the event log. Snippets of code are always
+in `<ace-editor>`. Every element with a shortcut has a black tooltip with its current shortcut.
 
 Every demo page has the **event log**: one `<pre data-testid="log">` with raw text, nothing more. One line
 per event, appended as plain text in fixed format:

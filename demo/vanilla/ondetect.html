@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - onDetect - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
     <link rel="stylesheet" href="../lib/popover.css" />
@@ -11,45 +12,82 @@
     <script type="module" src="./ondetect.js"></script>
   </head>
   <body>
-    <main class="gcp-css">
-      <p><code>onDetect</code> decides by the prefix: default click, focus, or nothing at all.</p>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-default"
-          data-counter="default"
-          data-keybinding="default::alt+j"
-          interestfor="shortcut-tip"
-        >
-          click: alt+j
-        </button>
-        <output data-testid="count-default">0</output>
-      </div>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-cancel"
-          data-counter="cancel"
-          data-keybinding="cancel::alt+k"
-          interestfor="shortcut-tip"
-        >
-          cancelled: alt+k
-        </button>
-        <output data-testid="count-cancel">0</output>
-      </div>
-      <div class="input-wrapper">
-        <input type="text" id="focus" placeholder=" " data-testid="input-focus" data-keybinding="focus::alt+i" />
-        <label for="focus">focused by alt+i</label>
-      </div>
-      <h2>Natural Enter</h2>
-      <p>
-        The button gets focus in <code>onCreated</code>, <code>onDetect</code> returns <code>null</code> for it: Enter
-        is handled by the browser.
-      </p>
-      <div class="row">
-        <button type="button" class="secondary" data-testid="natural-toggle">create / remove</button>
-        <div class="box" data-testid="natural-box"></div>
-        <output data-testid="count-natural">0</output>
+    <main class="gcp-css demo">
+      <div class="sections">
+        <p><code>onDetect</code> decides by the prefix: default click, focus, or nothing at all.</p>
+        <section data-section="default">
+          <h2>Click</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-default"
+                data-counter="default"
+                data-keybinding="default::alt+j"
+                interestfor="shortcut-tip"
+              >
+                click: alt+j
+              </button>
+              <output data-testid="count-default">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="cancel">
+          <h2>Cancelled</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-cancel"
+                data-counter="cancel"
+                data-keybinding="cancel::alt+k"
+                interestfor="shortcut-tip"
+              >
+                cancelled: alt+k
+              </button>
+              <output data-testid="count-cancel">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="focus">
+          <h2>Focus</h2>
+
+          <div class="example">
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="focus"
+                placeholder=" "
+                data-testid="input-focus"
+                data-keybinding="focus::alt+i"
+                popovertarget="shortcut-tip"
+                data-popover-hover
+              /><label for="focus">focused by alt+i</label>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="natural">
+          <h2>Natural Enter</h2>
+          <p>
+            The button gets focus in <code>onCreated</code>, <code>onDetect</code> returns <code>null</code> for it:
+            Enter is handled by the browser.
+          </p>
+          <div class="controls">
+            <button type="button" class="secondary" data-testid="natural-toggle">create / remove</button>
+          </div>
+          <div class="example">
+            <div class="row">
+              <div class="box" data-testid="natural-box"></div>
+              <output data-testid="count-natural">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
       </div>
     </main>
   </body>

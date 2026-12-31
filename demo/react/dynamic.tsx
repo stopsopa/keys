@@ -6,11 +6,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { bulkHtml } from "../vanilla/shared.ts";
-import { Control, Page, render, useKeys, useLog } from "./common.tsx";
+import { activate } from "../../keys/keys.ts";
+import { TIP, bulkHtml } from "../vanilla/shared.ts";
+import { Control, Page, Section, render, useLog } from "./common.tsx";
 
 const htmlButton = {
-  __html: '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g">html: alt+g</button>',
+  __html:
+    '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g" interestfor="shortcut-tip">html: alt+g</button>',
 };
 
 const empty = { __html: "" };
@@ -19,7 +21,7 @@ const bulk = { __html: bulkHtml() };
 
 function Button({ name, shortcut }: { name: string; shortcut: string }) {
   return (
-    <button type="button" data-testid={`btn-${name}`} data-keybinding={`${name}::${shortcut}`}>
+    <button type="button" data-testid={`btn-${name}`} data-keybinding={`${name}::${shortcut}`} interestfor={TIP}>
       {name}: {shortcut}
     </button>
   );
@@ -71,7 +73,28 @@ function Dynamic() {
   const [inB, setInB] = useState(false);
   const [isBulk, setIsBulk] = useState(false);
 
-  useKeys(log);
+  const { write, clear } = log;
+
+  useEffect(() => {
+    // StrictMode (dev) runs effects twice: without it every "created" would be in the log two times
+    clear();
+
+    return activate({
+      onCreated(el, _prefix, attrValue) {
+        write(`+ created ${el.tagName} ${attrValue}`);
+      },
+      onRemoved(el, _prefix, attrValue) {
+        write(`- removed ${el.tagName} ${attrValue}`);
+      },
+      onDetect(el, _prefix, attrValue) {
+        const action = "click";
+
+        write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+        return action;
+      },
+    });
+  }, [write, clear]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -92,91 +115,144 @@ function Dynamic() {
       <p>
         Last pressed: <output data-testid="last">{last}</output>
       </p>
-      <h2>Attribute on an existing button</h2>
-      <div className="row">
-        <button type="button" data-testid="btn-attr" data-keybinding={attr}>
+      <Section
+        name="attr"
+        title="Attribute on an existing button"
+        controls={
+          <>
+            <Control id="attr-add" onClick={() => setAttr("attr::alt+a")}>
+              add
+            </Control>
+            <Control id="attr-change" onClick={() => setAttr("attr::alt+b")}>
+              change
+            </Control>
+            <Control id="attr-remove" onClick={() => setAttr(undefined)}>
+              remove
+            </Control>
+          </>
+        }
+      >
+        <button type="button" data-testid="btn-attr" data-keybinding={attr} interestfor={TIP}>
           attribute: alt+a / alt+b
         </button>
-        <Control id="attr-add" onClick={() => setAttr("attr::alt+a")}>
-          add
-        </Control>
-        <Control id="attr-change" onClick={() => setAttr("attr::alt+b")}>
-          change
-        </Control>
-        <Control id="attr-remove" onClick={() => setAttr(undefined)}>
-          remove
-        </Control>
-      </div>
-      <h2>Conditional rendering</h2>
-      <div className="row">
-        <Control id="append-add" onClick={() => setAppended(true)}>
-          render
-        </Control>
-        <Control id="append-remove" onClick={() => setAppended(false)}>
-          remove
-        </Control>
+      </Section>
+      <Section
+        name="append"
+        title="Conditional rendering"
+        controls={
+          <>
+            <Control id="append-add" onClick={() => setAppended(true)}>
+              render
+            </Control>
+            <Control id="append-remove" onClick={() => setAppended(false)}>
+              remove
+            </Control>
+          </>
+        }
+      >
         <div className="box">{appended && <Button name="append" shortcut="alt+c" />}</div>
-      </div>
-      <h2>dangerouslySetInnerHTML</h2>
-      <div className="row">
-        <Control id="html-add" onClick={() => setHtml(true)}>
-          set
-        </Control>
-        <Control id="html-remove" onClick={() => setHtml(false)}>
-          empty
-        </Control>
+      </Section>
+      <Section
+        name="html"
+        title="dangerouslySetInnerHTML"
+        controls={
+          <>
+            <Control id="html-add" onClick={() => setHtml(true)}>
+              set
+            </Control>
+            <Control id="html-remove" onClick={() => setHtml(false)}>
+              empty
+            </Control>
+          </>
+        }
+      >
         <div className="box" dangerouslySetInnerHTML={html ? htmlButton : empty} />
-      </div>
-      <h2>Whole component</h2>
-      <div className="row">
-        <Control id="wrap-add" onClick={() => setWrapped(true)}>
-          mount
-        </Control>
-        <Control id="wrap-remove" onClick={() => setWrapped(false)}>
-          unmount
-        </Control>
+      </Section>
+      <Section
+        name="wrap"
+        title="Whole component"
+        controls={
+          <>
+            <Control id="wrap-add" onClick={() => setWrapped(true)}>
+              mount
+            </Control>
+            <Control id="wrap-remove" onClick={() => setWrapped(false)}>
+              unmount
+            </Control>
+          </>
+        }
+      >
         <div className="box">{wrapped && <Wrapper />}</div>
-      </div>
-      <h2>List with keys</h2>
-      <div className="row">
-        <Control id="list-add" onClick={() => setItems(({ next, ids }) => ({ next: next + 1, ids: [...ids, next] }))}>
-          add item
-        </Control>
-        <Control id="list-remove" onClick={() => setItems(({ next, ids }) => ({ next, ids: ids.slice(1) }))}>
-          remove first
-        </Control>
+      </Section>
+      <Section
+        name="list"
+        title="List with keys"
+        controls={
+          <>
+            <Control
+              id="list-add"
+              onClick={() => setItems(({ next, ids }) => ({ next: next + 1, ids: [...ids, next] }))}
+            >
+              add item
+            </Control>
+            <Control id="list-remove" onClick={() => setItems(({ next, ids }) => ({ next, ids: ids.slice(1) }))}>
+              remove first
+            </Control>
+          </>
+        }
+      >
         <div className="box">
           {items.ids.map((id) => (
             <Button key={id} name={`item-${id}`} shortcut="alt+8" />
           ))}
         </div>
-      </div>
-      <h2>Different key: element replaced</h2>
-      <div className="row">
-        <Control id="replace" onClick={() => setIsTwo(!isTwo)}>
-          replace
-        </Control>
+      </Section>
+      <Section
+        name="replace"
+        title="Different key: element replaced"
+        controls={
+          <>
+            <Control id="replace" onClick={() => setIsTwo(!isTwo)}>
+              replace
+            </Control>
+          </>
+        }
+      >
         {isTwo ? <Button key="two" name="two" shortcut="alt+2" /> : <Button key="one" name="one" shortcut="alt+1" />}
-      </div>
-      <h2>Move to another parent (no events)</h2>
-      <div className="row">
-        <Control id="move" onClick={() => setInB(!inB)}>
-          move
-        </Control>
-        <Movable inB={inB}>
-          <Button name="move" shortcut="alt+m" />
-        </Movable>
-      </div>
-      <h2>Bulk</h2>
-      <div className="row">
-        <Control id="bulk-add" onClick={() => setIsBulk(true)}>
-          add 1000 in a wrapper
-        </Control>
-        <Control id="bulk-remove" onClick={() => setIsBulk(false)}>
-          remove wrapper
-        </Control>
-      </div>
-      <div className="wrapper">{isBulk && <div dangerouslySetInnerHTML={bulk} />}</div>
+      </Section>
+      <Section
+        name="move"
+        title="Move to another parent (no events)"
+        controls={
+          <>
+            <Control id="move" onClick={() => setInB(!inB)}>
+              move
+            </Control>
+          </>
+        }
+      >
+        <div className="row">
+          <Movable inB={inB}>
+            <Button name="move" shortcut="alt+m" />
+          </Movable>
+        </div>
+      </Section>
+      <Section
+        name="bulk"
+        title="Bulk"
+        controls={
+          <>
+            <Control id="bulk-add" onClick={() => setIsBulk(true)}>
+              add 1000 in a wrapper
+            </Control>
+            <Control id="bulk-remove" onClick={() => setIsBulk(false)}>
+              remove wrapper
+            </Control>
+          </>
+        }
+      >
+        <div className="wrapper">{isBulk && <div dangerouslySetInnerHTML={bulk} />}</div>
+      </Section>
     </Page>
   );
 }

@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - keyboard shortcuts declared in the DOM</title>
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <link rel="stylesheet" href="./demo/lib/gcp-css.css" />
     <link rel="stylesheet" href="./demo/lib/vanilla-tabs.css" />
     <link rel="stylesheet" href="./demo/demo.css" />
@@ -15,7 +16,7 @@
         Keyboard shortcuts declared in the DOM: <code>&lt;button data-keybinding="save::mod+s"&gt;</code>.
         <a href="https://github.com/stopsopa/keys" data-testid="link-github">GitHub</a>
       </p>
-      <div data-vanilla-tabs>
+      <div data-vanilla-tabs data-testid="tabs">
         <div data-buttons>
           <button type="button" class="active" data-testid="tab-demos">Demos</button>
           <button type="button" data-testid="tab-format">Format</button>
@@ -37,202 +38,240 @@
             </table>
           </div>
           <div>
-            <h2>Format of the attribute</h2>
-            <pre>
-[&lt;prefix&gt;::]&lt;shortcut&gt;[|&lt;shortcut&gt;...]
+            <div class="blocks">
+              <section>
+                <h2>Format of the attribute</h2>
+                <ace-editor lang="html" readonly
+                  ><script type="ace">
 
-data-keybinding="mod+h"
-data-keybinding="mod+h|alt+5"
-data-keybinding="anything we want ::mod+h|alt+5"</pre>
-            <ul>
-              <li>
-                prefix: everything before the first <code>::</code>, a label for logs, tests and decisions in
-                <code>onDetect</code>
-              </li>
-              <li><code>|</code> separates alternative shortcuts of the same element</li>
-              <li><code>+</code> joins zero or more modifiers and exactly one key</li>
-              <li>case, order of modifiers and whitespace around symbols don't matter</li>
-            </ul>
-            <h2>Modifiers</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>symbol</th>
-                  <th>macOS</th>
-                  <th>Windows / Linux</th>
-                  <th>purpose</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>meta</code></td>
-                  <td>⌘ Command</td>
-                  <td>⊞ Windows</td>
-                  <td>operating system modifier</td>
-                </tr>
-                <tr>
-                  <td><code>ctrl</code></td>
-                  <td>⌃ Control</td>
-                  <td>Ctrl</td>
-                  <td>control modifier</td>
-                </tr>
-                <tr>
-                  <td><code>alt</code></td>
-                  <td>⌥ Option</td>
-                  <td>Alt</td>
-                  <td>alternative modifier</td>
-                </tr>
-                <tr>
-                  <td><code>shift</code></td>
-                  <td>⇧ Shift</td>
-                  <td>Shift</td>
-                  <td>shift modifier</td>
-                </tr>
-                <tr>
-                  <td><code>mod</code></td>
-                  <td>⌘ Command</td>
-                  <td>Ctrl</td>
-                  <td>platform independent primary modifier</td>
-                </tr>
-              </tbody>
-            </table>
-            <h2>What does mod solve</h2>
-            <p>
-              The same action has a different shortcut on each platform: Cmd+S on macOS, Ctrl+S on Windows and Linux.
-              Without <code>mod</code> both have to be written, and both work everywhere:
-            </p>
-            <pre>
-&lt;button data-keybinding="meta+s|ctrl+s"&gt;Save&lt;/button&gt;
-&lt;button data-keybinding="mod+s"&gt;Save&lt;/button&gt;</pre>
-            <table>
-              <thead>
-                <tr>
-                  <th>platform</th>
-                  <th><code>mod+s</code> becomes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>macOS</td>
-                  <td><code>meta+s</code></td>
-                </tr>
-                <tr>
-                  <td>Windows, Linux</td>
-                  <td><code>ctrl+s</code></td>
-                </tr>
-              </tbody>
-            </table>
-            <h2>Keys</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>group</th>
-                  <th>symbols</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>letters</td>
-                  <td><code>a</code> - <code>z</code></td>
-                </tr>
-                <tr>
-                  <td>digits</td>
-                  <td><code>0</code> - <code>9</code></td>
-                </tr>
-                <tr>
-                  <td>function</td>
-                  <td><code>f1</code> - <code>f12</code></td>
-                </tr>
-                <tr>
-                  <td>arrows</td>
-                  <td><code>up down left right</code></td>
-                </tr>
-                <tr>
-                  <td>navigation</td>
-                  <td><code>home end pageup pagedown</code></td>
-                </tr>
-                <tr>
-                  <td>editing</td>
-                  <td><code>enter escape tab space backspace delete insert</code></td>
-                </tr>
-                <tr>
-                  <td>punctuation</td>
-                  <td>
-                    <code
-                      >minus equal comma period slash backslash semicolon quote backquote bracketleft bracketright</code
-                    >
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              Keys are matched by physical position (<code>event.code</code>), so <code>alt+5</code> works also where
-              Option+5 types another character.
-            </p>
-            <h2>Validation</h2>
-            <p>An invalid value throws immediately, the message names the symbol, the value and the element:</p>
-            <ul>
-              <li>symbol which is not on the lists above</li>
-              <li>no key (<code>mod+shift</code>) or two keys (<code>a+b</code>)</li>
-              <li>repeated modifier, also <code>mod</code> together with <code>ctrl</code> or <code>meta</code></li>
-              <li>empty shortcut (<code>a||b</code>, <code>|</code> at the end)</li>
-            </ul>
-            <h2>Problematic shortcuts</h2>
-            <p>
-              Valid for the library, but they don't work or do harm. Safe choice: <code>alt+&lt;key&gt;</code>,
-              <code>ctrl+shift+&lt;key&gt;</code> and <code>mod+shift+&lt;key&gt;</code> outside of this table, plain
-              letters on pages without text inputs.
-            </p>
-            <table>
-              <thead>
-                <tr>
-                  <th>level</th>
-                  <th>platform</th>
-                  <th>shortcuts</th>
-                  <th>problem</th>
-                </tr>
-              </thead>
-              <tbody data-testid="problems"></tbody>
-            </table>
-            <h2>Web components and shadow DOM</h2>
-            <p>Elements inside of a shadow root are <strong>not tracked by default</strong>. Slotted elements are.</p>
-            <pre>activate({ roots: [document.querySelector("my-component").shadowRoot] });</pre>
-            <p>
-              Works with open shadow roots, or when the component hands its root over. Root created after
-              <code>activate()</code>: deactivate and activate again. See the demo
-              <a href="./demo/vanilla/webcomponents.html" data-testid="format-webcomponents">web components</a>.
-            </p>
+                    [<prefix>::]<shortcut>[|<shortcut>...]
+
+                    data-keybinding="mod+h"
+                    data-keybinding="mod+h|alt+5"
+                    data-keybinding="anything we want ::mod+h|alt+5"
+                  </script></ace-editor
+                >
+                <ul>
+                  <li>
+                    prefix: everything before the first <code>::</code>, a label for logs, tests and decisions in
+                    <code>onDetect</code>
+                  </li>
+                  <li><code>|</code> separates alternative shortcuts of the same element</li>
+                  <li><code>+</code> joins zero or more modifiers and exactly one key</li>
+                  <li>case, order of modifiers and whitespace around symbols don't matter</li>
+                </ul>
+              </section>
+              <section>
+                <h2>Modifiers</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>symbol</th>
+                      <th>macOS</th>
+                      <th>Windows / Linux</th>
+                      <th>purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>meta</code></td>
+                      <td>⌘ Command</td>
+                      <td>⊞ Windows</td>
+                      <td>operating system modifier</td>
+                    </tr>
+                    <tr>
+                      <td><code>ctrl</code></td>
+                      <td>⌃ Control</td>
+                      <td>Ctrl</td>
+                      <td>control modifier</td>
+                    </tr>
+                    <tr>
+                      <td><code>alt</code></td>
+                      <td>⌥ Option</td>
+                      <td>Alt</td>
+                      <td>alternative modifier</td>
+                    </tr>
+                    <tr>
+                      <td><code>shift</code></td>
+                      <td>⇧ Shift</td>
+                      <td>Shift</td>
+                      <td>shift modifier</td>
+                    </tr>
+                    <tr>
+                      <td><code>mod</code></td>
+                      <td>⌘ Command</td>
+                      <td>Ctrl</td>
+                      <td>platform independent primary modifier</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <section>
+                <h2>What does mod solve</h2>
+                <p>
+                  The same action has a different shortcut on each platform: Cmd+S on macOS, Ctrl+S on Windows and
+                  Linux. Without <code>mod</code> both have to be written, and both work everywhere:
+                </p>
+                <ace-editor lang="html" readonly
+                  ><script type="ace">
+
+                    <button data-keybinding="meta+s|ctrl+s">Save</button>
+                    <button data-keybinding="mod+s">Save</button>
+                  </script></ace-editor
+                >
+                <table>
+                  <thead>
+                    <tr>
+                      <th>platform</th>
+                      <th><code>mod+s</code> becomes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>macOS</td>
+                      <td><code>meta+s</code></td>
+                    </tr>
+                    <tr>
+                      <td>Windows, Linux</td>
+                      <td><code>ctrl+s</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <section>
+                <h2>Keys</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>group</th>
+                      <th>symbols</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>letters</td>
+                      <td><code>a</code> - <code>z</code></td>
+                    </tr>
+                    <tr>
+                      <td>digits</td>
+                      <td><code>0</code> - <code>9</code></td>
+                    </tr>
+                    <tr>
+                      <td>function</td>
+                      <td><code>f1</code> - <code>f12</code></td>
+                    </tr>
+                    <tr>
+                      <td>arrows</td>
+                      <td><code>up down left right</code></td>
+                    </tr>
+                    <tr>
+                      <td>navigation</td>
+                      <td><code>home end pageup pagedown</code></td>
+                    </tr>
+                    <tr>
+                      <td>editing</td>
+                      <td><code>enter escape tab space backspace delete insert</code></td>
+                    </tr>
+                    <tr>
+                      <td>punctuation</td>
+                      <td>
+                        <code
+                          >minus equal comma period slash backslash semicolon quote backquote bracketleft
+                          bracketright</code
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p>
+                  Keys are matched by physical position (<code>event.code</code>), so <code>alt+5</code> works also
+                  where Option+5 types another character.
+                </p>
+              </section>
+              <section>
+                <h2>Validation</h2>
+                <p>An invalid value throws immediately, the message names the symbol, the value and the element:</p>
+                <ul>
+                  <li>symbol which is not on the lists above</li>
+                  <li>no key (<code>mod+shift</code>) or two keys (<code>a+b</code>)</li>
+                  <li>repeated modifier, also <code>mod</code> together with <code>ctrl</code> or <code>meta</code></li>
+                  <li>empty shortcut (<code>a||b</code>, <code>|</code> at the end)</li>
+                </ul>
+              </section>
+              <section class="wide">
+                <h2>Problematic shortcuts</h2>
+                <p>
+                  Valid for the library, but they don't work or do harm. Safe choice: <code>alt+&lt;key&gt;</code>,
+                  <code>ctrl+shift+&lt;key&gt;</code> and <code>mod+shift+&lt;key&gt;</code> outside of this table,
+                  plain letters on pages without text inputs.
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>level</th>
+                      <th>platform</th>
+                      <th>shortcuts</th>
+                      <th>problem</th>
+                    </tr>
+                  </thead>
+                  <tbody data-testid="problems"></tbody>
+                </table>
+              </section>
+              <section>
+                <h2>Web components and shadow DOM</h2>
+                <p>
+                  Elements inside of a shadow root are <strong>not tracked by default</strong>. Slotted elements are.
+                </p>
+                <ace-editor lang="javascript" readonly
+                  ><script type="ace">
+                    activate({ roots: [document.querySelector("my-component").shadowRoot] });
+                  </script></ace-editor
+                >
+                <p>
+                  Works with open shadow roots, or when the component hands its root over. Root created after
+                  <code>activate()</code>: deactivate and activate again. See the demo
+                  <a href="./demo/vanilla/webcomponents.html" data-testid="format-webcomponents">web components</a>.
+                </p>
+              </section>
+            </div>
           </div>
           <div>
-            <h2>Generator</h2>
-            <div class="input-wrapper">
-              <input
-                type="text"
-                id="gen-capture"
-                readonly
-                placeholder="press the keys"
-                data-testid="gen-capture"
-                aria-describedby="gen-capture-helper"
-              />
-              <label for="gen-capture">Press shortcut here</label>
-              <div class="helper-text" id="gen-capture-helper">Tab is not captured: it leaves the field</div>
+            <div class="blocks">
+              <section>
+                <h2>Generator</h2>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="gen-capture"
+                    readonly
+                    placeholder="press the keys"
+                    data-testid="gen-capture"
+                    aria-describedby="gen-capture-helper"
+                  />
+                  <label for="gen-capture">Press shortcut here</label>
+                  <div class="helper-text" id="gen-capture-helper">Tab is not captured: it leaves the field</div>
+                </div>
+                <div class="input-wrapper">
+                  <input type="text" id="gen-prefix" placeholder=" " data-testid="gen-prefix" />
+                  <label for="gen-prefix">Prefix (optional)</label>
+                </div>
+                <div class="option-row">
+                  <div><input type="checkbox" id="gen-mod" data-testid="gen-mod" /></div>
+                  <div>
+                    <label for="gen-mod">Use mod</label>
+                    <div class="helper-text">Primary modifier of this platform written as mod</div>
+                  </div>
+                </div>
+                <button type="button" class="secondary" data-testid="gen-add">Add alternative</button>
+              </section>
+              <section>
+                <h2>Result</h2>
+                <ace-editor lang="html" readonly data-testid="gen-output"></ace-editor>
+                <p class="error-text" data-testid="gen-error"></p>
+                <button type="button" data-testid="gen-copy">Copy</button>
+                <div data-testid="gen-warnings"></div>
+              </section>
             </div>
-            <div class="input-wrapper">
-              <input type="text" id="gen-prefix" placeholder=" " data-testid="gen-prefix" />
-              <label for="gen-prefix">Prefix (optional)</label>
-            </div>
-            <div class="option-row">
-              <div><input type="checkbox" id="gen-mod" data-testid="gen-mod" /></div>
-              <div>
-                <label for="gen-mod">Use mod</label>
-                <div class="helper-text">Primary modifier of this platform written as mod</div>
-              </div>
-            </div>
-            <button type="button" class="secondary" data-testid="gen-add">Add alternative</button>
-            <pre class="log" data-testid="gen-output"></pre>
-            <p class="error-text" data-testid="gen-error"></p>
-            <button type="button" data-testid="gen-copy">Copy</button>
-            <div data-testid="gen-warnings"></div>
           </div>
         </div>
       </div>

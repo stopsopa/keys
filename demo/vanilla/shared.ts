@@ -1,11 +1,9 @@
 /**
  * Everything both flavours of the demos (vanilla and React) have to do in the same way: list of demos,
- * format of the event log, texts. One e2e spec runs against both twins, so these must not drift apart.
+ * texts, bulk html. One e2e spec runs against both twins, so these must not drift apart.
  *
  * It lives in demo/vanilla because this directory is transpiled for the browser. React pages import it too.
  */
-import type { ActivateOptions } from "../../keys/keys.ts";
-
 export const DEMOS = [
   { id: "static", title: "Static", what: "buttons and links present in the html from the start" },
   { id: "dynamic", title: "Dynamic", what: "elements created, changed, moved and destroyed in different ways" },
@@ -28,47 +26,10 @@ export const BULK = 1000;
 export function bulkHtml(): string {
   const buttons = Array.from(
     { length: BULK },
-    (_, i) => `<button type="button" data-keybinding="bulk-${i}::alt+9">${i}</button>`,
+    (_, i) => `<button type="button" data-keybinding="bulk-${i}::alt+9" interestfor="${TIP}">${i}</button>`,
   );
 
   return `<div><div>${buttons.join("")}</div></div>`;
-}
-
-/** callbacks of the demo + a line of the event log for each of them (format: PLAN.md section 5) */
-export function withLog(write: (line: string) => void, options: ActivateOptions = {}): ActivateOptions {
-  return {
-    ...options,
-    onCreated(el, prefix, attrValue, ctx) {
-      write(`+ created ${el.tagName} ${attrValue}`);
-
-      options.onCreated?.(el, prefix, attrValue, ctx);
-    },
-    onRemoved(el, prefix, attrValue, ctx) {
-      write(`- removed ${el.tagName} ${attrValue}`);
-
-      options.onRemoved?.(el, prefix, attrValue, ctx);
-    },
-    onDetect(el, prefix, attrValue, ctx) {
-      const action = options.onDetect ? options.onDetect(el, prefix, attrValue, ctx) : "click";
-
-      write(`> detect  ${el.tagName} ${attrValue} -> ${action ?? null}`);
-
-      return action;
-    },
-  };
-}
-
-/** demo 4: what onDetect returns, by the prefix */
-export function decide(prefix: string | null) {
-  if (prefix === "focus") {
-    return "focus";
-  }
-
-  if (prefix === "cancel" || prefix === "natural") {
-    return null;
-  }
-
-  return "click";
 }
 
 export type Press = { field: string; text: string; registered: boolean };
@@ -79,7 +40,8 @@ export function describePress(event: KeyboardEvent, detected: boolean): Press | 
 
   const isAltK = event.code === "KeyK" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
-  if (event.repeat || !(isH || isAltK)) {
+  // the code editors of the page are not a part of the demo
+  if (event.repeat || !(isH || isAltK) || document.activeElement?.localName === "ace-editor") {
     return null;
   }
 

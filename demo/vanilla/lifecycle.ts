@@ -1,7 +1,6 @@
 /** Demo 8: activate, deactivate, error of the second activate. Twin: demo/react/lifecycle.tsx */
 import { activate } from "../../keys/keys.ts";
 import { byTestId, mountPage, onClick } from "./common.ts";
-import { withLog } from "./shared.ts";
 
 const log = mountPage("lifecycle");
 
@@ -14,7 +13,21 @@ function show(state: string, error = "") {
 
 function start() {
   try {
-    deactivate = activate(withLog(log.write));
+    deactivate = activate({
+      onCreated(el, _prefix, attrValue) {
+        log.write(`+ created ${el.tagName} ${attrValue}`);
+      },
+      onRemoved(el, _prefix, attrValue) {
+        log.write(`- removed ${el.tagName} ${attrValue}`);
+      },
+      onDetect(el, _prefix, attrValue) {
+        const action = "click";
+
+        log.write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+        return action;
+      },
+    });
 
     show("active");
   } catch (error) {

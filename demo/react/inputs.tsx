@@ -2,20 +2,12 @@
 import { useEffect, useState } from "react";
 
 import "../lib/alert-box.js";
-import type { ActivateOptions } from "../../keys/keys.ts";
+import { activate } from "../../keys/keys.ts";
 import { describePress } from "../vanilla/shared.ts";
 import type { Press } from "../vanilla/shared.ts";
-import { Count, KeyButton, Page, render, useCounts, useKeys, useLog } from "./common.tsx";
+import { Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 let detected = false;
-
-const options: ActivateOptions = {
-  onDetect() {
-    detected = true;
-
-    return "click";
-  },
-};
 
 function Status({ field, presses }: { field: string; presses: Record<string, Press> }) {
   const press = presses[field];
@@ -34,7 +26,30 @@ function Inputs() {
 
   const [presses, setPresses] = useState<Record<string, Press>>({});
 
-  useKeys(log, options);
+  const { write, clear } = log;
+
+  useEffect(() => {
+    // StrictMode (dev) runs effects twice: without it every "created" would be in the log two times
+    clear();
+
+    return activate({
+      onCreated(el, _prefix, attrValue) {
+        write(`+ created ${el.tagName} ${attrValue}`);
+      },
+      onRemoved(el, _prefix, attrValue) {
+        write(`- removed ${el.tagName} ${attrValue}`);
+      },
+      onDetect(el, _prefix, attrValue) {
+        detected = true;
+
+        const action = "click";
+
+        write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+        return action;
+      },
+    });
+  }, [write, clear]);
 
   useEffect(() => {
     const onKeydown = (event: KeyboardEvent) => {
@@ -59,52 +74,56 @@ function Inputs() {
         Focus one of the fields and press <kbd>h</kbd>, then <kbd>alt+k</kbd>. In a field where you type, shortcuts
         without ctrl, meta or alt are ignored. The others work everywhere.
       </alert-box>
-      <div className="row">
-        <KeyButton name="h" keybinding="plain::h" counts={counts}>
-          h
-        </KeyButton>
-        <Count name="h" counts={counts} />
-        <KeyButton name="altk" keybinding="modified::alt+k" counts={counts}>
-          alt+k
-        </KeyButton>
-        <Count name="altk" counts={counts} />
-      </div>
-      <div className="field" data-field="input">
-        <div className="input-wrapper">
-          <input type="text" id="field-input" placeholder=" " data-testid="field-input" />
-          <label htmlFor="field-input">input</label>
+      <Section name="buttons" title="Buttons">
+        <div className="row">
+          <KeyButton name="h" keybinding="plain::h" counts={counts}>
+            h
+          </KeyButton>
+          <Count name="h" counts={counts} />
+          <KeyButton name="altk" keybinding="modified::alt+k" counts={counts}>
+            alt+k
+          </KeyButton>
+          <Count name="altk" counts={counts} />
         </div>
-        <Status field="input" presses={presses} />
-      </div>
-      <div className="field" data-field="textarea">
-        <div className="input-wrapper">
-          <textarea id="field-textarea" placeholder=" " data-testid="field-textarea" />
-          <label htmlFor="field-textarea">textarea</label>
+      </Section>
+      <Section name="fields" title="Fields">
+        <div className="field" data-field="input">
+          <div className="input-wrapper">
+            <input type="text" id="field-input" placeholder=" " data-testid="field-input" />
+            <label htmlFor="field-input">input</label>
+          </div>
+          <Status field="input" presses={presses} />
         </div>
-        <Status field="textarea" presses={presses} />
-      </div>
-      <div className="field" data-field="contenteditable">
-        <div
-          contentEditable
-          suppressContentEditableWarning
-          role="textbox"
-          aria-label="contenteditable"
-          data-testid="field-contenteditable"
-        >
-          contenteditable
+        <div className="field" data-field="textarea">
+          <div className="input-wrapper">
+            <textarea id="field-textarea" placeholder=" " data-testid="field-textarea" />
+            <label htmlFor="field-textarea">textarea</label>
+          </div>
+          <Status field="textarea" presses={presses} />
         </div>
-        <Status field="contenteditable" presses={presses} />
-      </div>
-      <div className="field" data-field="div">
-        <div tabIndex={0} data-testid="field-div">
-          focusable div
+        <div className="field" data-field="contenteditable">
+          <div
+            contentEditable
+            suppressContentEditableWarning
+            role="textbox"
+            aria-label="contenteditable"
+            data-testid="field-contenteditable"
+          >
+            contenteditable
+          </div>
+          <Status field="contenteditable" presses={presses} />
         </div>
-        <Status field="div" presses={presses} />
-      </div>
-      <div className="field">
-        <div>the page, nothing focused</div>
-        <Status field="page" presses={presses} />
-      </div>
+        <div className="field" data-field="div">
+          <div tabIndex={0} data-testid="field-div">
+            focusable div
+          </div>
+          <Status field="div" presses={presses} />
+        </div>
+        <div className="field">
+          <div>the page, nothing focused</div>
+          <Status field="page" presses={presses} />
+        </div>
+      </Section>
     </Page>
   );
 }

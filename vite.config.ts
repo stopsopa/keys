@@ -36,7 +36,7 @@ export default defineConfig({
     strictPort: true,
     watch: {
       // __linked/ holds symlinks to other repositories: the watcher follows symlinks, without this it crawls all of them
-      ignored: ["**/__linked/**", "**/dist/**", "**/var/**"],
+      ignored: ["**/__linked/**", "**/dist/**", "**/var/**", "**/build/**", "**/cdn/**"],
     },
   },
   optimizeDeps: {

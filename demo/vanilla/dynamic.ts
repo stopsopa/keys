@@ -4,7 +4,7 @@
  */
 import { activate } from "../../keys/keys.ts";
 import { byTestId, mountPage, onClick } from "./common.ts";
-import { bulkHtml, withLog } from "./shared.ts";
+import { TIP, bulkHtml } from "./shared.ts";
 
 const log = mountPage("dynamic");
 
@@ -14,6 +14,7 @@ function button(name: string, shortcut: string): HTMLButtonElement {
   el.type = "button";
   el.textContent = `${name}: ${shortcut}`;
   el.dataset.testid = `btn-${name}`;
+  el.setAttribute("interestfor", TIP);
   el.dataset.keybinding = `${name}::${shortcut}`;
 
   return el;
@@ -40,7 +41,7 @@ onClick("append-remove", () => appended.remove());
 
 onClick("html-add", () => {
   byTestId("html-box").innerHTML =
-    '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g">html: alt+g</button>';
+    '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g" interestfor="shortcut-tip">html: alt+g</button>';
 });
 onClick("html-remove", () => {
   byTestId("html-box").innerHTML = "";
@@ -85,4 +86,18 @@ onClick("bulk-add", () => {
 });
 onClick("bulk-remove", () => byTestId("bulk-box").firstElementChild?.remove());
 
-activate(withLog(log.write));
+activate({
+  onCreated(el, _prefix, attrValue) {
+    log.write(`+ created ${el.tagName} ${attrValue}`);
+  },
+  onRemoved(el, _prefix, attrValue) {
+    log.write(`- removed ${el.tagName} ${attrValue}`);
+  },
+  onDetect(el, _prefix, attrValue) {
+    const action = "click";
+
+    log.write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+    return action;
+  },
+});

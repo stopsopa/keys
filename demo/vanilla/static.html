@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Static - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
     <link rel="stylesheet" href="../lib/popover.css" />
@@ -11,56 +12,85 @@
     <script type="module" src="./static.js"></script>
   </head>
   <body>
-    <main class="gcp-css">
-      <p>Everything below is in the html from the start. Press a shortcut: the element gets clicked.</p>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-save"
-          data-counter="save"
-          data-keybinding="save::alt+s"
-          interestfor="shortcut-tip"
-        >
-          Save: alt+s
-        </button>
-        <output data-testid="count-save">0</output>
-      </div>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-multi"
-          data-counter="multi"
-          data-keybinding="two alternatives ::Shift + Ctrl + 8 | alt+5"
-          interestfor="shortcut-tip"
-        >
-          Alternatives: alt+5 or ctrl+shift+8
-        </button>
-        <output data-testid="count-multi">0</output>
-      </div>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-plain"
-          data-counter="plain"
-          data-keybinding="g"
-          interestfor="shortcut-tip"
-        >
-          No prefix, no modifier: g
-        </button>
-        <output data-testid="count-plain">0</output>
-      </div>
-      <div class="row">
-        <a
-          href="#pressed"
-          data-testid="link"
-          data-counter="link"
-          data-keybinding="link::alt+l"
-          interestfor="shortcut-tip"
-          >Link: alt+l</a
-        >
-        <output data-testid="count-link">0</output>
-        hash:
-        <output data-testid="hash"></output>
+    <main class="gcp-css demo">
+      <div class="sections">
+        <p>Everything below is in the html from the start. Press a shortcut: the element gets clicked.</p>
+        <section data-section="save">
+          <h2>Prefix and shortcut</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-save"
+                data-counter="save"
+                data-keybinding="save::alt+s"
+                interestfor="shortcut-tip"
+              >
+                Save: alt+s
+              </button>
+              <output data-testid="count-save">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="multi">
+          <h2>Alternatives</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-multi"
+                data-counter="multi"
+                data-keybinding="two alternatives ::Shift + Ctrl + 8 | alt+5"
+                interestfor="shortcut-tip"
+              >
+                Alternatives: alt+5 or ctrl+shift+8
+              </button>
+              <output data-testid="count-multi">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="plain">
+          <h2>No prefix, no modifier</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-plain"
+                data-counter="plain"
+                data-keybinding="g"
+                interestfor="shortcut-tip"
+              >
+                g
+              </button>
+              <output data-testid="count-plain">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="link">
+          <h2>Link</h2>
+
+          <div class="example">
+            <div class="row">
+              <a
+                href="#pressed"
+                data-testid="link"
+                data-counter="link"
+                data-keybinding="link::alt+l"
+                interestfor="shortcut-tip"
+                >Link: alt+l</a
+              >
+              <output data-testid="count-link">0</output>
+              <span>hash: <output data-testid="hash"></output></span>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
       </div>
     </main>
   </body>

@@ -3,14 +3,16 @@
  * Twin: demo/vanilla/common.ts. The same data-testid and the same text of the log: one e2e spec tests both.
  */
 import "interestfor";
+import "../lib/popover.js";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { activate, formatShortcut } from "../../keys/keys.ts";
-import type { ActivateOptions } from "../../keys/keys.ts";
-import { DEMOS, TIP, withLog } from "../vanilla/shared.ts";
+import { mountLiveHtml } from "../vanilla/live-html.ts";
+import { DEMOS, TIP } from "../vanilla/shared.ts";
 import type { DemoId } from "../vanilla/shared.ts";
+import { mountSources } from "../vanilla/sources.ts";
+import { watchTip } from "../vanilla/tip.ts";
 
 export type Log = { text: string; write: (line: string) => void; clear: () => void };
 
@@ -24,20 +26,19 @@ export function useLog(): Log {
   return { text, write, clear };
 }
 
-/** library active as long as the component is mounted. options: read once, keep them outside of the component */
-export function useKeys({ write, clear }: Log, options?: ActivateOptions) {
-  const initial = useRef(options);
-
-  useEffect(() => {
-    // StrictMode (dev) runs effects twice: without it every "created" would be in the log two times
-    clear();
-
-    return activate(withLog(write, initial.current));
-  }, [write, clear]);
-}
-
 export function Page({ id, log, children }: { id: DemoId; log: Log; children: ReactNode }) {
   const { title } = DEMOS.find((demo) => demo.id === id)!;
+
+  const pre = useRef<HTMLPreElement>(null);
+
+  const snippet = useRef<HTMLDivElement>(null);
+
+  // the newest line visible
+  useEffect(() => {
+    pre.current!.scrollTop = pre.current!.scrollHeight;
+  }, [log.text]);
+
+  useEffect(() => mountSources(snippet.current!, id, "react"), [id]);
 
   return (
     <>
@@ -62,42 +63,68 @@ export function Page({ id, log, children }: { id: DemoId; log: Log; children: Re
           the same demo in native JS
         </a>
       </header>
-      <main className="gcp-css">
-        {children}
-        <section>
-          <h2>Event log</h2>
-          <button type="button" className="secondary" data-testid="log-clear" onClick={log.clear}>
-            Clear log
-          </button>
-          <pre className="log" data-testid="log">
+      <main className="gcp-css demo">
+        <div className="sections">
+          {children}
+          {/* last row, in the same column as the html of the examples */}
+          <section className="snippet">
+            <div className="code" ref={snippet} />
+          </section>
+        </div>
+        <aside>
+          <div className="aside-title">
+            <h2>Event log</h2>
+            <button type="button" className="secondary gcp-small" data-testid="log-clear" onClick={log.clear}>
+              Clear log
+            </button>
+          </div>
+          <pre className="log" data-testid="log" ref={pre}>
             {log.text}
           </pre>
-        </section>
+        </aside>
       </main>
       <Tip />
     </>
   );
 }
 
-/** the only tooltip of the page: filled when it is about to be shown for event.source */
+type SectionProps = {
+  name: string;
+  title: string;
+  text?: ReactNode;
+  /** first column, none: the section has only the example and its html */
+  controls?: ReactNode;
+  children: ReactNode;
+};
+
+/** one row of the page: controls | example | live html of the example */
+export function Section({ name, title, text, controls, children }: SectionProps) {
+  const example = useRef<HTMLDivElement>(null);
+
+  const code = useRef<HTMLDivElement>(null);
+
+  useEffect(() => mountLiveHtml(example.current!, code.current!, `html-${name}`), [name]);
+
+  return (
+    <section data-section={name}>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+      {controls && <div className="controls">{controls}</div>}
+      <div className="example" ref={example}>
+        {children}
+      </div>
+      <div className="code" ref={code} />
+    </section>
+  );
+}
+
+/** the only tooltip of the page */
 function Tip() {
   const ref = useRef<HTMLSpanElement>(null);
 
   const [text, setText] = useState("");
 
-  useEffect(() => {
-    const tip = ref.current!;
-
-    const onInterest = (event: Event) => {
-      const { source } = event as Event & { source: Element };
-
-      setText(formatShortcut(source) ?? "no shortcut");
-    };
-
-    tip.addEventListener("interest", onInterest);
-
-    return () => tip.removeEventListener("interest", onInterest);
-  }, []);
+  useEffect(() => watchTip(ref.current!, setText), []);
 
   return (
     <span ref={ref} id={TIP} popover="hint" data-popover className="bottom shortcut-tip">
@@ -156,7 +183,11 @@ export function Hash() {
     return () => window.removeEventListener("hashchange", show);
   }, []);
 
-  return <output data-testid="hash">{hash || "(empty)"}</output>;
+  return (
+    <span>
+      hash: <output data-testid="hash">{hash || "(empty)"}</output>
+    </span>
+  );
 }
 
 export function render(node: ReactNode) {

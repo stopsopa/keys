@@ -1,8 +1,9 @@
 /** Demo 3: every way of blocking an element, each with a toggle. Twin: demo/vanilla/disabled.ts */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { activate } from "../../keys/keys.ts";
 import { TIP } from "../vanilla/shared.ts";
-import { Count, Hash, KeyButton, Page, render, useCounts, useKeys, useLog } from "./common.tsx";
+import { Count, Hash, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function Toggle({ name, label, set }: { name: string; label: string; set: (checked: boolean) => void }) {
   return (
@@ -23,7 +24,28 @@ function Disabled() {
   const [inert, setInert] = useState(false);
   const [hidden, setHidden] = useState(false);
 
-  useKeys(log);
+  const { write, clear } = log;
+
+  useEffect(() => {
+    // StrictMode (dev) runs effects twice: without it every "created" would be in the log two times
+    clear();
+
+    return activate({
+      onCreated(el, _prefix, attrValue) {
+        write(`+ created ${el.tagName} ${attrValue}`);
+      },
+      onRemoved(el, _prefix, attrValue) {
+        write(`- removed ${el.tagName} ${attrValue}`);
+      },
+      onDetect(el, _prefix, attrValue) {
+        const action = "click";
+
+        write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+        return action;
+      },
+    });
+  }, [write, clear]);
 
   return (
     <Page id="disabled" log={log}>
@@ -31,55 +53,100 @@ function Disabled() {
         Every element has its own shortcut. Block it with the checkbox: the shortcut stops working, nothing is
         unregistered.
       </p>
-      <div className="row">
-        <Toggle name="disabled" label="disabled" set={setDisabled} />
-        <KeyButton name="disabled" keybinding="disabled::alt+1" counts={counts} disabled={disabled}>
-          alt+1
-        </KeyButton>
-        <Count name="disabled" counts={counts} />
-      </div>
-      <div className="row">
-        <Toggle name="fieldset" label="fieldset disabled" set={setFieldset} />
-        <fieldset disabled={fieldset}>
-          <KeyButton name="fieldset" keybinding="fieldset::alt+2" counts={counts}>
-            alt+2
+      <Section
+        name="disabled"
+        title="disabled"
+        controls={
+          <>
+            <Toggle name="disabled" label="disabled" set={setDisabled} />
+          </>
+        }
+      >
+        <div className="row">
+          <KeyButton name="disabled" keybinding="disabled::alt+1" counts={counts} disabled={disabled}>
+            alt+1
           </KeyButton>
-        </fieldset>
-        <Count name="fieldset" counts={counts} />
-      </div>
-      <div className="row">
-        <Toggle name="aria" label='aria-disabled="true"' set={setAria} />
-        <a
-          href="#pressed"
-          data-testid="btn-aria"
-          data-keybinding="aria::alt+3"
-          aria-disabled={aria}
-          interestfor={TIP}
-          onClick={() => counts.hit("aria")}
-        >
-          link: alt+3
-        </a>
-        <Count name="aria" counts={counts} />
-        hash: <Hash />
-      </div>
-      <div className="row">
-        <Toggle name="inert" label="inert on the parent" set={setInert} />
-        <div inert={inert}>
-          <KeyButton name="inert" keybinding="inert::alt+4" counts={counts}>
-            alt+4
-          </KeyButton>
+          <Count name="disabled" counts={counts} />
         </div>
-        <Count name="inert" counts={counts} />
-      </div>
-      <div className="row">
-        <Toggle name="hidden" label="display: none on the parent" set={setHidden} />
-        <div style={{ display: hidden ? "none" : undefined }}>
-          <KeyButton name="hidden" keybinding="hidden::alt+5" counts={counts}>
-            alt+5
-          </KeyButton>
+      </Section>
+      <Section
+        name="fieldset"
+        title="Fieldset"
+        controls={
+          <>
+            <Toggle name="fieldset" label="fieldset disabled" set={setFieldset} />
+          </>
+        }
+      >
+        <div className="row">
+          <fieldset disabled={fieldset}>
+            <KeyButton name="fieldset" keybinding="fieldset::alt+2" counts={counts}>
+              alt+2
+            </KeyButton>
+          </fieldset>
+          <Count name="fieldset" counts={counts} />
         </div>
-        <Count name="hidden" counts={counts} />
-      </div>
+      </Section>
+      <Section
+        name="aria"
+        title="aria-disabled on a link"
+        controls={
+          <>
+            <Toggle name="aria" label='aria-disabled="true"' set={setAria} />
+          </>
+        }
+      >
+        <div className="row">
+          <a
+            href="#pressed"
+            data-testid="btn-aria"
+            data-keybinding="aria::alt+3"
+            aria-disabled={aria}
+            interestfor={TIP}
+            onClick={() => counts.hit("aria")}
+          >
+            link: alt+3
+          </a>
+          <Count name="aria" counts={counts} />
+          <Hash />
+        </div>
+      </Section>
+      <Section
+        name="inert"
+        title="inert"
+        controls={
+          <>
+            <Toggle name="inert" label="inert on the parent" set={setInert} />
+          </>
+        }
+      >
+        <div className="row">
+          <div inert={inert}>
+            <KeyButton name="inert" keybinding="inert::alt+4" counts={counts}>
+              alt+4
+            </KeyButton>
+          </div>
+          <Count name="inert" counts={counts} />
+        </div>
+      </Section>
+      <Section
+        name="hidden"
+        title="Not visible"
+        controls={
+          <>
+            <Toggle name="hidden" label="display: none on the parent" set={setHidden} />
+          </>
+        }
+      >
+        <div className="row">
+          <div style={{ display: hidden ? "none" : undefined }}>
+            <KeyButton name="hidden" keybinding="hidden::alt+5" counts={counts}>
+              alt+5
+            </KeyButton>
+          </div>
+          <Count name="hidden" counts={counts} />
+        </div>
+      </Section>
     </Page>
   );
 }

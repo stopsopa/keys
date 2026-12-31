@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Inputs - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
     <link rel="stylesheet" href="../lib/popover.css" />
@@ -12,61 +13,82 @@
     <script type="module" src="./inputs.js"></script>
   </head>
   <body>
-    <main class="gcp-css">
-      <alert-box type="note"
-        >Focus one of the fields and press <kbd>h</kbd>, then <kbd>alt+k</kbd>. In a field where you type, shortcuts
-        without ctrl, meta or alt are ignored. The others work everywhere.</alert-box
-      >
-      <div class="row">
-        <button
-          type="button"
-          data-testid="btn-h"
-          data-counter="h"
-          data-keybinding="plain::h"
-          interestfor="shortcut-tip"
+    <main class="gcp-css demo">
+      <div class="sections">
+        <alert-box type="note"
+          >Focus one of the fields and press <kbd>h</kbd>, then <kbd>alt+k</kbd>. In a field where you type, shortcuts
+          without ctrl, meta or alt are ignored. The others work everywhere.</alert-box
         >
-          h
-        </button>
-        <output data-testid="count-h">0</output>
-        <button
-          type="button"
-          data-testid="btn-altk"
-          data-counter="altk"
-          data-keybinding="modified::alt+k"
-          interestfor="shortcut-tip"
-        >
-          alt+k
-        </button>
-        <output data-testid="count-altk">0</output>
-      </div>
-      <div class="field" data-field="input">
-        <div class="input-wrapper">
-          <input type="text" id="field-input" placeholder=" " data-testid="field-input" /><label for="field-input"
-            >input</label
-          >
-        </div>
-        <span class="status" data-testid="status-input">-</span>
-      </div>
-      <div class="field" data-field="textarea">
-        <div class="input-wrapper">
-          <textarea id="field-textarea" placeholder=" " data-testid="field-textarea"></textarea
-          ><label for="field-textarea">textarea</label>
-        </div>
-        <span class="status" data-testid="status-textarea">-</span>
-      </div>
-      <div class="field" data-field="contenteditable">
-        <div contenteditable="true" role="textbox" aria-label="contenteditable" data-testid="field-contenteditable">
-          contenteditable
-        </div>
-        <span class="status" data-testid="status-contenteditable">-</span>
-      </div>
-      <div class="field" data-field="div">
-        <div tabindex="0" data-testid="field-div">focusable div</div>
-        <span class="status" data-testid="status-div">-</span>
-      </div>
-      <div class="field">
-        <div>the page, nothing focused</div>
-        <span class="status" data-testid="status-page">-</span>
+        <section data-section="buttons">
+          <h2>Buttons</h2>
+
+          <div class="example">
+            <div class="row">
+              <button
+                type="button"
+                data-testid="btn-h"
+                data-counter="h"
+                data-keybinding="plain::h"
+                interestfor="shortcut-tip"
+              >
+                h
+              </button>
+              <output data-testid="count-h">0</output>
+              <button
+                type="button"
+                data-testid="btn-altk"
+                data-counter="altk"
+                data-keybinding="modified::alt+k"
+                interestfor="shortcut-tip"
+              >
+                alt+k
+              </button>
+              <output data-testid="count-altk">0</output>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
+        <section data-section="fields">
+          <h2>Fields</h2>
+
+          <div class="example">
+            <div class="field" data-field="input">
+              <div class="input-wrapper">
+                <input type="text" id="field-input" placeholder=" " data-testid="field-input" /><label for="field-input"
+                  >input</label
+                >
+              </div>
+              <span class="status" data-testid="status-input">-</span>
+            </div>
+            <div class="field" data-field="textarea">
+              <div class="input-wrapper">
+                <textarea id="field-textarea" placeholder=" " data-testid="field-textarea"></textarea
+                ><label for="field-textarea">textarea</label>
+              </div>
+              <span class="status" data-testid="status-textarea">-</span>
+            </div>
+            <div class="field" data-field="contenteditable">
+              <div
+                contenteditable="true"
+                role="textbox"
+                aria-label="contenteditable"
+                data-testid="field-contenteditable"
+              >
+                contenteditable
+              </div>
+              <span class="status" data-testid="status-contenteditable">-</span>
+            </div>
+            <div class="field" data-field="div">
+              <div tabindex="0" data-testid="field-div">focusable div</div>
+              <span class="status" data-testid="status-div">-</span>
+            </div>
+            <div class="field">
+              <div>the page, nothing focused</div>
+              <span class="status" data-testid="status-page">-</span>
+            </div>
+          </div>
+          <div class="code"></div>
+        </section>
       </div>
     </main>
   </body>

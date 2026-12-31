@@ -3,13 +3,17 @@
  * Twin: demo/react/common.tsx
  *
  * Conventions in the html:
+ *   <section data-section="name"> with .controls, .example, .code       live html of .example in .code
  *   <button data-counter="save" ...> <output data-testid="count-save">   clicks are counted
  *   <a href="#pressed">                                                  hash is shown in data-testid="hash"
  *   interestfor="shortcut-tip"                                           tooltip built by formatShortcut()
  */
-import { formatShortcut } from "../../keys/keys.ts";
+import "../lib/popover.js";
+import { mountLiveHtml } from "./live-html.ts";
 import { DEMOS, TIP } from "./shared.ts";
 import type { DemoId } from "./shared.ts";
+import { mountSources } from "./sources.ts";
+import { watchTip } from "./tip.ts";
 
 export function byTestId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.querySelector<T>(`[data-testid="${id}"]`);
@@ -49,20 +53,52 @@ export function mountPage(id: DemoId): Log {
 
   document.body.prepend(header);
 
-  const section = document.createElement("section");
+  const aside = document.createElement("aside");
 
-  section.innerHTML = `
-    <h2>Event log</h2>
-    <button type="button" class="secondary" data-testid="log-clear">Clear log</button>
+  aside.innerHTML = `
+    <div class="aside-title">
+      <h2>Event log</h2>
+      <button type="button" class="secondary gcp-small" data-testid="log-clear">Clear log</button>
+    </div>
     <pre class="log" data-testid="log"></pre>
   `;
 
-  document.querySelector("main")!.append(section);
+  document.querySelector("main")!.append(aside);
+
+  // last row of the sections, in the same column as the html of the examples
+  const snippet = document.createElement("section");
+
+  snippet.className = "snippet";
+
+  snippet.innerHTML = '<div class="code"></div>';
+
+  document.querySelector(".sections")!.append(snippet);
+
+  mountSources(snippet.querySelector<HTMLElement>(".code")!, id, "vanilla");
+
+  for (const section of document.querySelectorAll<HTMLElement>("[data-section]")) {
+    mountLiveHtml(
+      section.querySelector<HTMLElement>(".example")!,
+      section.querySelector<HTMLElement>(".code")!,
+      `html-${section.dataset.section}`,
+    );
+  }
 
   const pre = byTestId("log");
 
+  let frame = 0;
+
   const log: Log = {
-    write: (line) => pre.append(`${line}\n`),
+    write(line) {
+      pre.append(`${line}\n`);
+
+      // the newest line visible, once per frame: there may be 1000 lines at once
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(() => {
+        pre.scrollTop = pre.scrollHeight;
+      });
+    },
     clear: () => pre.replaceChildren(),
   };
 
@@ -103,11 +139,8 @@ function mountTip() {
   tip.setAttribute("popover", "hint");
   tip.setAttribute("data-popover", "");
 
-  // interest: the tooltip is about to be shown for event.source
-  tip.addEventListener("interest", (event) => {
-    const { source } = event as Event & { source: Element };
-
-    tip.textContent = formatShortcut(source) ?? "no shortcut";
+  watchTip(tip, (text) => {
+    tip.textContent = text;
   });
 
   document.body.append(tip);

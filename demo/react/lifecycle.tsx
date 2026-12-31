@@ -2,8 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { activate } from "../../keys/keys.ts";
-import { withLog } from "../vanilla/shared.ts";
-import { Control, Count, KeyButton, Page, render, useCounts, useLog } from "./common.tsx";
+import { Control, Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function Lifecycle() {
   const log = useLog();
@@ -18,7 +17,21 @@ function Lifecycle() {
 
   const start = useCallback(() => {
     try {
-      deactivate.current = activate(withLog(write));
+      deactivate.current = activate({
+        onCreated(el, _prefix, attrValue) {
+          write(`+ created ${el.tagName} ${attrValue}`);
+        },
+        onRemoved(el, _prefix, attrValue) {
+          write(`- removed ${el.tagName} ${attrValue}`);
+        },
+        onDetect(el, _prefix, attrValue) {
+          const action = "click";
+
+          write(`> detect  ${el.tagName} ${attrValue} -> ${action}`);
+
+          return action;
+        },
+      });
 
       setStatus({ state: "active", error: "" });
     } catch (error) {
@@ -42,26 +55,33 @@ function Lifecycle() {
 
   return (
     <Page id="lifecycle" log={log}>
-      <p>
-        State: <output data-testid="state">{status.state}</output>
-      </p>
-      <div className="row">
-        <Control id="activate" onClick={start}>
-          activate()
-        </Control>
-        <Control id="deactivate" onClick={stop}>
-          deactivate()
-        </Control>
-      </div>
-      <p className="error-text" data-testid="error">
-        {status.error}
-      </p>
-      <div className="row">
-        <KeyButton name="target" keybinding="target::alt+j" counts={counts}>
-          alt+j
-        </KeyButton>
-        <Count name="target" counts={counts} />
-      </div>
+      <Section
+        name="target"
+        title="activate / deactivate"
+        controls={
+          <>
+            <Control id="activate" onClick={start}>
+              activate()
+            </Control>
+            <Control id="deactivate" onClick={stop}>
+              deactivate()
+            </Control>
+            <div>
+              State: <output data-testid="state">{status.state}</output>
+            </div>
+            <div className="error-text" data-testid="error">
+              {status.error}
+            </div>
+          </>
+        }
+      >
+        <div className="row">
+          <KeyButton name="target" keybinding="target::alt+j" counts={counts}>
+            alt+j
+          </KeyButton>
+          <Count name="target" counts={counts} />
+        </div>
+      </Section>
     </Page>
   );
 }
