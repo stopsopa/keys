@@ -17,20 +17,10 @@ Solution - fixed order of filters on keydown:
 
 1. take all registered elements with this shortcut
 2. drop disabled and not visible ones (`el.checkVisibility()`)
-3. if a modal `<dialog>` is open (`dialog:modal`): keep only elements inside the topmost one
-4. from the rest take the one registered last
-5. pass it to `onDetect`, with all candidates left after step 3 in `ctx.candidates`
-
-Weak spots of the first version of this rule, and fixes:
-
-1. "popover" removed from step 3: tooltips, menus, toasts are popovers too, an open tooltip would block
-   every shortcut of the page. Only modal dialogs scope
-2. "topmost" is not readable from the DOM (top layer order = order of opening, not document order).
-   Fix: the observer also watches attribute `open` of `<dialog>` and keeps a stack of opened modals
-3. modal built without `<dialog>` (plain `div` + overlay): library can't know it is modal. Step 3 does
-   nothing, step 4 decides. Escape hatch: `onDetect` sees `ctx.candidates` and returns `null` for the wrong one
-4. step 4 is a tiebreak only, it should rarely decide. Two visible buttons with the same shortcut in the
-   same scope = mistake of the page: `console.warn` once per shortcut
+3. modal `<dialog>` open (`dialog:modal`, not popovers - tooltip would block the page): keep only elements
+   inside the topmost one (observer tracks `open` attribute to know the order)
+4. from the rest take the one registered last, `console.warn` when more than one was left
+5. pass it to `onDetect` with `ctx.candidates` (escape hatch for modals not built on `<dialog>`)
 
 ### 4. Typing in inputs triggers shortcuts
 
