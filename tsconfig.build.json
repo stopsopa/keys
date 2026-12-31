@@ -18,6 +18,6 @@
     "strict": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["keys/*.ts", "demo/vanilla/**/*.ts"],
+  "include": ["keys/*.ts", "demo/vanilla/**/*.ts", "demo/shared/**/*.ts"],
   "exclude": ["**/*.d.ts"]
 }

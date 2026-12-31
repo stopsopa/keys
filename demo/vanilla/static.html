@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - 1. static - native JS</title>
+    <link rel="stylesheet" href="../../libs/gcp-css.css" />
+    <link rel="stylesheet" href="../../libs/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script src="../../libs/alert-box.js"></script>
+    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+  </head>
+  <body class="gcp-css">
+    <!-- navigation, title and the event log are added by static.js (shared.ts). React twin: ../react/static.html -->
+    <main class="demo">
+      <section>
+        <p>
+          Everything below is in the html from the start. Press a shortcut: its element gets clicked, the counter goes
+          up.
+        </p>
+        <div class="row">
+          <button type="button" data-testid="btn-save" data-keybinding="save::alt+s">Save</button>
+          <output class="count" data-testid="count-btn-save">0</output>
+          <code>data-keybinding="save::alt+s"</code>
+        </div>
+        <div class="row">
+          <button type="button" data-testid="btn-open" data-keybinding="open::alt+o|ctrl+shift+o">Open</button>
+          <output class="count" data-testid="count-btn-open">0</output>
+          <code>data-keybinding="open::alt+o|ctrl+shift+o"</code>
+        </div>
+        <div class="row">
+          <a data-testid="link-pressed" data-keybinding="link::alt+l" href="#pressed">link to #pressed</a>
+          <output class="count" data-testid="count-link-pressed">0</output>
+          <code>data-keybinding="link::alt+l"</code>
+        </div>
+        <div class="row">
+          <button type="button" data-testid="btn-plain" data-keybinding="g">plain letter</button>
+          <output class="count" data-testid="count-btn-plain">0</output>
+          <code>data-keybinding="g"</code>
+        </div>
+      </section>
+    </main>
+    <!-- static.js is transpiled from static.ts (tsconfig.build.json) -->
+    <script type="module" src="./static.js"></script>
+  </body>
+</html>

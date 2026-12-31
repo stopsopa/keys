@@ -1,0 +1,36 @@
+/**
+ * Demo 6 - web components (PLAN.md 4.3). <demo-card> (../shared/demo-card.ts) has a button in its
+ * shadow root and takes a slotted button:
+ *   - slotted button lives in the light DOM: tracked, nothing to do
+ *   - button in the shadow root: the library doesn't see it until the root is handed over with
+ *     activate({ roots: [card.shadowRoot] })
+ * The toggle restarts the library (deactivate() + activate()) without / with roots.
+ */
+import { activate } from "../../keys/keys.ts";
+import { defineDemoCard } from "../shared/demo-card.ts";
+import { loggedOptions } from "../shared/demos.ts";
+
+import { byTestId, page } from "./shared.ts";
+
+defineDemoCard();
+
+const log = page("webcomponents");
+
+const card = byTestId("card");
+
+let withRoots = false;
+
+let deactivate = activate(loggedOptions(log));
+
+byTestId("toggle-roots").addEventListener("click", () => {
+  withRoots = !withRoots;
+
+  deactivate();
+
+  deactivate = activate({
+    ...loggedOptions(log),
+    roots: withRoots ? [card.shadowRoot as ShadowRoot] : [],
+  });
+
+  byTestId("state-roots").textContent = withRoots ? "with roots" : "without roots";
+});

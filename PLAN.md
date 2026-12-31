@@ -417,6 +417,9 @@ scaffold dropped, not part of the pipeline).
 keys/keys.ts          the library (+ generated, gitignored keys.js, keys.d.ts next to it)
 demo/vanilla/         native ESM demos
 demo/react/           React twins
+demo/shared/          what both flavours share: list of demos, format of the log, tooltip, <demo-card>
+demo/home.ts          script of the homepage (table of demos, generator)
+libs/                 files copied from skills (gcp-css, popover, modal, tabs, alert-box), see ai.md
 tests/                unit tests (*.test.ts)
 e2e/                  Playwright specs (*.e2e.ts)
 scripts/serve.ts      static server of the built site for e2e (section 8)
@@ -466,9 +469,9 @@ touching the sources. Playwright starts it (`webServer`) in both places.
 1. **DONE** Tooling: project layout, `.nvmrc` + `.tool-versions`, vite, transpilation, xx commands, GitHub
    Actions (tests + Pages), `clean.sh`. Pipeline proven by placeholders: `keys/keys.ts`,
    `tests/keys.test.ts`, `e2e/smoke.e2e.ts`, `index.html`, `demo/*/smoke.*` - to be replaced.
-2. `keys.ts` part 1: registry + MutationObserver + `onCreated` / `onRemoved`. Demo 2 with the event log.
-3. `keys.ts` part 2: shortcut parsing, `keydown`, `onDetect`, `click`, `disabled`. Demos 1, 3, 4.
-4. Demos 5 and 6 (modal, web components).
-5. React twins of all demos, homepage with tabs and the table.
-6. Unit tests, Playwright tests.
+2. **DONE** `keys.ts` part 1: registry + MutationObserver + `onCreated` / `onRemoved`. Demo 2 with the event log.
+3. **DONE** `keys.ts` part 2: shortcut parsing, `keydown`, `onDetect`, `click`, `disabled`. Demos 1, 3, 4.
+4. **DONE** Demos 5 and 6 (modal, web components).
+5. **DONE** React twins of all demos, homepage with tabs and the table.
+6. **DONE** Unit tests, Playwright tests.
 7. First push to `main`: check the run of `pages.yml` and the published site.

@@ -1,0 +1,68 @@
+# keys
+
+Keyboard shortcuts declared in the DOM. An element says which shortcut triggers it, the library watches the
+page and clicks the element when the shortcut is pressed.
+
+```html
+<button data-keybinding="save::mod+s|alt+5">Save</button>
+
+<script type="module">
+  import { activate } from "./keys/keys.js";
+
+  const deactivate = activate();
+</script>
+```
+
+- one file, native ESM: `keys/keys.ts` → `keys/keys.js` (`pnpm run build`)
+- importing does nothing, the library works only after `activate()`
+- format of the attribute, API and all decisions: [PLAN.md](PLAN.md)
+- demo site (every demo in React and in native JS, format, generator of the attribute): `index.html`
+
+## API
+
+```ts
+import { activate, formatShortcut } from "./keys.js";
+
+const deactivate = activate({
+  onDetect: (el, prefix, attrValue, ctx) => "click", // or "focus", or null: do nothing
+  onCreated: (el, prefix, attrValue, ctx) => {},
+  onRemoved: (el, prefix, attrValue, ctx) => {},
+  roots: [], // shadow roots to track, see below
+  modalSelector: "dialog:modal, popover-modal:popover-open",
+});
+
+formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Windows / Linux, for your tooltip
+```
+
+React: `useEffect(() => activate(), [])` - the returned function is the cleanup.
+
+## Web components and shadow DOM
+
+**Shadow DOM is not tracked by default.** Shortcut inside your web component doesn't work? Look at `roots`.
+
+A `MutationObserver` on the document doesn't see inside shadow roots, so elements there never get to the
+registry of the library.
+
+| where the element with `data-keybinding` lives                      | tracked                                       |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| light DOM, also slotted into a web component (`<my-modal><button>`) | yes, nothing to do                            |
+| inside a shadow root of a web component                             | only with `activate({ roots: [shadowRoot] })` |
+
+```ts
+activate({ roots: [document.querySelector("my-component").shadowRoot] });
+```
+
+- each root gets the same treatment as the document: initial scan + observer, one shared registry
+- works only with open shadow roots (`mode: "open"`) or when the component hands its root over
+- shadow root created after `activate()`: `deactivate()` + `activate({ roots })` again
+
+## Development
+
+Commands, ports and the pipeline: [PLAN.md](PLAN.md) sections 7 and 8.
+
+```
+pnpm run build     transpile + typecheck + vite build to dist/
+pnpm run unit      unit tests of the pure functions (node --test)
+pnpm run e2e       Playwright against the built site, headless
+pnpm run ci        all three in the order of CI
+```

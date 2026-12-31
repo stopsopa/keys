@@ -153,7 +153,7 @@ ${env}
 
 /bin/bash bash/keep.sh transpile node node_modules/typescript/bin/tsc -p tsconfig.build.json --watch --preserveWatchOutput
 `,
-      description: `watch: keys/*.ts and demo/vanilla/**/*.ts -> *.js next to them, restarted when it dies, output also in var/log/transpile.log  [bash/keep.sh]`,
+      description: `watch: keys/*.ts, demo/vanilla/**/*.ts and demo/shared/**/*.ts -> *.js next to them, restarted when it dies, output also in var/log/transpile.log  [bash/keep.sh]`,
     },
     [`type watch`]: {
       command: `

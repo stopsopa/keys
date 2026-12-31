@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - 6. web components - native JS</title>
+    <link rel="stylesheet" href="../../libs/gcp-css.css" />
+    <link rel="stylesheet" href="../../libs/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script src="../../libs/alert-box.js"></script>
+    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+  </head>
+  <body class="gcp-css">
+    <!-- navigation, title and the event log are added by webcomponents.js (shared.ts). React twin: ../react/webcomponents.html -->
+    <main class="demo">
+      <section>
+        <alert-box type="warning">
+          Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
+          shadow roots until you hand them over: <code>activate({ roots: [element.shadowRoot] })</code>.
+        </alert-box>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-roots">toggle roots</button>
+          <span class="status" data-testid="state-roots">without roots</span>
+        </div>
+        <demo-card data-testid="card">
+          <button type="button" data-testid="btn-slotted" data-keybinding="slotted::alt+s">slotted</button>
+        </demo-card>
+        <div class="row">
+          <span>presses of the slotted button:</span>
+          <output class="count" data-testid="count-btn-slotted">0</output>
+        </div>
+      </section>
+    </main>
+    <!-- webcomponents.js is transpiled from webcomponents.ts (tsconfig.build.json) -->
+    <script type="module" src="./webcomponents.js"></script>
+  </body>
+</html>

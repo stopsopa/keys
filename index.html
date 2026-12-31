@@ -3,14 +3,328 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>keys - demos</title>
+    <title>keys</title>
+    <!--
+      Homepage of the demo site (PLAN.md section 5), entry of vite build. Three tabs (skill vanilla-tabs):
+        Demos      table of the demos with links to both flavours, rows rendered by demo/home.ts
+        Format     format of data-keybinding: symbols, mod, validation, problematic shortcuts, shadow DOM
+        Generator  press a shortcut => ready data-keybinding="...", logic in demo/home.ts
+    -->
+    <link rel="stylesheet" href="./libs/gcp-css.css" />
+    <link rel="stylesheet" href="./libs/vanilla-tabs.css" />
+    <link rel="stylesheet" href="./demo/demo.css" />
+    <link rel="stylesheet" href="./demo/home.css" />
+    <script src="./libs/alert-box.js"></script>
   </head>
-  <body>
-    <!-- PLACEHOLDER homepage: only links proving the pipeline. Real homepage: PLAN.md section 5 -->
+  <body class="gcp-css home">
     <h1>keys</h1>
-    <ul>
-      <li><a href="./demo/vanilla/smoke.html" data-testid="link-smoke-vanilla">smoke - native JS</a></li>
-      <li><a href="./demo/react/smoke.html" data-testid="link-smoke-react">smoke - React</a></li>
-    </ul>
+    <p>
+      Keyboard shortcuts declared in the DOM: an element says which shortcut triggers it (<code
+        >&lt;button data-keybinding="save::mod+s"&gt;</code
+      >), the library watches the page and clicks the element when the shortcut is pressed.
+    </p>
+
+    <div data-vanilla-tabs>
+      <div data-buttons>
+        <button type="button" class="no-gcp-css" data-testid="tab-demos">Demos</button>
+        <button type="button" class="no-gcp-css" data-testid="tab-format">Format</button>
+        <button type="button" class="no-gcp-css" data-testid="tab-generator">Generator</button>
+      </div>
+      <div data-tabs>
+        <div>
+          <p>
+            Every demo exists in two flavours with the same behaviour: React (built by vite) and native JS (ES modules).
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>demo</th>
+                <th>what it shows</th>
+                <th>React</th>
+                <th>Native JS</th>
+              </tr>
+            </thead>
+            <tbody data-testid="demos"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <h2>Format of the attribute</h2>
+          <pre>[&lt;prefix&gt;::]&lt;shortcut&gt;[|&lt;shortcut&gt;...]</pre>
+          <pre>
+data-keybinding="anything we want ::mod+h|alt+5"
+data-keybinding="mod+h|alt+5"
+data-keybinding="alt+5"
+data-keybinding="space"</pre>
+          <ol>
+            <li>
+              prefix: everything before the first <code>::</code>, ignored by the matcher. Free text: label for logs,
+              tests and decisions in <code>onDetect</code>
+            </li>
+            <li><code>|</code> separates alternative shortcuts of the same element, any of them triggers it</li>
+            <li><code>+</code> joins symbols of one shortcut: zero or more modifiers + exactly one key</li>
+            <li>case, order of modifiers and whitespace around symbols don't matter</li>
+          </ol>
+
+          <h2>Modifiers</h2>
+          <p>
+            The main modifier of shortcuts differs between systems: the same action is <code>Cmd+S</code> on macOS and
+            <code>Ctrl+S</code> on Windows and Linux. That is why there are five symbols, not four.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>symbol</th>
+                <th>macOS</th>
+                <th>Windows / Linux</th>
+                <th>purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>meta</code></td>
+                <td>⌘ Command</td>
+                <td>⊞ Windows</td>
+                <td>operating system modifier</td>
+              </tr>
+              <tr>
+                <td><code>ctrl</code></td>
+                <td>⌃ Control</td>
+                <td>Ctrl</td>
+                <td>control modifier</td>
+              </tr>
+              <tr>
+                <td><code>alt</code></td>
+                <td>⌥ Option</td>
+                <td>Alt</td>
+                <td>alternative modifier</td>
+              </tr>
+              <tr>
+                <td><code>shift</code></td>
+                <td>⇧ Shift</td>
+                <td>Shift</td>
+                <td>shift modifier</td>
+              </tr>
+              <tr>
+                <td><code>mod</code></td>
+                <td>⌘ Command</td>
+                <td>Ctrl</td>
+                <td>platform independent primary modifier</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>What does <code>mod</code> solve</h2>
+          <p>Without it every "save" needs both variants written by hand:</p>
+          <pre>&lt;button data-keybinding="meta+s|ctrl+s"&gt;Save&lt;/button&gt;</pre>
+          <p>With it:</p>
+          <pre>&lt;button data-keybinding="mod+s"&gt;Save&lt;/button&gt;</pre>
+          <table>
+            <thead>
+              <tr>
+                <th>platform</th>
+                <th><code>mod+s</code> becomes</th>
+                <th>user presses</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>macOS</td>
+                <td><code>meta+s</code></td>
+                <td>⌘ S</td>
+              </tr>
+              <tr>
+                <td>Windows / Linux</td>
+                <td><code>ctrl+s</code></td>
+                <td>Ctrl+S</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Keys</h2>
+          <p>Full list, nothing else is allowed.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>group</th>
+                <th>symbols</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>letters</td>
+                <td><code>a</code> - <code>z</code></td>
+              </tr>
+              <tr>
+                <td>digits</td>
+                <td><code>0</code> - <code>9</code></td>
+              </tr>
+              <tr>
+                <td>function</td>
+                <td><code>f1</code> - <code>f12</code></td>
+              </tr>
+              <tr>
+                <td>arrows</td>
+                <td><code>up</code> <code>down</code> <code>left</code> <code>right</code></td>
+              </tr>
+              <tr>
+                <td>navigation</td>
+                <td><code>home</code> <code>end</code> <code>pageup</code> <code>pagedown</code></td>
+              </tr>
+              <tr>
+                <td>editing</td>
+                <td>
+                  <code>enter</code> <code>escape</code> <code>tab</code> <code>space</code> <code>backspace</code>
+                  <code>delete</code> <code>insert</code>
+                </td>
+              </tr>
+              <tr>
+                <td>punctuation</td>
+                <td>
+                  <code>minus</code> <code>equal</code> <code>comma</code> <code>period</code> <code>slash</code>
+                  <code>backslash</code> <code>semicolon</code> <code>quote</code> <code>backquote</code>
+                  <code>bracketleft</code> <code>bracketright</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Punctuation has names because <code>+</code>, <code>|</code> and <code>:</code> are separators of the
+            format. Keys are matched by physical position (<code>event.code</code>), so <code>alt+5</code> works also
+            where Option+5 types another character.
+          </p>
+
+          <h2>Validation</h2>
+          <p>
+            Symbol not from the lists above, shortcut without a key (<code>mod+shift</code>), two keys
+            (<code>a+b</code>), repeated modifier, empty shortcut (<code>a||b</code>, trailing <code>|</code>): the
+            library throws immediately. The message names the symbol, the whole attribute value and the element:
+          </p>
+          <pre>
+keys: unknown symbol "cmd" in data-keybinding="save::cmd+s" on &lt;button id="save"&gt;. Allowed: ctrl, alt, ...</pre>
+          <ul>
+            <li>elements present at activation: <code>activate()</code> throws</li>
+            <li>
+              elements created later: thrown from the observer callback (uncaught error in the console), the element is
+              not registered
+            </li>
+          </ul>
+
+          <h2>Problematic shortcuts</h2>
+          <p>
+            Valid for the library (no throw), but they don't work or do harm. The generator warns when the captured
+            shortcut is on this list.
+          </p>
+          <alert-box type="note">
+            The rows "can't cancel" and "risky" depend on the browser and its version: they are written from the
+            documentation of the browsers, check the ones you want to use in the browsers you support.
+          </alert-box>
+          <table>
+            <thead>
+              <tr>
+                <th>level</th>
+                <th>shortcuts</th>
+                <th>problem</th>
+              </tr>
+            </thead>
+            <tbody data-testid="problems"></tbody>
+          </table>
+          <p>
+            Safe choice: <code>alt+&lt;key&gt;</code> and <code>ctrl+shift+&lt;key&gt;</code> /
+            <code>mod+shift+&lt;key&gt;</code> outside of the rows above, plain letters on pages without text inputs.
+            <code>event.preventDefault()</code> is called only when an action was executed.
+          </p>
+
+          <h2>Web components and shadow DOM</h2>
+          <alert-box type="warning">
+            Shadow DOM is not tracked by default. Shortcut inside your web component doesn't work? Look at
+            <code>roots</code>.
+          </alert-box>
+          <table>
+            <thead>
+              <tr>
+                <th>where the element with <code>data-keybinding</code> lives</th>
+                <th>tracked</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>light DOM, also slotted into a web component (<code>&lt;my-modal&gt;&lt;button&gt;</code>)</td>
+                <td>yes, nothing to do</td>
+              </tr>
+              <tr>
+                <td>inside a shadow root of a web component</td>
+                <td>only with <code>activate({ roots: [shadowRoot] })</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <pre>activate({ roots: [document.querySelector("my-component").shadowRoot] });</pre>
+          <ul>
+            <li>each root gets the same treatment as the document: initial scan + observer, one shared registry</li>
+            <li>
+              works only with open shadow roots (<code>mode: "open"</code>) or when the component hands its root over
+            </li>
+            <li>
+              shadow root created after <code>activate()</code>: <code>deactivate()</code> +
+              <code>activate({ roots })</code> again
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p>Press a shortcut in the first field, get the attribute ready to paste.</p>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="gen-capture"
+              data-testid="gen-capture"
+              placeholder=" "
+              readonly
+              aria-describedby="gen-capture-helper"
+            />
+            <label for="gen-capture">Press shortcut here</label>
+            <div class="helper-text" id="gen-capture-helper">
+              Click the field and press the combination. Every key is captured, also Tab: leave with the mouse
+            </div>
+          </div>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="gen-prefix"
+              data-testid="gen-prefix"
+              placeholder=" "
+              aria-describedby="gen-prefix-helper"
+            />
+            <label for="gen-prefix">Prefix</label>
+            <div class="helper-text" id="gen-prefix-helper">Optional, the part before ::</div>
+          </div>
+          <p>
+            <label
+              ><input type="checkbox" data-testid="gen-mod" /> use <code>mod</code> for the primary modifier of this
+              platform</label
+            >
+          </p>
+          <p>
+            <button type="button" class="secondary" data-testid="gen-add">add alternative</button>
+            <button type="button" class="secondary" data-testid="gen-reset">reset</button>
+          </p>
+          <pre class="gen-output" data-testid="gen-output"></pre>
+          <p>
+            <button type="button" data-testid="gen-copy">copy</button>
+            <span class="status" data-testid="gen-copied"></span>
+          </p>
+          <p>shown to the user (<code>formatShortcut()</code>): <strong data-testid="gen-preview">-</strong></p>
+          <div data-testid="gen-warnings"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import vanillaTabs from "./libs/vanilla-tabs.esm.js";
+
+      vanillaTabs.autoenable();
+    </script>
+    <script type="module" src="./demo/home.ts"></script>
   </body>
 </html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - 3. disabled - native JS</title>
+    <link rel="stylesheet" href="../../libs/gcp-css.css" />
+    <link rel="stylesheet" href="../../libs/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script src="../../libs/alert-box.js"></script>
+    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+  </head>
+  <body class="gcp-css">
+    <!-- navigation, title and the event log are added by disabled.js (shared.ts). React twin: ../react/disabled.html -->
+    <main class="demo">
+      <section>
+        <p>
+          Every way of blocking an element. Blocked element stays registered, it is only skipped when the shortcut is
+          pressed.
+        </p>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-disabled">toggle</button>
+          <button type="button" data-testid="btn-disabled" data-keybinding="disabled::alt+1" disabled>button</button>
+          <output class="count" data-testid="count-btn-disabled">0</output>
+          <span class="status" data-testid="state-disabled">blocked</span>
+          <span><code>disabled</code> attribute, <code>alt+1</code></span>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-fieldset">toggle</button>
+          <fieldset data-testid="wrap-fieldset" disabled>
+            <button type="button" data-testid="btn-fieldset" data-keybinding="fieldset::alt+2">button</button>
+          </fieldset>
+          <output class="count" data-testid="count-btn-fieldset">0</output>
+          <span class="status" data-testid="state-fieldset">blocked</span>
+          <span><code>&lt;fieldset disabled&gt;</code> around, <code>alt+2</code></span>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-aria">toggle</button>
+          <a href="#aria" data-testid="link-aria" data-keybinding="aria::alt+3" aria-disabled="true">link to #aria</a>
+          <output class="count" data-testid="count-link-aria">0</output>
+          <span class="status" data-testid="state-aria">blocked</span>
+          <span><code>aria-disabled="true"</code> on a link, <code>alt+3</code></span>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-inert">toggle</button>
+          <div data-testid="wrap-inert" inert>
+            <button type="button" data-testid="btn-inert" data-keybinding="inert::alt+4">button</button>
+          </div>
+          <output class="count" data-testid="count-btn-inert">0</output>
+          <span class="status" data-testid="state-inert">blocked</span>
+          <span>inside <code>[inert]</code>, <code>alt+4</code></span>
+        </div>
+        <div class="row">
+          <button type="button" class="secondary" data-testid="toggle-hidden">toggle</button>
+          <div data-testid="wrap-hidden" style="display: none">
+            <button type="button" data-testid="btn-hidden" data-keybinding="hidden::alt+5">button</button>
+          </div>
+          <output class="count" data-testid="count-btn-hidden">0</output>
+          <span class="status" data-testid="state-hidden">blocked</span>
+          <span>inside <code>display: none</code>, <code>alt+5</code></span>
+        </div>
+      </section>
+    </main>
+    <!-- disabled.js is transpiled from disabled.ts (tsconfig.build.json) -->
+    <script type="module" src="./disabled.js"></script>
+  </body>
+</html>

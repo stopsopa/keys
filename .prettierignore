@@ -9,3 +9,5 @@ yarn.lock
 preprocessed.js
 vite.config.*
 /__linked/
+/libs/
+/dist/

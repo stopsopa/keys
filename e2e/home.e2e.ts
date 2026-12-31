@@ -1,0 +1,81 @@
+/**
+ * Homepage: tabs, table of the demos with links to both flavours, generator of the attribute.
+ */
+import { DEMOS } from "../demo/shared/demos.ts";
+
+import { FLAVOURS, expect, test } from "./helpers.ts";
+
+test("home: table links every demo in both flavours", async ({ page }) => {
+  await page.goto("");
+
+  for (const demo of DEMOS) {
+    for (const flavour of FLAVOURS) {
+      await expect(page.getByTestId(`link-${demo.slug}-${flavour}`)).toHaveAttribute(
+        "href",
+        `./demo/${flavour}/${demo.slug}.html`,
+      );
+    }
+  }
+});
+
+for (const demo of DEMOS) {
+  for (const flavour of FLAVOURS) {
+    test(`home: page of ${demo.slug} ${flavour} loads`, async ({ page }) => {
+      await page.goto(`demo/${flavour}/${demo.slug}.html`);
+
+      await expect(page.getByTestId(`nav-${demo.slug}`)).toBeVisible();
+      await expect(page.getByTestId("log")).toBeVisible();
+    });
+  }
+}
+
+test("home: format tab", async ({ page }) => {
+  await page.goto("");
+
+  await page.getByTestId("tab-format").click();
+
+  await expect(page.getByTestId("problems")).toContainText("never arrives");
+  await expect(page.getByTestId("problems")).toContainText("can't cancel");
+});
+
+test("home: generator", async ({ page }) => {
+  await page.goto("");
+
+  await page.getByTestId("tab-generator").click();
+
+  const output = page.getByTestId("gen-output");
+
+  await page.getByTestId("gen-capture").click();
+
+  // modifier alone is not a shortcut yet
+  await page.keyboard.press("Shift");
+
+  await expect(output).toBeEmpty();
+
+  await page.keyboard.press("Control+Shift+KeyK");
+
+  await expect(output).toHaveText('data-keybinding="ctrl+shift+k"');
+
+  // the next press replaces it
+  await page.keyboard.press("Alt+KeyS");
+
+  await expect(output).toHaveText('data-keybinding="alt+s"');
+  await expect(page.getByTestId("gen-warning")).toContainText("alt+s");
+
+  await page.getByTestId("gen-prefix").fill("save");
+
+  await expect(output).toHaveText('data-keybinding="save::alt+s"');
+
+  await page.getByTestId("gen-add").click();
+
+  await page.keyboard.press("ControlOrMeta+Shift+KeyK");
+
+  await page.getByTestId("gen-mod").check();
+
+  await expect(output).toHaveText('data-keybinding="save::alt+s|mod+shift+k"');
+  await expect(page.getByTestId("gen-preview")).not.toHaveText("-");
+
+  await page.getByTestId("gen-reset").click();
+
+  await expect(output).toBeEmpty();
+});

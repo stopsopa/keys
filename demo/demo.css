@@ -1,0 +1,147 @@
+/*
+ * Layout of the demo pages, the same file for both flavours (demo/vanilla/*.html link it, demo/react
+ * imports it in shared.tsx) and for the homepage. Look of the controls comes from libs/gcp-css.css
+ * (class gcp-css on <body>), here is only what the demos add: navigation, content + event log side by side,
+ * rows with counters, the tooltip.
+ */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #202124;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #dadce0;
+  font-size: 14px;
+
+  .current {
+    font-weight: bold;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .twin {
+    margin-left: auto;
+  }
+}
+
+main.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+  gap: 24px;
+  align-items: start;
+  padding: 20px;
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .log {
+    position: sticky;
+    top: 12px;
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    pre {
+      height: 75vh;
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      border-radius: 4px;
+      background: #f1f3f4;
+      font-size: 12px;
+    }
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.count {
+  min-width: 2ch;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e8f0fe;
+  font-family: monospace;
+  text-align: center;
+}
+
+.box {
+  min-height: 40px;
+  padding: 12px;
+  border: 1px dashed #9aa0a6;
+  border-radius: 4px;
+}
+
+.bulk {
+  max-height: 120px;
+  overflow: auto;
+}
+
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-height: 36px;
+  padding: 8px;
+  border: 1px solid #99999b;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.status {
+  font-size: 13px;
+
+  &.registered {
+    color: #188038;
+  }
+
+  &.ignored {
+    color: #80868b;
+  }
+}
+
+.error-text {
+  color: #d93025;
+  font-size: 13px;
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #f1f3f4;
+  font-size: 0.92em;
+}
+
+/* tooltip with the shortcut: demo/shared/tooltip.ts */
+.tooltip {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #3c4043;
+  color: #fff;
+  font-size: 12px;
+  --popover-offset: 6px;
+}
+
+/* until libs/modal.js is loaded: keep the content out of the page */
+popover-modal:not(:defined) {
+  display: none;
+}

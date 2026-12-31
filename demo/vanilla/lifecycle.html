@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - 8. lifecycle - native JS</title>
+    <link rel="stylesheet" href="../../libs/gcp-css.css" />
+    <link rel="stylesheet" href="../../libs/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script src="../../libs/alert-box.js"></script>
+    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+  </head>
+  <body class="gcp-css">
+    <!-- navigation, title and the event log are added by lifecycle.js (shared.ts). React twin: ../react/lifecycle.html -->
+    <main class="demo">
+      <section>
+        <p>
+          The library does nothing until <code>activate()</code>. Second <code>activate()</code> without
+          <code>deactivate()</code> throws.
+        </p>
+        <div class="row">
+          <button type="button" data-testid="btn-activate">activate()</button>
+          <button type="button" class="secondary" data-testid="btn-deactivate">deactivate()</button>
+          <span class="status" data-testid="state-active">inactive</span>
+        </div>
+        <div class="error-text" data-testid="error"></div>
+        <div class="row">
+          <button type="button" data-testid="btn-ping" data-keybinding="ping::alt+p">ping</button>
+          <output class="count" data-testid="count-btn-ping">0</output>
+          <code>data-keybinding="ping::alt+p"</code>
+        </div>
+      </section>
+    </main>
+    <!-- lifecycle.js is transpiled from lifecycle.ts (tsconfig.build.json) -->
+    <script type="module" src="./lifecycle.js"></script>
+  </body>
+</html>

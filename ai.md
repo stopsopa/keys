@@ -20,3 +20,16 @@ Directory where to copy icon svg files in this project is `svg`
 - [restart, replay, refresh, reload](svg/humbleicons-restart.svg) `humbleicons:restart`
 - [trash](svg/gg-trash.svg) `gg:trash`
 - [upload](svg/charm-upload.svg) `charm:upload`
+
+# gcp-css
+
+- [gcp-css.css](libs/gcp-css.css)
+
+# libs
+
+Files copied from skills, used by the demo site (homepage, demo/vanilla, demo/react). Not edited here: changes belong upstream.
+
+- [popover.css](libs/popover.css), [popover.js](libs/popover.js) - tooltips (`popover-vanilla-tooltip`, `popover-react-tooltip`)
+- [modal.js](libs/modal.js), [PopoverModal.tsx](libs/PopoverModal.tsx) - modal (`popover-vanilla-modal-dialog`, `popover-react-modal-dialog`)
+- [vanilla-tabs.css](libs/vanilla-tabs.css), [vanilla-tabs.esm.js](libs/vanilla-tabs.esm.js) - tabs of the homepage (`vanilla-tabs`)
+- [alert-box.js](libs/alert-box.js) - `<alert-box>` (`alert-webcomponent`)
