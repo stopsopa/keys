@@ -37,6 +37,11 @@ formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Windows / Linux, for y
 
 React: `useEffect(() => activate(), [])` - the returned function is the cleanup.
 
+What is triggered: an element which is not disabled (`disabled`, `<fieldset disabled>`, `aria-disabled="true"`),
+not inside `[inert]` and visible (`display`, `visibility`, closed `<details>` / dialog) at the moment of the
+press. With a modal open (`modalSelector`) only elements inside of the topmost one. All of it works the same
+for elements in shadow roots.
+
 ## Web components and shadow DOM
 
 **Open shadow roots are tracked automatically** (`autoBindShadowDom`, default `true`). Shortcut inside your

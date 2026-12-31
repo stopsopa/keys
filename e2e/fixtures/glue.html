@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>keys - fixture of e2e/glue.e2e.ts</title>
+  </head>
+  <body>
+    <!--
+      Empty page with the library loaded and a few helpers on window: e2e/glue.e2e.ts builds the DOM of
+      every case itself (page.evaluate) and tests the DOM glue of keys.js alone, without any demo around it.
+      Not a demo, not linked from anywhere. Loads the transpiled library exactly like the vanilla demos do.
+
+        keys                    the module
+        events                  "+ <attribute>" / "- <attribute>" pushed by onCreated / onRemoved of start()
+        clicks                  id of the clicked element => number of clicks (element in an open shadow root: its own id)
+        errors                  messages of uncaught errors and unhandled rejections
+        start(options)          activate() with the callbacks above, options are merged in. Returns deactivate()
+        press(code, modifiers, target)   dispatches keydown (on target, default body), returns event.defaultPrevented
+        flush()                 promise resolved after the observer and pending tasks had their turn
+        <x-card id kb nest>     component with <button id="in-<id>" data-keybinding="<kb>"> in an OPEN shadow root,
+                                nest="<kb>": another <x-card id="<id>-n" kb="<nest>"> inside of that shadow root
+        <x-closed id kb>        the same button in a CLOSED shadow root, the root is in element.root
+        <x-late id kb>          like x-card, but defined only by defineLate()
+    -->
+    <script type="module">
+      import * as keys from "../../keys/keys.js";
+
+      window.keys = keys;
+
+      window.events = [];
+
+      window.clicks = {};
+
+      window.errors = [];
+
+      window.addEventListener("error", (event) => window.errors.push(event.message));
+
+      window.addEventListener("unhandledrejection", (event) => window.errors.push(`unhandled: ${event.reason}`));
+
+      document.addEventListener("click", (event) => {
+        const id = event.composedPath()[0].id;
+
+        if (id) {
+          window.clicks[id] = (window.clicks[id] ?? 0) + 1;
+        }
+      });
+
+      window.start = (options = {}) =>
+        keys.activate({
+          onCreated: (el, prefix, attrValue) => window.events.push(`+ ${attrValue}`),
+          onRemoved: (el, prefix, attrValue) => window.events.push(`- ${attrValue}`),
+          ...options,
+        });
+
+      window.press = (code, modifiers = {}, target = document.body) => {
+        const event = new KeyboardEvent("keydown", {
+          code,
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          altKey: modifiers.alt === true,
+          ctrlKey: modifiers.ctrl === true,
+          shiftKey: modifiers.shift === true,
+          metaKey: modifiers.meta === true,
+          repeat: modifiers.repeat === true,
+        });
+
+        target.dispatchEvent(event);
+
+        return event.defaultPrevented;
+      };
+
+      window.flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      function card(mode) {
+        return class extends HTMLElement {
+          connectedCallback() {
+            if (this.root) {
+              return;
+            }
+
+            this.root = this.attachShadow({ mode });
+
+            const nest = this.hasAttribute("nest")
+              ? `<x-card id="${this.id}-n" kb="${this.getAttribute("nest")}"></x-card>`
+              : "";
+
+            this.root.innerHTML = `<button id="in-${this.id}" data-keybinding="${this.getAttribute("kb")}">in ${this.id}</button>${nest}`;
+          }
+        };
+      }
+
+      customElements.define("x-card", card("open"));
+
+      customElements.define("x-closed", card("closed"));
+
+      window.defineLate = () => customElements.define("x-late", card("open"));
+
+      window.ready = true;
+    </script>
+  </body>
+</html>

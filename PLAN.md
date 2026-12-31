@@ -95,9 +95,10 @@ Format tab, table corrected to what was observed.
 
 ### 2.4 Validation
 
-Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier, empty
-shortcut (`a||b`, trailing `|`): the library throws immediately, message names the symbol, the whole
-attribute value and the element:
+Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier, `mod`
+together with `ctrl` or `meta` (on every platform: `mod` is one of them, the value would mean two different
+shortcuts depending on the machine), empty shortcut (`a||b`, trailing `|`), empty symbol (`alt+`): the
+library throws immediately, message names the symbol, the whole attribute value and the element:
 
 ```
 keys: unknown symbol "cmd" in data-keybinding="save::cmd+s" on <button id="save">. Allowed: ctrl, alt, ...
@@ -189,7 +190,11 @@ on keydown:
 3. modal open: keep only elements inside the topmost one. Modal = element matching option `modalSelector`,
    default `dialog:modal, popover-modal:popover-open` (the modal of our skills is `<popover-modal>` built on
    `popover="manual"`, not on `showModal()`; other popovers don't count - a tooltip would block the page).
-   Order of opening known from `toggle` events (capture listener on the document)
+   Order of opening known from `toggle` events (capture listener on the document). That event is
+   asynchronous and doesn't leave shadow roots, so an open modal which is not on the stack yet is the
+   newest one: it goes on top. Modals open at activation are on the stack from the start.
+   "Inside" is checked through hosts of shadow roots: a button in the shadow root of a component placed in
+   the modal is inside of the modal
 4. from the rest take the one registered last, `console.warn` when more than one was left
 5. pass it to `onDetect` with `ctx.candidates` (escape hatch for modals not built on `<dialog>`)
 
@@ -242,8 +247,11 @@ of the element itself). All have to be true:
 
 1. not `el.matches(":disabled")` - own `disabled` and `<fieldset disabled>` around
 2. not `aria-disabled="true"` - links and custom buttons have no `disabled`
-3. not inside `[inert]`
-4. `el.checkVisibility()` - `display: none` on it or on any ancestor, closed `<details>`, closed dialog
+3. not inside `[inert]` - also when the `[inert]` element is outside of the shadow root the element lives in
+4. `el.checkVisibility({ visibilityProperty: true })` - `display: none` on it or on any ancestor, closed
+   `<details>`, closed dialog, `visibility: hidden`. `opacity: 0` is a look, not visibility: still triggered
+
+Any element can carry `data-keybinding`: one without `click()` (svg) gets a dispatched `click` event.
 
 Not actionable elements stay registered (`onCreated` / `onRemoved` don't depend on it), they are only
 skipped when the shortcut is pressed.
@@ -369,13 +377,18 @@ calling them.
 
 | function                               | does                                                                                                          |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `parseAttr(value)`                     | → `{ prefix, shortcuts }`, throws on invalid value (2.4)                                                      |
+| `parseAttr(value)`                     | → `{ prefix, shortcuts }`, throws on invalid value (2.4). Independent of the platform: `mod` stays `mod`      |
+| `resolveMod(shortcut, platform)`       | normalised shortcut with `mod` → normalised shortcut of the platform                                          |
 | `normaliseShortcut(text, platform)`    | case, order of modifiers, whitespace, `mod` resolved for the platform                                         |
 | `eventToShortcut(event)`               | plain object `{ code, ctrlKey, altKey, shiftKey, metaKey }` → normalised shortcut. Used also by the generator |
 | `pickTarget(candidates, deps)`         | rule 4.1. `isActionable` and the stack of modals injected through `deps`                                      |
 | `formatShortcutValue(value, platform)` | text for humans. `formatShortcut(element)` (3.1) = reads the attribute + platform, calls this                 |
 
-Observer and keydown wiring: covered by Playwright only, no jsdom.
+Observer and keydown wiring: covered by Playwright only, no jsdom. Next to the specs of the demos there is
+`e2e/glue.e2e.ts`: the library alone in an empty page (`e2e/fixtures/glue.html`), one case per edge - elements
+in shadow roots meeting modals / `[inert]` / removal, order of modals, callbacks which throw or stop the
+library, failed activation, svg, visibility. Batches of the observer are robust: every step is guarded on its
+own (error reported with `reportError()`, the rest goes on), nothing runs after `deactivate()`.
 
 ## 7. xx commands
 

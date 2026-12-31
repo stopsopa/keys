@@ -224,8 +224,10 @@
               <h2>Validation</h2>
               <p>
                 Symbol not from the lists above, shortcut without a key (<code>mod+shift</code>), two keys
-                (<code>a+b</code>), repeated modifier, empty shortcut (<code>a||b</code>, trailing <code>|</code>): the
-                library throws immediately. The message names the symbol, the whole attribute value and the element:
+                (<code>a+b</code>), repeated modifier, <code>mod</code> together with <code>ctrl</code> or
+                <code>meta</code>, empty shortcut (<code>a||b</code>, trailing <code>|</code>), empty symbol
+                (<code>alt+</code>): the library throws immediately. The message names the symbol, the whole attribute
+                value and the element:
               </p>
               <ace-editor lang="text" readonly>
                 <script type="ace">
