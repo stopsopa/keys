@@ -218,11 +218,11 @@ a label or a menu. Never type that text by hand: it differs per platform and it 
 ```js
 import { formatShortcut } from "./keys/keys.js";
 
-formatShortcut(button); // data-keybinding="save::mod+s|alt+5"  ->  "⌘ S / ⌥ 5" on macOS, "Ctrl+S / Alt+5" elsewhere
+formatShortcut(button); // data-keybinding="save::mod+s|alt+5"  ->  "⌘ S | ⌥ 5" on macOS, "Ctrl+S | Alt+5" elsewhere
 formatShortcut(div); //    no data-keybinding  ->  null
 ```
 
-- `mod` is resolved, alternatives are joined with `/`, the prefix is not included
+- `mod` is resolved, alternatives are joined with `|` (` | `), the prefix is not included
 - works without `activate()`. Invalid value throws
 - the library only returns the text, displaying is yours. A label for every tracked element, always up to
   date (also for elements added later and when the attribute changes):
