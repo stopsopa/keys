@@ -10,6 +10,11 @@
       Not a part of any version. Styles: gcp-css.css published with the fable version.
     -->
     <link rel="stylesheet" href="./fable/libs/gcp-css.css" />
+    <!-- ribbon "Fork me on GitHub" in the corner -->
+    <script
+      src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
+      defer
+    ></script>
     <style>
       body {
         max-width: 760px;
@@ -35,9 +40,21 @@
           border-radius: 8px;
         }
       }
+
+      @media print {
+        github-ribbon {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body class="gcp-css">
+    <github-ribbon
+      link="https://github.com/stopsopa/keys"
+      type="right"
+      color="#679d2c"
+      >Fork me on GitHub</github-ribbon
+    >
     <h1>keys</h1>
     <p>
       Keyboard shortcuts declared in the DOM: an element says which shortcut
@@ -45,8 +62,9 @@
       the library clicks it when the shortcut is pressed.
     </p>
     <p>
-      The same plan was implemented twice, independently, by two AI models. Each
-      implementation lives in its own branch of
+      The same plan was implemented twice, independently, by two AI models:
+      Claude Fable 5.2 and Claude Opus 5.6. Each implementation lives in its own
+      branch of
       <a href="https://github.com/stopsopa/keys" data-testid="link-repository"
         >the repository</a
       >
@@ -55,14 +73,18 @@
     <div class="versions">
       <div class="version">
         <h2>fable</h2>
-        <p>Branch <code>fable</code>, built by Claude Fable.</p>
+        <p>
+          Branch <code>fable</code>, built by <strong>Claude Fable 5.2</strong>.
+        </p>
         <a class="gcp-css" href="./fable/" data-testid="link-fable"
           >open the fable version</a
         >
       </div>
       <div class="version">
         <h2>opus</h2>
-        <p>Branch <code>opus</code>, built by Claude Opus.</p>
+        <p>
+          Branch <code>opus</code>, built by <strong>Claude Opus 5.6</strong>.
+        </p>
         <a class="gcp-css" href="./opus/" data-testid="link-opus"
           >open the opus version</a
         >
