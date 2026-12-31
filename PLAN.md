@@ -7,7 +7,7 @@ Open questions and proposed improvements of this plan: [SUGGESTED_CHANGES.md](SU
 
 ## 1. Goals
 
-1. One file library `keys.ts` (root of the project), built to `keys.js` (native ESM, no bundler needed to use it).
+1. One file library `keys/keys.ts`, built to `keys/keys.js` (native ESM, no bundler needed to use it).
 2. Importing does nothing. The library works only after `activate()`.
 3. Reliable tracking of elements with `data-keybinding`: existing at activation, created later, removed later.
 4. Works the same in plain JS pages and in React.
@@ -326,6 +326,15 @@ existing button, moving the element to another parent (log has to stay empty), `
 inside added at once, `replaceWith`, moving the element to another parent. React: conditional rendering, list
 with keys, unmounting whole component.
 
+Links in demos never leave the page (the log would be gone): `<a href="#pressed" data-keybinding="...">` in
+demo 1, shortcut changes the hash, e2e asserts the hash. Demo 3 has a link with `aria-disabled="true"`: hash
+must not change.
+
+Demo 2 bulk: buttons "add 1000 in a wrapper" (one `innerHTML`, buttons nested in a wrapper) and "remove
+wrapper". The observer gets only the top node reported, the library has to find the buttons inside, also in
+the already detached subtree on removal. Log must have exactly 1000 `+ created`, then exactly 1000
+`- removed`. e2e asserts both counts.
+
 Every demo shows which element was triggered (counter / last pressed label next to each button) - needed
 mostly in demo 5: we have to be able to tell which of the two buttons got the press.
 
@@ -366,7 +375,52 @@ Observer and keydown wiring: covered by Playwright only, no jsdom.
 | `xx build` | transpile all ts (especially `keys.ts` → `keys.js`) + vite build of the site to `dist/`  |
 | `xx dev`   | vite dev mode, static files served from the root of the project                          |
 | `xx unit`  | all node.js unit tests                                                                   |
-| `xx e2e`   | all Playwright tests, headed                                                             |
+| `xx e2e`   | all Playwright tests, headed - for a human watching locally                              |
+| `xx test`  | everything CI runs, in the same order (unit, build, e2e headless)                        |
+| `xx type`  | typecheck of the whole project: library, demos (vite / React), scripts, tests, e2e, configs (`tsc -b`) |
+
+Transpiled files (`keys/keys.js`, `keys/keys.d.ts`, `.js` of vanilla demos) are generated, gitignored, never
+committed. Build goes first everywhere: locally `xx build` before `xx unit` / `xx e2e` (`xx test` does it by
+itself), in CI before the tests and before the artifact for GitHub Pages - Pages get the `.js` files from
+the CI build. `xx dev` transpiles once + keeps a watcher next to vite.
+
+Headed and headless run the same thing: same specs, same `playwright.config.ts`, same built site (`dist/`)
+served the same way. The only difference is the flag:
+
+| who                         | command                         | mode     |
+| --------------------------- | ------------------------------- | -------- |
+| human, locally              | `xx e2e`                        | headed   |
+| CI                          | `pnpm e2e`                      | headless |
+| AI agent working on the project locally | `pnpm e2e`          | headless, always |
+
+### 7.1 Layout
+
+One pnpm package in the root (like queryParams). The vite scaffold in `keys/` (`App.tsx`, assets, own
+`package.json`, `package-lock.json`) is deleted, its vite / tsconfig / eslint configs move to the root.
+
+```
+keys/keys.ts          the library (+ generated, gitignored keys.js, keys.d.ts next to it)
+demo/vanilla/         native ESM demos
+demo/react/           React twins
+tests/                unit tests (*.test.ts)
+e2e/                  Playwright specs (*.e2e.ts)
+scripts/              transpile, assemble of dist/
+index.html            homepage
+.github/              workflows, clean.sh
+```
+
+The library lives alone in its directory, so the directory can be hardlinked into a skill later. The
+skill itself is not part of this plan.
+
+### 7.2 Node version
+
+Locked to the current LTS, the same version locally and in the pipeline:
+
+- `.tool-versions` (`nodejs 26.15.1`) - asdf locally
+- `.nvmrc` (`v26.15.1`) - has to match `.tool-versions`, mismatch is an error
+- CI: `actions/setup-node` with `node-version-file: .tool-versions`
+- `engines.node` in `package.json`: `>=26`
+- current LTS: `curl -s https://nodejs.org/dist/index.json | jq -r '.[] | select(.lts != false) | .version' | head -1`
 
 ## 8. CI/CD (GitHub Actions)
 
