@@ -428,12 +428,12 @@ function formatParsed(parsed: ParsedAttr, platform: Platform): string {
 
       return labels.join(platform === "mac" ? " " : "+");
     })
-    .join(" / ");
+    .join(" | ");
 }
 
 /**
  * Value of data-keybinding to text for humans in the convention of the platform:
- * "save::mod+s|alt+5" => "⌘ S / ⌥ 5" on mac, "Ctrl+S / Alt+5" elsewhere. Prefix is not included.
+ * "save::mod+s|alt+5" => "⌘ S | ⌥ 5" on mac, "Ctrl+S | Alt+5" elsewhere (alternatives joined with " | "). Prefix is not included.
  * Throws on invalid value like parseAttr().
  */
 export function formatShortcutValue(value: string, platform: Platform): string {

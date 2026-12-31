@@ -160,7 +160,7 @@ const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Win
 ```
 
 - reads `data-keybinding` of the element, returns text for humans in the convention of the current
-  platform, `mod` resolved. Alternatives (`|`) joined with `/`. Prefix not included
+  platform, `mod` resolved. Alternatives (`|`) joined with ` | `. Prefix not included
 - element without the attribute → `null`. Invalid value throws like `activate()` (section 2.4)
 - works without `activate()`
 - the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)

@@ -260,20 +260,20 @@ describe("keys.test.ts formatShortcutValue", () => {
     assert.strictEqual(formatShortcutValue("save::mod+s", "other"), "Ctrl+S");
   });
 
-  it("alternatives joined with /, prefix not included", () => {
-    assert.strictEqual(formatShortcutValue("x::mod+shift+k|alt+5", "mac"), "⇧ ⌘ K / ⌥ 5");
+  it("alternatives joined with |, prefix not included", () => {
+    assert.strictEqual(formatShortcutValue("x::mod+shift+k|alt+5", "mac"), "⇧ ⌘ K | ⌥ 5");
 
-    assert.strictEqual(formatShortcutValue("x::mod+shift+k|alt+5", "other"), "Ctrl+Shift+K / Alt+5");
+    assert.strictEqual(formatShortcutValue("x::mod+shift+k|alt+5", "other"), "Ctrl+Shift+K | Alt+5");
   });
 
   it("named keys", () => {
-    assert.strictEqual(formatShortcutValue("alt+up|escape|ctrl+slash|f5", "other"), "Alt+↑ / Esc / Ctrl+/ / F5");
+    assert.strictEqual(formatShortcutValue("alt+up|escape|ctrl+slash|f5", "other"), "Alt+↑ | Esc | Ctrl+/ | F5");
   });
 
   it("alternatives which are the same shortcut on the platform are shown once", () => {
     assert.strictEqual(formatShortcutValue("meta+s|mod+s", "mac"), "⌘ S");
 
-    assert.strictEqual(formatShortcutValue("meta+s|mod+s", "other"), "Win+S / Ctrl+S");
+    assert.strictEqual(formatShortcutValue("meta+s|mod+s", "other"), "Win+S | Ctrl+S");
   });
 
   it("invalid value throws", () => {
