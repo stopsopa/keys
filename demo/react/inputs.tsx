@@ -5,6 +5,7 @@ import "../lib/alert-box.js";
 import { activate } from "../../keys/keys.ts";
 import { describePress } from "../vanilla/shared.ts";
 import type { Press } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 let detected = false;
@@ -35,9 +36,11 @@ function Inputs() {
     return activate({
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         detected = true;
@@ -112,6 +115,12 @@ function Inputs() {
             contenteditable
           </div>
           <Status field="contenteditable" presses={presses} />
+        </div>
+        <div className="field" data-field="checkbox">
+          <label>
+            <input type="checkbox" data-testid="field-checkbox" /> checkbox: takes no text, only space operates it
+          </label>
+          <Status field="checkbox" presses={presses} />
         </div>
         <div className="field" data-field="div">
           <div tabIndex={0} data-testid="field-div">

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { activate } from "../../keys/keys.ts";
+import { hideAllLabels, hideLabel, showLabel } from "../vanilla/label.ts";
 import { Control, Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function Lifecycle() {
@@ -20,9 +21,11 @@ function Lifecycle() {
       deactivate.current = activate({
         onCreated(el, _prefix, attrValue) {
           write(`+ created ${el.tagName} ${attrValue}`);
+          showLabel(el);
         },
         onRemoved(el, _prefix, attrValue) {
           write(`- removed ${el.tagName} ${attrValue}`);
+          hideLabel(el);
         },
         onDetect(el, _prefix, attrValue) {
           const action = "click";
@@ -41,6 +44,8 @@ function Lifecycle() {
 
   const stop = useCallback(() => {
     deactivate.current();
+
+    hideAllLabels();
 
     setStatus({ state: "inactive", error: "" });
   }, []);

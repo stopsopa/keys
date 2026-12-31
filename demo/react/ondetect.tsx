@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { activate } from "../../keys/keys.ts";
-import { TIP } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Control, Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function OnDetect() {
@@ -21,6 +21,7 @@ function OnDetect() {
     return activate({
       onCreated(el, prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
 
         if (prefix === "natural") {
           el.focus();
@@ -28,6 +29,7 @@ function OnDetect() {
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, prefix, attrValue) {
         let action: "click" | "focus" | null = "click";
@@ -71,15 +73,7 @@ function OnDetect() {
       </Section>
       <Section name="focus" title="Focus">
         <div className="input-wrapper">
-          <input
-            type="text"
-            id="focus"
-            placeholder=" "
-            data-testid="input-focus"
-            data-keybinding="focus::alt+i"
-            popoverTarget={TIP}
-            data-popover-hover=""
-          />
+          <input type="text" id="focus" placeholder=" " data-testid="input-focus" data-keybinding="focus::alt+i" />
           <label htmlFor="focus">focused by alt+i</label>
         </div>
       </Section>

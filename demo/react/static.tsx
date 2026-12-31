@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 import { activate } from "../../keys/keys.ts";
-import { TIP } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Count, Hash, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function Static() {
@@ -19,9 +19,11 @@ function Static() {
     return activate({
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";
@@ -66,7 +68,7 @@ function Static() {
             href="#pressed"
             data-testid="link"
             data-keybinding="link::alt+l"
-            interestfor={TIP}
+
             onClick={() => counts.hit("link")}
           >
             Link: alt+l

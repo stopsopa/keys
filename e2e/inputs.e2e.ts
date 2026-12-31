@@ -2,8 +2,8 @@ import { expect } from "@playwright/test";
 
 import { both, expectCount } from "./helpers.ts";
 
-for (const field of ["input", "textarea", "contenteditable", "div", "page"]) {
-  const isTyping = field !== "div" && field !== "page";
+for (const field of ["input", "textarea", "contenteditable", "checkbox", "div", "page"]) {
+  const isTyping = !["checkbox", "div", "page"].includes(field);
 
   both("inputs", `${field}: h ${isTyping ? "ignored" : "registered"}, alt+k registered`, async (page) => {
     const status = page.getByTestId(`status-${field}`);

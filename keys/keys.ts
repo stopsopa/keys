@@ -11,11 +11,13 @@
  *   deactivate();                    // stops everything
  *
  * Two parts:
- *   1. pure functions, no DOM: parseAttr, normaliseShortcut, eventToShortcut, pickTarget, formatShortcutValue
+ *   1. pure functions, no DOM: parseAttr, normaliseShortcut, eventToShortcut, pickTarget, formatShortcutValue,
+ *      shortcutWithMod
  *      (unit tests: tests/keys.test.ts)
  *   2. thin DOM glue calling them: activate, formatShortcut (e2e tests: e2e/)
  *
- * No listener is ever bound to a tracked element. The only listeners are global, on the document.
+ * No listener is ever bound to a tracked element. Listeners are only on the document (keydown, toggle) and on
+ * tracked shadow roots (toggle: this event doesn't leave a shadow root).
  *
  * Design, format of the attribute, API and all decisions: PLAN.md
  */
@@ -137,6 +139,9 @@ const KEYS = new Map(Object.entries(KEY_TO_CODE));
 
 const CODES = new Map(Object.entries(KEY_TO_CODE).map(([key, code]) => [code, key]));
 
+/** all accepted symbols, in the order they are listed in error messages */
+export const SYMBOLS: readonly string[] = ["ctrl", "alt", "shift", "meta", "mod", ...KEYS.keys()];
+
 /** texts for humans, keys missing here are shown in upper case */
 const LABELS: Record<string, string> = {
   up: "↑",
@@ -172,35 +177,47 @@ const MODIFIER_LABELS: Record<Platform, Record<string, string>> = {
   other: { ctrl: "Ctrl", alt: "Alt", shift: "Shift", meta: "Win" },
 };
 
-/** "Shift + MOD+s" -> "mod+shift+s". where: end of the error message, says what was being parsed */
-function parseShortcut(text: string, where: string): string {
-  const symbols = text.split("+").map((symbol) => symbol.trim().toLowerCase());
+/** modifier which "mod" stands for */
+function primaryModifier(platform: Platform): string {
+  return platform === "mac" ? "meta" : "ctrl";
+}
+
+/** error for the developer. where: what was being parsed */
+function invalid(cause: unknown, where: string): Error {
+  return new Error(`keys: ${(cause as Error).message} ${where}. Allowed: ${SYMBOLS.join(", ")}`, { cause });
+}
+
+/** "Shift + MOD+s" -> "mod+shift+s". Throws only the reason, the caller adds what was being parsed */
+function parseShortcut(text: string): string {
+  const shortcut = text.trim();
 
   const modifiers = new Set<string>();
 
   let key: string | null = null;
 
-  if (text.trim() === "") {
-    throw new Error(`keys: empty shortcut ${where}`);
+  if (shortcut === "") {
+    throw new Error("empty shortcut");
   }
 
-  for (const symbol of symbols) {
+  for (const symbol of shortcut.split("+").map((part) => part.trim().toLowerCase())) {
+    if (symbol === "") {
+      throw new Error(`empty symbol in shortcut "${shortcut}"`);
+    }
+
     if (MODIFIERS.includes(symbol)) {
       if (modifiers.has(symbol)) {
-        throw new Error(`keys: repeated modifier "${symbol}" ${where}`);
+        throw new Error(`repeated modifier "${symbol}" in shortcut "${shortcut}"`);
       }
 
       modifiers.add(symbol);
     } else if (KEYS.has(symbol)) {
       if (key !== null) {
-        throw new Error(`keys: two keys "${key}" and "${symbol}" in one shortcut ${where}`);
+        throw new Error(`two keys "${key}" and "${symbol}" in shortcut "${shortcut}"`);
       }
 
       key = symbol;
     } else {
-      throw new Error(
-        `keys: unknown symbol "${symbol}" ${where}. Allowed: ctrl, alt, shift, meta, mod, ${[...KEYS.keys()].join(", ")}`,
-      );
+      throw new Error(`unknown symbol "${symbol}"`);
     }
   }
 
@@ -208,12 +225,12 @@ function parseShortcut(text: string, where: string): string {
   // work on the machine of the developer and throw on the other platform
   for (const other of ["ctrl", "meta"]) {
     if (modifiers.has("mod") && modifiers.has(other)) {
-      throw new Error(`keys: repeated modifier, "mod" already means "${other}" on some platforms ${where}`);
+      throw new Error(`repeated modifier in shortcut "${shortcut}", "mod" already means "${other}" on some platforms,`);
     }
   }
 
   if (key === null) {
-    throw new Error(`keys: shortcut "${text.trim()}" has no key, only modifiers ${where}`);
+    throw new Error(`shortcut "${shortcut}" has no key, only modifiers,`);
   }
 
   return [...MODIFIERS.filter((modifier) => modifiers.has(modifier)), key].join("+");
@@ -223,9 +240,7 @@ function parseShortcut(text: string, where: string): string {
 function resolveMod(shortcut: string, platform: Platform): string {
   const symbols = shortcut.split("+");
 
-  const primary = platform === "mac" ? "meta" : "ctrl";
-
-  const resolved = symbols.map((symbol) => (symbol === "mod" ? primary : symbol));
+  const resolved = symbols.map((symbol) => (symbol === "mod" ? primaryModifier(platform) : symbol));
 
   const key = resolved.pop();
 
@@ -245,14 +260,37 @@ export function parseAttr(value: string, on = ""): ParsedAttr {
 
   const rest = separator === -1 ? value : value.slice(separator + 2);
 
-  const shortcuts = rest.split("|").map((text) => parseShortcut(text, where));
+  try {
+    const shortcuts = rest.split("|").map((text) => parseShortcut(text));
 
-  return { prefix, shortcuts: [...new Set(shortcuts)] };
+    return { prefix, shortcuts: [...new Set(shortcuts)] };
+  } catch (cause) {
+    throw invalid(cause, where);
+  }
 }
 
 /** case, order of modifiers, whitespace, "mod" resolved for the platform */
 export function normaliseShortcut(text: string, platform: Platform): string {
-  return resolveMod(parseShortcut(text, `in "${text}"`), platform);
+  try {
+    return resolveMod(parseShortcut(text), platform);
+  } catch (cause) {
+    throw invalid(cause, `in "${text}"`);
+  }
+}
+
+/**
+ * The other direction: "shift+meta+s" on mac and "ctrl+shift+s" elsewhere -> "mod+shift+s". For tools which write
+ * the attribute, like the generator on the homepage. Returned as it is when it can't be written with "mod":
+ * no primary modifier, or ctrl and meta together.
+ */
+export function shortcutWithMod(shortcut: string, platform: Platform): string {
+  const symbols = shortcut.split("+");
+
+  if (symbols.includes(primaryModifier(platform)) && !(symbols.includes("ctrl") && symbols.includes("meta"))) {
+    return ["mod", ...symbols.filter((symbol) => symbol !== primaryModifier(platform))].join("+");
+  }
+
+  return shortcut;
 }
 
 /** Pressed keys -> normalised shortcut. null: only modifiers, or a key which is not on the list of symbols */
@@ -324,8 +362,12 @@ function formatParsed({ shortcuts }: ParsedAttr, platform: Platform): string {
 // DOM glue
 // ---------------------------------------------------------------------------------------------------------
 
-/** platform of this browser */
+/** platform of this browser. "other" where there is no navigator (server) */
 export function detectPlatform(): Platform {
+  if (typeof navigator === "undefined") {
+    return "other";
+  }
+
   const { userAgentData, platform } = navigator as Navigator & { userAgentData?: { platform?: string } };
 
   return /mac|iphone|ipad|ipod/i.test(userAgentData?.platform || platform) ? "mac" : "other";
@@ -389,15 +431,50 @@ function isActionable(el: HTMLElement): boolean {
     !el.matches(":disabled") &&
     el.getAttribute("aria-disabled") !== "true" &&
     closestComposed(el, "[inert]") === null &&
-    el.checkVisibility()
+    // checkVisibilityCSS: the older name of visibilityProperty
+    el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true })
   );
 }
 
-/** is the user typing: the real target of the event, also inside of an open shadow root */
-function isEditable(event: Event): boolean {
+/** inputs which take no text, so a key pressed there is not typing */
+const NOT_TEXT = ["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"];
+
+/** keys which operate such an input: without modifiers they belong to it */
+const OPERATING_KEYS = ["space", "enter", "up", "down", "left", "right", "home", "end", "pageup", "pagedown"];
+
+/** does the pressed key belong to the focused field and not to a shortcut (PLAN.md 4.2) */
+function belongsToField(event: KeyboardEvent, shortcut: string, platform: Platform): boolean {
+  const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+
+  // AltGr types characters (ą, @, €). Windows reports it as ctrl + alt, other systems as no modifier of ours.
+  // Not on mac: some browsers report plain Option as AltGraph there
+  const isAltGr = platform === "other" && event.getModifierState("AltGraph");
+
+  if (isAltGr && !hasModifier) {
+    return true;
+  }
+
+  // the real target, also inside of an open shadow root
   const target = event.composedPath()[0];
 
-  return target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select"));
+  if (!(target instanceof HTMLElement) || (hasModifier && !isAltGr)) {
+    return false;
+  }
+
+  if (target instanceof HTMLInputElement && NOT_TEXT.includes(target.type)) {
+    return !hasModifier && OPERATING_KEYS.includes(shortcut.split("+").pop()!);
+  }
+
+  return target.isContentEditable || target.matches("input, textarea, select");
+}
+
+/** the same as a click of the user. SVG elements have no click() */
+function click(el: Element) {
+  if (el instanceof HTMLElement) {
+    el.click();
+  } else {
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, composed: true, view: window }));
+  }
 }
 
 type Entry = { prefix: string | null; attrValue: string; shortcuts: string[] };
@@ -421,8 +498,8 @@ export function activate(options: ActivateOptions = {}): () => void {
 
   const platform = detectPlatform();
 
-  // document, roots given in options and, with autoBindShadowDom, the ones found on the page
-  const trackedRoots = new Set<Document | ShadowRoot>([document, ...roots]);
+  // document and shadow roots which are on the page right now: given in options and, with autoBindShadowDom, found
+  const trackedRoots = new Set<Document | ShadowRoot>();
 
   // names of custom elements which are on the page, but not defined yet
   const awaitedNames = new Set<string>();
@@ -433,41 +510,52 @@ export function activate(options: ActivateOptions = {}): () => void {
   // open modals in order of opening, known from "toggle" events
   let modalStack: Element[] = [];
 
-  // shadow roots being a part of the page, to notice when a host comes back
-  let connectedRoots = new Set<ShadowRoot>();
-
   let stopped = false;
 
   function isTracked(el: Element): boolean {
     return el.isConnected && trackedRoots.has(el.getRootNode() as Document | ShadowRoot);
   }
 
-  function observe(root: Document | ShadowRoot) {
+  /** starts tracking of the root. Returns it with everything found inside: shadow roots nested in it */
+  function bind(root: Document | ShadowRoot): (Document | ShadowRoot)[] {
+    if (trackedRoots.has(root)) {
+      return [];
+    }
+
+    trackedRoots.add(root);
+
     observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ATTRIBUTE] });
+
+    // toggle doesn't bubble: capture. It doesn't leave a shadow root either: every root needs its own listener
+    root.addEventListener("toggle", onToggle, true);
+
+    return [root, ...discover(root)];
+  }
+
+  /** the observer can't forget one root, but whatever it still reports from there is not tracked */
+  function unbind(root: Document | ShadowRoot) {
+    trackedRoots.delete(root);
+
+    root.removeEventListener("toggle", onToggle, true);
+  }
+
+  /** is the root on this page, a host can also be moved to the document of an iframe */
+  function isPresent(root: Document | ShadowRoot): boolean {
+    return root.isConnected && (root === document || root.ownerDocument === document);
   }
 
   /** autoBindShadowDom: starts tracking of all open shadow roots in node, also nested. Returns the new ones */
-  function discover(node: Node): ShadowRoot[] {
+  function discover(node: Node): (Document | ShadowRoot)[] {
     if (!autoBindShadowDom || !(node instanceof Element || node instanceof Document || node instanceof ShadowRoot)) {
       return [];
     }
 
-    const found: ShadowRoot[] = [];
+    const found: (Document | ShadowRoot)[] = [];
 
     for (const el of [...(node instanceof Element ? [node] : []), ...node.querySelectorAll("*")]) {
-      if (!el.isConnected) {
-        continue;
-      }
-
-      const root = el.shadowRoot;
-
-      if (root) {
-        if (!trackedRoots.has(root)) {
-          trackedRoots.add(root);
-
-          observe(root);
-
-          found.push(root, ...discover(root));
+      if (el.shadowRoot) {
+        if (isPresent(el.shadowRoot)) {
+          found.push(...bind(el.shadowRoot));
         }
       } else if (el.localName.includes("-") && el.matches(":not(:defined)")) {
         awaitDefinition(el.localName);
@@ -501,7 +589,7 @@ export function activate(options: ActivateOptions = {}): () => void {
           }
         }
 
-        reconcile(touched, false);
+        reconcile(touched);
       },
       () => {}, // reserved name, like font-face: never a component
     );
@@ -558,13 +646,28 @@ export function activate(options: ActivateOptions = {}): () => void {
   function onMutations(records: MutationRecord[]) {
     const touched = new Set<HTMLElement>();
 
-    let anyRemoved = false;
-
+    // only the top node of an added or removed subtree is reported
     for (const record of records) {
       if (record.type === "attributes") {
         touched.add(record.target as HTMLElement);
       }
 
+      for (const node of record.removedNodes) {
+        addAll(touched, node);
+      }
+    }
+
+    // subtrees are searched without entering shadow roots, so a host which is gone is noticed here.
+    // Its root is forgotten: when the host comes back, it is bound again like a new one
+    for (const root of trackedRoots) {
+      if (!isPresent(root)) {
+        unbind(root);
+
+        addAll(touched, root);
+      }
+    }
+
+    for (const record of records) {
       for (const node of record.addedNodes) {
         addAll(touched, node);
 
@@ -572,41 +675,21 @@ export function activate(options: ActivateOptions = {}): () => void {
           addAll(touched, root);
         }
       }
-
-      if (record.removedNodes.length > 0) {
-        anyRemoved = true;
-      }
     }
 
-    // querySelectorAll doesn't see inside of shadow roots: host added again = its root has to be scanned
-    const nowConnected = new Set(roots.filter((root) => root.isConnected));
-
-    for (const root of nowConnected) {
-      if (!connectedRoots.has(root)) {
-        addAll(touched, root);
-
-        for (const found of discover(root)) {
+    for (const root of roots) {
+      if (isPresent(root)) {
+        for (const found of bind(root)) {
           addAll(touched, found);
         }
       }
     }
 
-    connectedRoots = nowConnected;
-
-    reconcile(touched, anyRemoved);
+    reconcile(touched);
   }
 
-  /** compares touched elements (and all registered ones, when something was removed) with the registry */
-  function reconcile(touched: Set<HTMLElement>, anyRemoved: boolean) {
-    // found by discover() and gone: forgotten, so it is found again when the component comes back
-    if (anyRemoved) {
-      for (const root of trackedRoots) {
-        if (!root.isConnected && !roots.includes(root as ShadowRoot)) {
-          trackedRoots.delete(root);
-        }
-      }
-    }
-
+  /** brings the registry in line with the DOM. Removals first, also when they were reported later */
+  function reconcile(touched: Set<HTMLElement>) {
     // one broken element or callback must not stop the rest of the batch. Lands in the console as uncaught error
     function guarded(run: () => void) {
       if (stopped) {
@@ -620,11 +703,11 @@ export function activate(options: ActivateOptions = {}): () => void {
       }
     }
 
-    if (anyRemoved) {
-      for (const [el, entry] of [...registry]) {
-        if (!isTracked(el)) {
-          guarded(() => removed(el, entry));
-        }
+    for (const el of touched) {
+      const entry = registry.get(el);
+
+      if (entry && !isTracked(el)) {
+        guarded(() => removed(el, entry));
       }
     }
 
@@ -683,7 +766,7 @@ export function activate(options: ActivateOptions = {}): () => void {
       return;
     }
 
-    if (!event.ctrlKey && !event.metaKey && !event.altKey && isEditable(event)) {
+    if (belongsToField(event, shortcut, platform)) {
       return;
     }
 
@@ -718,7 +801,7 @@ export function activate(options: ActivateOptions = {}): () => void {
     if (action === "click") {
       event.preventDefault();
 
-      target.click();
+      click(target);
     } else if (action === "focus") {
       event.preventDefault();
 
@@ -744,7 +827,9 @@ export function activate(options: ActivateOptions = {}): () => void {
 
     document.removeEventListener("keydown", onKeydown);
 
-    document.removeEventListener("toggle", onToggle, true);
+    for (const root of [...trackedRoots]) {
+      unbind(root);
+    }
 
     registry.clear();
   }
@@ -754,9 +839,14 @@ export function activate(options: ActivateOptions = {}): () => void {
   try {
     const found: [HTMLElement, Entry][] = [];
 
-    for (const root of [...trackedRoots]) {
-      discover(root);
+    for (const root of [document, ...roots]) {
+      if (isPresent(root)) {
+        bind(root);
+      }
     }
+
+    // throws when modalSelector is not valid. Modals already open go to the stack
+    openModals();
 
     // everything validated before the first callback
     for (const root of trackedRoots) {
@@ -769,18 +859,7 @@ export function activate(options: ActivateOptions = {}): () => void {
       }
     }
 
-    connectedRoots = new Set(roots.filter((root) => root.isConnected));
-
-    openModals();
-
-    for (const root of trackedRoots) {
-      observe(root);
-    }
-
     document.addEventListener("keydown", onKeydown);
-
-    // toggle doesn't bubble: capture
-    document.addEventListener("toggle", onToggle, true);
 
     // the whole registry first: callbacks may change the DOM, the observer compares it with a complete registry
     for (const [el, entry] of found) {

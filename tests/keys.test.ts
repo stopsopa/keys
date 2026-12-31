@@ -9,6 +9,9 @@ import {
   normaliseShortcut,
   parseAttr,
   pickTarget,
+  shortcutWithMod,
+  SYMBOLS,
+  detectPlatform,
 } from "../keys/keys.ts";
 
 const none = { ctrlKey: false, altKey: false, shiftKey: false, metaKey: false };
@@ -64,7 +67,9 @@ describe("parseAttr", () => {
     ["a|", /empty shortcut/],
     ["", /empty shortcut/],
     ["save::", /empty shortcut/],
-    ["alt+", /unknown symbol ""/],
+    ["alt+", /empty symbol in shortcut "alt\+"/],
+    ["a++b", /empty symbol in shortcut "a\+\+b"/],
+    ["+", /empty symbol/],
     ["constructor", /unknown symbol "constructor"/],
   ];
 
@@ -73,6 +78,38 @@ describe("parseAttr", () => {
       assert.throws(() => parseAttr(value), message);
     });
   }
+});
+
+describe("errors", () => {
+  it("every one lists the allowed symbols, names the value and keeps the cause", () => {
+    for (const value of ["a+b", "mod", "a||b", "alt+alt+a", "mod+ctrl+a", "alt+", "cmd+a"]) {
+      assert.throws(
+        () => parseAttr(value, "<button>"),
+        (error: Error) => {
+          assert.ok(error.message.startsWith("keys: "));
+          assert.ok(error.message.includes(` in data-keybinding="${value}" on <button>. Allowed: ctrl, alt, `));
+          assert.ok(error.cause instanceof Error);
+
+          return true;
+        },
+      );
+    }
+
+    assert.throws(
+      () => normaliseShortcut("cmd+s", "mac"),
+      /^Error: keys: unknown symbol "cmd" in "cmd\+s"\. Allowed: ctrl/,
+    );
+  });
+
+  it("every symbol from the list is accepted", () => {
+    for (const symbol of SYMBOLS) {
+      const isModifier = ["ctrl", "alt", "shift", "meta", "mod"].includes(symbol);
+
+      assert.doesNotThrow(() => parseAttr(isModifier ? `${symbol}+a` : symbol));
+    }
+
+    assert.strictEqual(new Set(SYMBOLS).size, 5 + 26 + 10 + 12 + 4 + 4 + 7 + 11);
+  });
 });
 
 describe("normaliseShortcut", () => {
@@ -106,6 +143,44 @@ describe("eventToShortcut", () => {
   it("null for modifiers alone and for keys not on the list", () => {
     assert.strictEqual(eventToShortcut({ ...none, code: "ShiftLeft", shiftKey: true }), null);
     assert.strictEqual(eventToShortcut({ ...none, code: "CapsLock" }), null);
+  });
+});
+
+describe("shortcutWithMod", () => {
+  it("primary modifier of the platform becomes mod", () => {
+    assert.strictEqual(shortcutWithMod("shift+meta+s", "mac"), "mod+shift+s");
+    assert.strictEqual(shortcutWithMod("ctrl+shift+s", "other"), "mod+shift+s");
+  });
+
+  it("the rest stays as it is", () => {
+    assert.strictEqual(shortcutWithMod("ctrl+s", "mac"), "ctrl+s");
+    assert.strictEqual(shortcutWithMod("meta+s", "other"), "meta+s");
+    assert.strictEqual(shortcutWithMod("alt+s", "mac"), "alt+s");
+    // mod+ctrl and mod+meta are not valid
+    assert.strictEqual(shortcutWithMod("ctrl+meta+s", "mac"), "ctrl+meta+s");
+    assert.strictEqual(shortcutWithMod("ctrl+meta+s", "other"), "ctrl+meta+s");
+  });
+
+  it("result is valid and means the same", () => {
+    for (const platform of ["mac", "other"] as const) {
+      for (const shortcut of ["ctrl+s", "meta+s", "ctrl+alt+shift+s", "ctrl+meta+s", "f5"]) {
+        assert.strictEqual(normaliseShortcut(shortcutWithMod(shortcut, platform), platform), shortcut);
+      }
+    }
+  });
+});
+
+describe("detectPlatform", () => {
+  it("other without navigator", () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "navigator")!;
+
+    try {
+      Object.defineProperty(globalThis, "navigator", { value: undefined, configurable: true });
+
+      assert.strictEqual(detectPlatform(), "other");
+    } finally {
+      Object.defineProperty(globalThis, "navigator", original);
+    }
   });
 });
 

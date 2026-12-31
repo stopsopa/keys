@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - onDetect - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./ondetect.js"></script>
   </head>
   <body>
@@ -20,13 +18,7 @@
 
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-default"
-                data-counter="default"
-                data-keybinding="default::alt+j"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-default" data-counter="default" data-keybinding="default::alt+j">
                 click: alt+j
               </button>
               <output data-testid="count-default">0</output>
@@ -39,13 +31,7 @@
 
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-cancel"
-                data-counter="cancel"
-                data-keybinding="cancel::alt+k"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-cancel" data-counter="cancel" data-keybinding="cancel::alt+k">
                 cancelled: alt+k
               </button>
               <output data-testid="count-cancel">0</output>
@@ -64,8 +50,6 @@
                 placeholder=" "
                 data-testid="input-focus"
                 data-keybinding="focus::alt+i"
-                popovertarget="shortcut-tip"
-                data-popover-hover
               /><label for="focus">focused by alt+i</label>
             </div>
           </div>

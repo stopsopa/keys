@@ -2,6 +2,7 @@
 import "./demo-card.ts";
 import { activate } from "../../keys/keys.ts";
 import { byTestId, mountPage } from "./common.ts";
+import { hideAllLabels, hideLabel, showLabel } from "./label.ts";
 
 const log = mountPage("webcomponents");
 
@@ -14,6 +15,8 @@ let deactivate = () => {};
 function start() {
   deactivate();
 
+  hideAllLabels();
+
   log.clear();
 
   deactivate = activate({
@@ -22,9 +25,11 @@ function start() {
     roots: toggle.checked ? [root] : [],
     onCreated(el, _prefix, attrValue) {
       log.write(`+ created ${el.tagName} ${attrValue}`);
+      showLabel(el);
     },
     onRemoved(el, _prefix, attrValue) {
       log.write(`- removed ${el.tagName} ${attrValue}`);
+      hideLabel(el);
     },
     onDetect(el, _prefix, attrValue) {
       const action = "click";

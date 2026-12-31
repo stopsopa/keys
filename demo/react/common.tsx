@@ -1,18 +1,15 @@
 /**
- * Frame of every React demo page: navigation, event log, tooltip with the shortcut, counters.
+ * Frame of every React demo page: navigation, event log, counters. Labels with shortcuts: demo/vanilla/label.ts.
  * Twin: demo/vanilla/common.ts. The same data-testid and the same text of the log: one e2e spec tests both.
  */
-import "interestfor";
-import "../lib/popover.js";
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { mountLiveHtml } from "../vanilla/live-html.ts";
-import { DEMOS, TIP } from "../vanilla/shared.ts";
+import { DEMOS } from "../vanilla/shared.ts";
 import type { DemoId } from "../vanilla/shared.ts";
 import { mountSources } from "../vanilla/sources.ts";
-import { watchTip } from "../vanilla/tip.ts";
 
 export type Log = { text: string; write: (line: string) => void; clear: () => void };
 
@@ -83,7 +80,6 @@ export function Page({ id, log, children }: { id: DemoId; log: Log; children: Re
           </pre>
         </aside>
       </main>
-      <Tip />
     </>
   );
 }
@@ -118,21 +114,6 @@ export function Section({ name, title, text, controls, children }: SectionProps)
   );
 }
 
-/** the only tooltip of the page */
-function Tip() {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  const [text, setText] = useState("");
-
-  useEffect(() => watchTip(ref.current!, setText), []);
-
-  return (
-    <span ref={ref} id={TIP} popover="hint" data-popover className="bottom shortcut-tip">
-      {text}
-    </span>
-  );
-}
-
 /** counters of clicks by name */
 export function useCounts() {
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -156,7 +137,6 @@ export function KeyButton({ name, keybinding, counts, ...rest }: KeyButtonProps)
       type="button"
       data-testid={`btn-${name}`}
       data-keybinding={keybinding}
-      interestfor={TIP}
       onClick={() => counts.hit(name)}
       {...rest}
     />

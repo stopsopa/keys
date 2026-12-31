@@ -159,3 +159,12 @@ Added `xx type`.
 
 Suggestion was: upload only `dist/`. Decision (PLAN.md 8): keep it simple - build, `.github/clean.sh`, pack
 the rest of the repository to the artifact, deploy.
+
+## After the audit (AUDIT.md) - DECIDED
+
+1. plain shortcuts work with focus on inputs which take no text, except of the keys operating them (PLAN.md 4.2)
+2. AltGr is typing, not `ctrl+alt`, in editable elements (PLAN.md 4.2)
+3. `visibility: hidden` is not visible, `opacity: 0` is (PLAN.md 4.4)
+4. SVG elements are supported: `click` is dispatched as an event, they have no `click()`
+5. `toggle` is listened to also on tracked shadow roots. Constraint of point 7 stays: no listeners on tracked elements
+6. `keydown` stays in the bubble phase: a component calling `stopPropagation()` keeps the key for itself

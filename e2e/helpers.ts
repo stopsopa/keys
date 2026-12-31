@@ -3,7 +3,15 @@
  * No sleeps: the observer is asynchronous, so wait for the line in the log first, then press the shortcut.
  */
 import { expect, test } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+/**
+ * Editors keep a reserved height (inline style, demo/vanilla/live-html.ts) until they are loaded and measured. The page
+ * can still move a little when they get the real one, and a click made in that moment lands next to its target.
+ */
+export async function settled(page: Page) {
+  await expect(page.locator('ace-editor[style*="height"]')).toHaveCount(0, { timeout: 15_000 });
+}
 
 export function both(demo: string, name: string, fn: (page: Page) => Promise<void>) {
   for (const flavour of ["vanilla", "react"]) {
@@ -15,6 +23,8 @@ export function both(demo: string, name: string, fn: (page: Page) => Promise<voi
       await page.goto(`demo/${flavour}/${demo}.html`);
 
       await expect(page.getByTestId("log")).toContainText("+ created");
+
+      await settled(page);
 
       await fn(page);
 
@@ -47,15 +57,24 @@ export async function editorValue(page: Page, testId: string): Promise<string> {
   return page.getByTestId(testId).evaluate((el) => (el as HTMLElement & { value: string }).value);
 }
 
-/**
- * Moves the mouse away and over the element until its tooltip is shown. Once is not enough: editors change their
- * height while the page loads, and an element pushed away from under the mouse rightly shows no tooltip.
- */
-export async function hoverTip(page: Page, testId: string, tip: Locator) {
-  await expect(async () => {
-    await page.getByTestId("log").hover();
-    await expect(tip).toBeHidden({ timeout: 1000 });
-    await page.getByTestId(testId).hover();
-    await expect(tip).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 10_000 });
+/** the label under the element: what is really drawn, null when there is none. Shadow roots included */
+export async function labelOf(page: Page, testId: string): Promise<string | null> {
+  return page.getByTestId(testId).evaluate((el) => {
+    const carrier = el.matches("input") ? el.parentElement! : el;
+
+    const style = getComputedStyle(carrier, "::after");
+
+    const isDrawn = carrier.hasAttribute("data-shortcut-label") && style.position === "absolute";
+
+    return isDrawn && style.backgroundColor === "rgb(0, 0, 0)" ? carrier.getAttribute("data-shortcut-label") : null;
+  });
+}
+
+/** text of the label on macOS and elsewhere: the browser of the test decides which one it is */
+export async function expectLabel(page: Page, testId: string, mac: string, other: string) {
+  await expect.poll(async () => [mac, other].includes((await labelOf(page, testId)) ?? "")).toBe(true);
+}
+
+export async function expectNoLabel(page: Page, testId: string) {
+  await expect.poll(() => labelOf(page, testId)).toBeNull();
 }

@@ -1,19 +1,16 @@
 /**
- * Frame of every vanilla demo page: navigation, event log, tooltip with the shortcut, counters.
+ * Frame of every vanilla demo page: navigation, event log, counters. Labels with shortcuts: label.ts.
  * Twin: demo/react/common.tsx
  *
  * Conventions in the html:
  *   <section data-section="name"> with .controls, .example, .code       live html of .example in .code
  *   <button data-counter="save" ...> <output data-testid="count-save">   clicks are counted
  *   <a href="#pressed">                                                  hash is shown in data-testid="hash"
- *   interestfor="shortcut-tip"                                           tooltip built by formatShortcut()
  */
-import "../lib/popover.js";
 import { mountLiveHtml } from "./live-html.ts";
-import { DEMOS, TIP } from "./shared.ts";
+import { DEMOS } from "./shared.ts";
 import type { DemoId } from "./shared.ts";
 import { mountSources } from "./sources.ts";
-import { watchTip } from "./tip.ts";
 
 export function byTestId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.querySelector<T>(`[data-testid="${id}"]`);
@@ -104,8 +101,6 @@ export function mountPage(id: DemoId): Log {
 
   onClick("log-clear", log.clear);
 
-  mountTip();
-
   document.addEventListener("click", (event) => {
     const el = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-counter]") : null;
 
@@ -129,19 +124,4 @@ export function mountPage(id: DemoId): Log {
   }
 
   return log;
-}
-
-function mountTip() {
-  const tip = document.createElement("span");
-
-  tip.id = TIP;
-  tip.className = "bottom shortcut-tip";
-  tip.setAttribute("popover", "hint");
-  tip.setAttribute("data-popover", "");
-
-  watchTip(tip, (text) => {
-    tip.textContent = text;
-  });
-
-  document.body.append(tip);
 }

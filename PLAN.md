@@ -97,7 +97,7 @@ Format tab, table corrected to what was observed. **TODO**: not verified by hand
 
 Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier (also `mod` with `ctrl` / `meta`), empty
 shortcut (`a||b`, trailing `|`): the library throws immediately, message names the symbol, the whole
-attribute value and the element:
+attribute value and the element, and lists the allowed symbols:
 
 ```
 keys: unknown symbol "cmd" in data-keybinding="save::cmd+s" on <button id="save">. Allowed: ctrl, alt, ...
@@ -166,7 +166,7 @@ const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Win
 - works without `activate()`
 - the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)
   is up to the developer
-- demos: tooltip built from it with `popover-vanilla-tooltip` / `popover-react-tooltip`, never typed by hand
+- demos: labels built from it (`demo/vanilla/label.ts`), never typed by hand
 
 ## 4. How it works
 
@@ -190,7 +190,8 @@ on keydown:
 3. modal open: keep only elements inside the topmost one. Modal = element matching option `modalSelector`,
    default `dialog:modal, popover-modal:popover-open` (the modal of our skills is `<popover-modal>` built on
    `popover="manual"`, not on `showModal()`; other popovers don't count - a tooltip would block the page).
-   Order of opening known from `toggle` events (capture listener on the document)
+   Order of opening known from `toggle` events (capture listener on the document and on every tracked shadow root:
+   the event doesn't leave a shadow root). "Inside" goes through shadow roots: component in a modal is in the modal
 4. from the rest take the one registered last, `console.warn` when more than one was left
 5. pass it to `onDetect` with `ctx.candidates` (escape hatch for modals not built on `<dialog>`)
 
@@ -199,7 +200,13 @@ on keydown:
 1. focus in editable element (`<input>`, `<textarea>`, `<select>`, `contenteditable`): shortcuts without
    `ctrl` / `meta` / `alt` are ignored (`h`, `shift+a`, `space` are just typing there). Shortcuts with one of
    those modifiers work everywhere
-2. `event.repeat` (key held down) and `event.isComposing` (IME) are ignored always
+2. inputs which take no text (`button` `checkbox` `color` `file` `image` `radio` `range` `reset` `submit`) are not
+   editable: plain shortcuts work there. Except of the keys which operate them: `space` `enter` arrows `home` `end`
+   `pageup` `pagedown`
+3. AltGr (Windows, Linux) types characters: `ą`, `@`, `€`. Windows reports it as `ctrl` + `alt`, so in an editable
+   element a press with `getModifierState("AltGraph")` is ignored. On macOS Option + key types too, but there it can't
+   be told from the shortcut: `alt+<key>` works in fields and takes the character away - pick such shortcuts with care
+4. `event.repeat` (key held down) and `event.isComposing` (IME) are ignored always
 
 ### 4.3 What the observer tracks
 
@@ -250,15 +257,17 @@ of the element itself). All have to be true:
 1. not `el.matches(":disabled")` - own `disabled` and `<fieldset disabled>` around
 2. not `aria-disabled="true"` - links and custom buttons have no `disabled`
 3. not inside `[inert]`
-4. `el.checkVisibility()` - `display: none` on it or on any ancestor, closed `<details>`, closed dialog
+4. visible: `el.checkVisibility({ visibilityProperty: true })` - `display: none` or `visibility: hidden` on it or on any
+   ancestor, closed `<details>`, closed dialog. `opacity: 0` counts as visible: that is how custom controls hide the
+   native ones
 
 Not actionable elements stay registered (`onCreated` / `onRemoved` don't depend on it), they are only
 skipped when the shortcut is pressed.
 
 ### 4.5 Lifecycle and where the events are bound
 
-**No listener is ever bound to a tracked element.** All listeners are global, on the document: one `keydown`,
-one `toggle` (capture, order of modals). Tracking of elements (registry) serves only two things: `onCreated`
+**No listener is ever bound to a tracked element.** Listeners are global: one `keydown` on the
+document, one `toggle` (capture, order of modals) on the document and on each tracked shadow root. Tracking of elements (registry) serves only two things: `onCreated`
 / `onRemoved` and deciding who has priority (4.1). What counts is the state at the moment of the event: the
 element has to exist and be actionable right then. Nothing to clean up on elements, nothing leaks when
 they are removed.
@@ -281,7 +290,7 @@ Structure copied from the linked projects (`__linked/STOPSOPA__queryParams/index
 - `demo/react/<demo>.html` + `.tsx` - the same demo in React, built by vite (multi page)
 - every demo page: link to its twin in the other flavour + navigation to the other demos
 - styling `gcp-css`, messages `alert-webcomponent`, tabs `vanilla-tabs`, modals `popover-*-modal-dialog`,
-  shortcut hint on hover `popover-*-tooltip` (never `title`)
+  labels with shortcuts always visible (`label.ts`, never `title`)
 - every interactive element has unique `data-testid`
 
 Homepage tabs (the selected one is kept in the url: `?p=format`, `?p=generator`, no `p` = Demos):
@@ -303,7 +312,11 @@ Demo pages use the full width of a wide screen. Every section is a row of column
 (live html of the example in `<ace-editor>`, printed again after every change, hover over the example highlights
 its lines). The last row, in the column of the html: real source files of the page (the demo itself with its
 `activate()` and callbacks writing to the log, helpers folded), never snippets written for presentation. The last column has only the event log. Snippets of code are always
-in `<ace-editor>`. Every element with a shortcut has a black tooltip with its current shortcut.
+in `<ace-editor>`.
+
+Every tracked element has a dark label with its current shortcut (`formatShortcut()`), always visible under it
+(`demo/vanilla/label.ts`). Demos show it in `onCreated` and hide it in `onRemoved`: no label = the library doesn't know
+the element. Works in shadow roots too.
 
 Every demo page has the **event log**: one `<pre data-testid="log">` with raw text, nothing more. One line
 per event, appended as plain text in fixed format:
@@ -334,9 +347,9 @@ Demos:
 | 8   | lifecycle      | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
 
 Demo 7 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
-and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable` and plain focusable `<div>`.
+and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable`, checkbox and plain focusable `<div>`.
 Next to every field a live status fed by the demo: "`h` pressed here → **registered**" (green, focus on the
-div / page) or "`h` pressed here → **ignored, you are typing**" (grey, focus in a field). `alt+k` shows
+checkbox / div / page) or "`h` pressed here → **ignored, you are typing**" (grey, focus in a field). `alt+k` shows
 registered in all of them.
 
 Ways of creating / destroying used in demo 2: attribute `data-keybinding` added / changed / removed on an
@@ -383,6 +396,7 @@ calling them.
 | `normaliseShortcut(text, platform)`    | case, order of modifiers, whitespace, `mod` resolved for the platform                                         |
 | `eventToShortcut(event)`               | plain object `{ code, ctrlKey, altKey, shiftKey, metaKey }` → normalised shortcut. Used also by the generator |
 | `pickTarget(candidates, deps)`         | rule 4.1. `isActionable` and the stack of modals injected through `deps`                                      |
+| `shortcutWithMod(shortcut, platform)`  | writes the primary modifier of the platform as `mod`. Used by the generator                                   |
 | `formatShortcutValue(value, platform)` | text for humans. `formatShortcut(element)` (3.1) = reads the attribute + platform, calls this                 |
 
 Observer and keydown wiring: covered by Playwright only, no jsdom.

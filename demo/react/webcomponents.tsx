@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import "../lib/alert-box.js";
 import "../vanilla/demo-card.ts";
 import { activate } from "../../keys/keys.ts";
+import { hideAllLabels, hideLabel, showLabel } from "../vanilla/label.ts";
 import { Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function WebComponents() {
@@ -20,15 +21,17 @@ function WebComponents() {
   useEffect(() => {
     clear();
 
-    return activate({
+    const deactivate = activate({
       // default is true, off here to show binding by hand
       autoBindShadowDom: false,
       roots: withRoots ? [card.current!.shadowRoot!] : [],
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";
@@ -38,6 +41,12 @@ function WebComponents() {
         return action;
       },
     });
+
+    return () => {
+      deactivate();
+
+      hideAllLabels();
+    };
   }, [withRoots, write, clear]);
 
   return (

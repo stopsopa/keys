@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Inputs - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script src="../lib/alert-box.js"></script>
     <script type="module" src="./inputs.js"></script>
   </head>
@@ -24,23 +22,9 @@
 
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-h"
-                data-counter="h"
-                data-keybinding="plain::h"
-                interestfor="shortcut-tip"
-              >
-                h
-              </button>
+              <button type="button" data-testid="btn-h" data-counter="h" data-keybinding="plain::h">h</button>
               <output data-testid="count-h">0</output>
-              <button
-                type="button"
-                data-testid="btn-altk"
-                data-counter="altk"
-                data-keybinding="modified::alt+k"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-altk" data-counter="altk" data-keybinding="modified::alt+k">
                 alt+k
               </button>
               <output data-testid="count-altk">0</output>
@@ -77,6 +61,13 @@
                 contenteditable
               </div>
               <span class="status" data-testid="status-contenteditable">-</span>
+            </div>
+            <div class="field" data-field="checkbox">
+              <label
+                ><input type="checkbox" data-testid="field-checkbox" /> checkbox: takes no text, only space operates
+                it</label
+              >
+              <span class="status" data-testid="status-checkbox">-</span>
             </div>
             <div class="field" data-field="div">
               <div tabindex="0" data-testid="field-div">focusable div</div>

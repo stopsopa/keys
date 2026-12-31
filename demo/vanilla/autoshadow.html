@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Shadow DOM auto - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./autoshadow.js"></script>
   </head>
   <body>
@@ -19,13 +17,7 @@
           <code>autoBindShadowDom</code> is on by default.
         </p>
         <p>
-          <button
-            type="button"
-            data-testid="btn-page"
-            data-counter="page"
-            data-keybinding="page::alt+m"
-            interestfor="shortcut-tip"
-          >
+          <button type="button" data-testid="btn-page" data-counter="page" data-keybinding="page::alt+m">
             ordinary button: alt+m
           </button>
           <output data-testid="count-page">0</output>

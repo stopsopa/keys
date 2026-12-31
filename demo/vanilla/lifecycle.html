@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Lifecycle - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./lifecycle.js"></script>
   </head>
   <body>
@@ -24,13 +22,7 @@
           </div>
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-target"
-                data-counter="target"
-                data-keybinding="target::alt+j"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-target" data-counter="target" data-keybinding="target::alt+j">
                 alt+j
               </button>
               <output data-testid="count-target">0</output>

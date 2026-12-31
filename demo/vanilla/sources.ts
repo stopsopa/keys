@@ -21,7 +21,7 @@ function sourcesOf(id: DemoId, flavour: "vanilla" | "react"): Source[] {
     ...card,
     { url: `./common.${ext}`, about: "writing to the log, counters, frame of the page", helper: true },
     { url: "../vanilla/shared.ts", about: "shared by native JS and React", helper: true },
-    { url: "../vanilla/tip.ts", about: "tooltip with the shortcut", helper: true },
+    { url: "../vanilla/label.ts", about: "dark labels with the current shortcut", helper: true },
     { url: "../vanilla/live-html.ts", about: "column HTML now", helper: true },
   ];
 }

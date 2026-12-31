@@ -21,6 +21,17 @@ One file without dependencies: `keys/keys.ts`, built to `keys/keys.js` by `pnpm 
 - `formatShortcut(element)` returns text for a tooltip: `⌘ S` on macOS, `Ctrl+S` elsewhere
 - React: `useEffect(() => activate(), [])`
 
+## When a shortcut is ignored
+
+- while typing: in text fields shortcuts without ctrl, meta or alt, and everything typed with AltGr
+- element is disabled, `aria-disabled="true"`, inside of `[inert]`, or not visible (`display: none`, `visibility: hidden`)
+- a modal is open and the element is not inside of the topmost one
+- `keydown` stopped by the page with `stopPropagation()` before it reaches the document
+
+Typing in a field inside of a **closed** shadow root can't be recognised: the page sees only the component. Pages with
+such components should use shortcuts with ctrl, meta or alt. On macOS Option + key types characters (`ą`, `@`), a
+shortcut like `alt+a` takes them away also in text fields.
+
 ## Web components and shadow DOM
 
 Open shadow roots are found automatically, also nested ones and those of components added or defined later.
@@ -37,7 +48,8 @@ activate({ roots: [shadowRoot] });
 Shadow root created after `activate()`: call `deactivate()` and `activate({ roots })` again.
 
 `activate({ autoBindShadowDom: false })` turns the search off: only the document and `roots` are tracked. Useful when
-the page adds a lot of elements all the time, every added part of it is searched for shadow roots.
+the page adds a lot of elements all the time: every added part of it is searched, and changes inside of all found
+shadow roots are observed, also of components which have nothing to do with shortcuts.
 
 ## Development
 

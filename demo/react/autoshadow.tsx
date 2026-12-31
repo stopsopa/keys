@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { activate } from "../../keys/keys.ts";
 import { attachByHand, defineLateCard } from "../vanilla/demo-card.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Control, Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function AutoShadow() {
@@ -26,9 +27,11 @@ function AutoShadow() {
       // autoBindShadowDom: true is the default
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";

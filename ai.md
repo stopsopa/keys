@@ -31,7 +31,6 @@ All in `demo/lib/`, copied from skills, loaded by `<link>` / `<script>` of the h
 
 - [vanilla-tabs.css](demo/lib/vanilla-tabs.css), [vanilla-tabs.esm.js](demo/lib/vanilla-tabs.esm.js) (homepage)
 - [alert-box.js](demo/lib/alert-box.js)
-- [popover.css](demo/lib/popover.css), [popover-react.d.ts](demo/lib/popover-react.d.ts) (tooltips)
 - [modal.js](demo/lib/modal.js), [PopoverModal.tsx](demo/lib/PopoverModal.tsx) (modals)
-- [ace-web-component.js](demo/lib/ace-web-component.js) (every code snippet), [popover.js](demo/lib/popover.js) (tooltips on other elements than button / link)
+- [ace-web-component.js](demo/lib/ace-web-component.js) (every code snippet)
 - [queryparams](demo/lib/queryparams/core/queryParams.ts) (skill `queryparams-vanilla`, `.ts` files only): `?p=` of the homepage, demo/home.ts

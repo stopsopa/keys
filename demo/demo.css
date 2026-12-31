@@ -133,16 +133,6 @@ table {
   color: #d93025;
 }
 
-.shortcut-tip {
-  border: 0;
-  border-radius: 4px;
-  padding: 4px 8px;
-  background: #000;
-  color: #fff;
-  font-size: 12px;
-  --popover-offset: 6px;
-}
-
 .demo {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(340px, 1fr);
@@ -160,6 +150,20 @@ table {
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+
+  /* place for the labels with shortcuts (demo/vanilla/label.ts), taken also when there is none: nothing jumps */
+  .example :is(button, a) {
+    margin-bottom: 22px;
+  }
+
+  .example .box {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .example .wrapper button {
+    margin-bottom: 0;
   }
 
   .log {

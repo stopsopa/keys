@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Dynamic - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./dynamic.js"></script>
   </head>
   <body>
@@ -23,7 +21,7 @@
             <button type="button" class="secondary" data-testid="attr-remove">remove</button>
           </div>
           <div class="example">
-            <button type="button" data-testid="btn-attr" interestfor="shortcut-tip">attribute: alt+a / alt+b</button>
+            <button type="button" data-testid="btn-attr">attribute: alt+a / alt+b</button>
           </div>
           <div class="code"></div>
         </section>
@@ -67,9 +65,7 @@
           <h2>replaceWith</h2>
           <div class="controls"><button type="button" class="secondary" data-testid="replace">replace</button></div>
           <div class="example">
-            <button type="button" data-testid="btn-one" data-keybinding="one::alt+1" interestfor="shortcut-tip">
-              one: alt+1
-            </button>
+            <button type="button" data-testid="btn-one" data-keybinding="one::alt+1">one: alt+1</button>
           </div>
           <div class="code"></div>
         </section>
@@ -79,9 +75,7 @@
           <div class="example">
             <div class="row">
               <div class="box" data-testid="box-a">
-                <button type="button" data-testid="btn-move" data-keybinding="move::alt+m" interestfor="shortcut-tip">
-                  move: alt+m
-                </button>
+                <button type="button" data-testid="btn-move" data-keybinding="move::alt+m">move: alt+m</button>
               </div>
               <div class="box" data-testid="box-b"></div>
             </div>
@@ -94,7 +88,7 @@
             <button type="button" class="secondary" data-testid="bulk-add">add 1000 in a wrapper</button>
             <button type="button" class="secondary" data-testid="bulk-remove">remove wrapper</button>
           </div>
-          <div class="example"><div class="wrapper" data-testid="bulk-box"></div></div>
+          <div class="example"><div class="wrapper" data-no-label data-testid="bulk-box"></div></div>
           <div class="code"></div>
         </section>
       </div>

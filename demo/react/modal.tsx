@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Modal } from "../lib/PopoverModal.tsx";
 import { activate } from "../../keys/keys.ts";
-import { TIP } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Control, Count, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function ModalDemo() {
@@ -26,9 +26,11 @@ function ModalDemo() {
     return activate({
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";
@@ -57,7 +59,7 @@ function ModalDemo() {
       </Section>
       <Section name="modal" title="Modals: popover-modal">
         <div className="row">
-          <Control id="open-modal" data-keybinding="open-modal::alt+j" interestfor={TIP} onClick={() => setOpen(true)}>
+          <Control id="open-modal" data-keybinding="open-modal::alt+j" onClick={() => setOpen(true)}>
             open modal: alt+j
           </Control>
         </div>{" "}
@@ -73,7 +75,7 @@ function ModalDemo() {
               <Control
                 id="open-second"
                 data-keybinding="open-second::alt+i"
-                interestfor={TIP}
+
                 onClick={() => setSecondOpen(true)}
               >
                 open second: alt+i
@@ -111,7 +113,7 @@ function ModalDemo() {
           <Control
             id="open-dialog"
             data-keybinding="open-dialog::alt+l"
-            interestfor={TIP}
+
             onClick={() => dialog.current!.showModal()}
           >
             open native dialog: alt+l

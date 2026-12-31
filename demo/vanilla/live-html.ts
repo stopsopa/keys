@@ -3,7 +3,7 @@
  * change of the DOM. Hovering over an element of the example highlights its html. Used by both flavours.
  * The idea comes from source-panel.js of https://github.com/stopsopa/gcp-css
  *
- * Everything is printed as it is in the DOM, also data-testid, counters and tooltips: the source below uses them.
+ * Everything is printed as it is in the DOM, also data-testid, counters and labels: the source below uses them.
  * Only long lists are cut.
  *
  * The address of Ace itself is in the html: <meta data-main-ace="...">
@@ -34,7 +34,40 @@ export function createEditor(host: HTMLElement, lang: string, value: string, tes
 
   host.append(editor);
 
+  if (value !== "") {
+    reservePlace(editor);
+  }
+
   return editor;
+}
+
+/**
+ * Until Ace is loaded the editor is a small box, then it grows and everything below jumps - also a button which
+ * is just being clicked. So the place is taken from the start: number of lines (with wrapping) x their height.
+ */
+function reservePlace(editor: AceEditorComponent) {
+  const LINE_HEIGHT = 16;
+
+  const CHAR_WIDTH = 7.2;
+
+  const GUTTER = 50;
+
+  const columns = Math.max(20, Math.floor((editor.clientWidth - GUTTER) / CHAR_WIDTH));
+
+  const count = editor.value
+    .split("\n")
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.replaceAll("\t", "  ").length / columns)), 0);
+
+  editor.style.height = `${count * LINE_HEIGHT}px`;
+  editor.style.overflow = "hidden";
+
+  void editor.ready.then(() => {
+    // after that the component measures itself a few times, for a moment also too high: wait until it is over
+    setTimeout(() => {
+      editor.style.height = "";
+      editor.style.overflow = "";
+    }, 150);
+  });
 }
 
 /** shadow root worth showing: not the ones of components used only to build the page */
@@ -207,6 +240,8 @@ export function mountLiveHtml(example: HTMLElement, host: HTMLElement, testId: s
   example.addEventListener("pointerleave", onLeave);
 
   render();
+
+  reservePlace(editor);
 
   return () => {
     observer.disconnect();

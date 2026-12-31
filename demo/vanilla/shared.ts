@@ -22,16 +22,13 @@ export const DEMOS = [
 
 export type DemoId = (typeof DEMOS)[number]["id"];
 
-/** id of the only tooltip of the page, shared by all elements with interestfor */
-export const TIP = "shortcut-tip";
-
 export const BULK = 1000;
 
 /** one innerHTML with all buttons nested in a wrapper */
 export function bulkHtml(): string {
   const buttons = Array.from(
     { length: BULK },
-    (_, i) => `<button type="button" data-keybinding="bulk-${i}::alt+9" interestfor="${TIP}">${i}</button>`,
+    (_, i) => `<button type="button" data-keybinding="bulk-${i}::alt+9">${i}</button>`,
   );
 
   return `<div><div>${buttons.join("")}</div></div>`;

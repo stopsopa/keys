@@ -8,7 +8,7 @@ import "./lib/alert-box.js";
 import { createLocationStore } from "./lib/queryparams/core/locationStore.ts";
 import { createQueryParams } from "./lib/queryparams/core/queryParams.ts";
 import vanillaTabs from "./lib/vanilla-tabs.esm.js";
-import { ATTRIBUTE, detectPlatform, eventToShortcut, parseAttr } from "../keys/keys.ts";
+import { ATTRIBUTE, detectPlatform, eventToShortcut, parseAttr, shortcutWithMod } from "../keys/keys.ts";
 import { PROBLEMS, findProblems } from "./problems.ts";
 import { DEMOS } from "./vanilla/shared.ts";
 
@@ -120,21 +120,10 @@ let captured: string[] = [];
 
 let isAppending = false;
 
-function toMod(shortcut: string): string {
-  const symbols = shortcut.split("+");
-
-  const [primary, other] = platform === "mac" ? ["meta", "ctrl"] : ["ctrl", "meta"];
-
-  // mod can't be combined with ctrl / meta
-  if (!symbols.includes(primary) || symbols.includes(other)) {
-    return shortcut;
-  }
-
-  return ["mod", ...symbols.filter((symbol) => symbol !== primary)].join("+");
-}
-
 function refresh() {
-  const shortcuts = captured.map((shortcut) => (useMod.checked ? toMod(shortcut) : shortcut)).join("|");
+  const shortcuts = captured
+    .map((shortcut) => (useMod.checked ? shortcutWithMod(shortcut, platform) : shortcut))
+    .join("|");
 
   const label = prefix.value.trim();
 

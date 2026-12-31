@@ -1,12 +1,9 @@
-/** Columns of the demo pages: live html of the examples, snippet, tooltip with the current shortcut. */
+/** Columns of the demo pages: live html of the examples, snippet, labels with the current shortcut. */
 import { readFileSync } from "node:fs";
 
 import { expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
 
-import { both, click, editorValue, hoverTip } from "./helpers.ts";
-
-const tip = (page: Page) => page.locator("#shortcut-tip");
+import { both, click, editorValue, expectLabel, expectNoLabel, settled } from "./helpers.ts";
 
 both("dynamic", "html now follows the changes", async (page) => {
   const attr = () => editorValue(page, "html-attr");
@@ -31,30 +28,70 @@ both("dynamic", "editors are rendered, hover highlights the html", async (page) 
   await expect(page.getByTestId("html-replace").locator(".ace_marker-layer .ace_selection")).not.toHaveCount(0);
 });
 
-both("dynamic", "tooltip shows the current shortcut", async (page) => {
-  const hover = () => hoverTip(page, "btn-attr", tip(page));
-
-  await hover();
-  await expect(tip(page)).toHaveText("no shortcut");
+both("dynamic", "label comes, changes and goes with the attribute", async (page) => {
+  await expectNoLabel(page, "btn-attr");
   await click(page, "attr-add");
-  await hover();
-  await expect(tip(page)).toHaveText(/^(Alt\+A|⌥ A)$/);
+  await expectLabel(page, "btn-attr", "⌥ A", "Alt+A");
   await click(page, "attr-change");
-  await hover();
-  await expect(tip(page)).toHaveText(/^(Alt\+B|⌥ B)$/);
-  await expect(tip(page)).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expectLabel(page, "btn-attr", "⌥ B", "Alt+B");
+  await click(page, "attr-remove");
+  await expectNoLabel(page, "btn-attr");
+
+  // removed from the page and added back
+  await click(page, "append-add");
+  await expectLabel(page, "btn-append", "⌥ C", "Alt+C");
+
+  // moved: still there
+  await click(page, "move");
+  await expectLabel(page, "btn-move", "⌥ M", "Alt+M");
 });
 
-both("ondetect", "tooltip on an input", async (page) => {
-  await hoverTip(page, "input-focus", tip(page));
-  await expect(tip(page)).toHaveText(/^(Alt\+I|⌥ I)$/);
+both("ondetect", "label of an input is on its parent", async (page) => {
+  await expectLabel(page, "input-focus", "⌥ I", "Alt+I");
 });
 
-both("webcomponents", "tooltip and html of the shadow root", async (page) => {
+both("lifecycle", "no labels while the library is not active", async (page) => {
+  await expectLabel(page, "btn-target", "⌥ J", "Alt+J");
+  await click(page, "deactivate");
+  await expectNoLabel(page, "btn-target");
+  await click(page, "activate");
+  await expectLabel(page, "btn-target", "⌥ J", "Alt+J");
+});
+
+both("webcomponents", "label in a shadow root only when it is tracked, html of the shadow root", async (page) => {
   expect(await editorValue(page, "html-card")).toContain('<template shadowrootmode="open">');
 
-  await hoverTip(page, "btn-shadow", page.getByTestId("card").locator("#tip"));
-  await expect(page.getByTestId("card").locator("#tip")).toHaveText(/^(Alt\+I|⌥ I)$/);
+  await expectLabel(page, "btn-slotted", "⌥ J", "Alt+J");
+  await expectNoLabel(page, "btn-shadow");
+  await page.getByTestId("roots-toggle").check();
+  await expectLabel(page, "btn-shadow", "⌥ I", "Alt+I");
+  await page.getByTestId("roots-toggle").uncheck();
+  await expectNoLabel(page, "btn-shadow");
+});
+
+both("autoshadow", "labels in components found automatically", async (page) => {
+  await click(page, "nested-add");
+  await expectLabel(page, "btn-nested", "⌥ J", "Alt+J");
+  await click(page, "late-define");
+  await expectLabel(page, "btn-late", "⌥ K", "Alt+K");
+  await click(page, "byhand-attach");
+  await expectNoLabel(page, "btn-byhand");
+});
+
+both("modal", "label in a modal fits on the screen", async (page) => {
+  await click(page, "open-modal");
+  await expectLabel(page, "btn-modal", "⌥ K", "Alt+K");
+
+  // label is 4 + 18 px below the button: the content of the modal must not have to be scrolled
+  const isScrolled = await page
+    .getByTestId("modal")
+    .evaluate((el) =>
+      [...el.shadowRoot!.querySelectorAll("*")].some(
+        (part) => part.scrollHeight > part.clientHeight + 1 && getComputedStyle(part).overflowY === "auto",
+      ),
+    );
+
+  expect(isScrolled).toBe(false);
 });
 
 both("disabled", "wide screen: controls, example, html and log side by side", async (page) => {
@@ -143,6 +180,7 @@ for (const demo of [
       expect(real).toContain(text);
     }
 
+    await settled(page);
     await click(page, `summary-common.${ext}`);
     await expect(page.getByTestId(`source-common.${ext}`).locator(".ace_line").first()).toBeVisible();
   });

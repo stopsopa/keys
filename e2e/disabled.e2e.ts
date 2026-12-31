@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 import { both, clearLog, expectCount, expectLog } from "./helpers.ts";
 
-["disabled", "fieldset", "aria", "inert", "hidden"].forEach((name, i) => {
+["disabled", "fieldset", "aria", "inert", "hidden", "invisible"].forEach((name, i) => {
   both("disabled", `${name}: blocked and unblocked`, async (page) => {
     const press = () => page.keyboard.press(`Alt+Digit${i + 1}`);
 

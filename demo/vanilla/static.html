@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Static - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./static.js"></script>
   </head>
   <body>
@@ -20,13 +18,7 @@
 
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-save"
-                data-counter="save"
-                data-keybinding="save::alt+s"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-save" data-counter="save" data-keybinding="save::alt+s">
                 Save: alt+s
               </button>
               <output data-testid="count-save">0</output>
@@ -44,7 +36,6 @@
                 data-testid="btn-multi"
                 data-counter="multi"
                 data-keybinding="two alternatives ::Shift + Ctrl + 8 | alt+5"
-                interestfor="shortcut-tip"
               >
                 Alternatives: alt+5 or ctrl+shift+8
               </button>
@@ -58,15 +49,7 @@
 
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                data-testid="btn-plain"
-                data-counter="plain"
-                data-keybinding="g"
-                interestfor="shortcut-tip"
-              >
-                g
-              </button>
+              <button type="button" data-testid="btn-plain" data-counter="plain" data-keybinding="g">g</button>
               <output data-testid="count-plain">0</output>
             </div>
           </div>
@@ -77,14 +60,7 @@
 
           <div class="example">
             <div class="row">
-              <a
-                href="#pressed"
-                data-testid="link"
-                data-counter="link"
-                data-keybinding="link::alt+l"
-                interestfor="shortcut-tip"
-                >Link: alt+l</a
-              >
+              <a href="#pressed" data-testid="link" data-counter="link" data-keybinding="link::alt+l">Link: alt+l</a>
               <output data-testid="count-link">0</output>
               <span>hash: <output data-testid="hash"></output></span>
             </div>

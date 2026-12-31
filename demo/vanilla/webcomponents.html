@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Web components - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script src="../lib/alert-box.js"></script>
     <script type="module" src="./webcomponents.js"></script>
   </head>
@@ -27,13 +25,7 @@
           </div>
           <div class="example">
             <demo-card data-testid="card"
-              ><button
-                type="button"
-                data-testid="btn-slotted"
-                data-counter="slotted"
-                data-keybinding="slotted::alt+j"
-                interestfor="shortcut-tip"
-              >
+              ><button type="button" data-testid="btn-slotted" data-counter="slotted" data-keybinding="slotted::alt+j">
                 slotted: alt+j
               </button>
               <output data-testid="count-slotted">0</output></demo-card

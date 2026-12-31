@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { activate } from "../../keys/keys.ts";
-import { TIP } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Count, Hash, KeyButton, Page, Section, render, useCounts, useLog } from "./common.tsx";
 
 function Toggle({ name, label, set }: { name: string; label: string; set: (checked: boolean) => void }) {
@@ -23,6 +23,7 @@ function Disabled() {
   const [aria, setAria] = useState(false);
   const [inert, setInert] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [invisible, setInvisible] = useState(false);
 
   const { write, clear } = log;
 
@@ -33,9 +34,11 @@ function Disabled() {
     return activate({
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";
@@ -102,7 +105,7 @@ function Disabled() {
             data-testid="btn-aria"
             data-keybinding="aria::alt+3"
             aria-disabled={aria}
-            interestfor={TIP}
+
             onClick={() => counts.hit("aria")}
           >
             link: alt+3
@@ -145,6 +148,24 @@ function Disabled() {
             </KeyButton>
           </div>
           <Count name="hidden" counts={counts} />
+        </div>
+      </Section>
+      <Section
+        name="invisible"
+        title="visibility: hidden"
+        controls={
+          <>
+            <Toggle name="invisible" label="visibility: hidden on the parent" set={setInvisible} />
+          </>
+        }
+      >
+        <div className="row">
+          <div style={{ visibility: invisible ? "hidden" : undefined }}>
+            <KeyButton name="invisible" keybinding="invisible::alt+6" counts={counts}>
+              alt+6
+            </KeyButton>
+          </div>
+          <Count name="invisible" counts={counts} />
         </div>
       </Section>
     </Page>

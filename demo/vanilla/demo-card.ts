@@ -5,44 +5,26 @@
  *   <demo-card>     slot for elements of the page + own button
  *   <nested-card>   shadow root in a shadow root
  *   <late-card>     defined only after defineLateCard()
- *
- * Ids don't cross the border of a shadow root, so each one has its own copy of the tooltip.
  */
-import { formatShortcut } from "../../keys/keys.ts";
-
-/** button with a shortcut, counter of its clicks and a tooltip */
+/** button with a shortcut and counter of its clicks */
 export function fillShadow(root: ShadowRoot, name: string, shortcut: string, before = "") {
   root.innerHTML = `
     <style>
       :host { display: block; border: 1px solid #1a73e8; border-radius: 4px; padding: 12px; }
       div { margin-top: 12px; }
-      #tip {
-        position-area: bottom;
-        inset: auto;
-        margin: 6px 0 0;
-        border: 0;
-        border-radius: 4px;
-        padding: 4px 8px;
-        background: #000;
-        color: #fff;
-        font: 12px system-ui, sans-serif;
-      }
+      /* place for the label with the shortcut */
+      button { margin-bottom: 22px; }
     </style>
     ${before}
     <div>
-      <button type="button" data-testid="btn-${name}" data-keybinding="${name}::${shortcut}" interestfor="tip">in the shadow root: ${shortcut}</button>
+      <button type="button" data-testid="btn-${name}" data-keybinding="${name}::${shortcut}">in the shadow root: ${shortcut}</button>
       <output data-testid="count-${name}">0</output>
     </div>
-    <span id="tip" popover="hint"></span>
   `;
 
   const button = root.querySelector("button")!;
 
   const count = root.querySelector("output")!;
-
-  root.querySelector("#tip")!.addEventListener("interest", (event) => {
-    (event.currentTarget as HTMLElement).textContent = formatShortcut(button);
-  });
 
   button.addEventListener("click", () => {
     count.textContent = String(Number(count.textContent) + 1);

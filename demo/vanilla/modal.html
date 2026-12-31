@@ -6,9 +6,7 @@
     <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
     <title>keys - Modal - native JS</title>
     <link rel="stylesheet" href="../lib/gcp-css.css" />
-    <link rel="stylesheet" href="../lib/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
     <script type="module" src="./modal.js"></script>
   </head>
   <body>
@@ -26,13 +24,7 @@
           <h2>Button on the page</h2>
 
           <div class="example">
-            <button
-              type="button"
-              data-testid="btn-page"
-              data-counter="page"
-              data-keybinding="page::alt+k"
-              interestfor="shortcut-tip"
-            >
+            <button type="button" data-testid="btn-page" data-counter="page" data-keybinding="page::alt+k">
               on the page: alt+k
             </button>
           </div>
@@ -42,24 +34,12 @@
           <h2>Modals: popover-modal</h2>
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                class="secondary"
-                data-testid="open-modal"
-                data-keybinding="open-modal::alt+j"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" class="secondary" data-testid="open-modal" data-keybinding="open-modal::alt+j">
                 open modal: alt+j
               </button>
             </div>
             <popover-modal class="gcp-css" data-testid="modal" header="Modal" width="420px">
-              <button
-                type="button"
-                data-testid="btn-modal"
-                data-counter="modal"
-                data-keybinding="modal::alt+k"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-modal" data-counter="modal" data-keybinding="modal::alt+k">
                 in the modal: alt+k
               </button>
               <button
@@ -68,20 +48,13 @@
                 class="secondary"
                 data-testid="open-second"
                 data-keybinding="open-second::alt+i"
-                interestfor="shortcut-tip"
               >
                 open second: alt+i
               </button>
               <button type="button" slot="footer" class="secondary" data-testid="close-modal">close</button>
             </popover-modal>
             <popover-modal class="gcp-css" data-testid="second" header="Second modal" width="320px">
-              <button
-                type="button"
-                data-testid="btn-second"
-                data-counter="second"
-                data-keybinding="second::alt+k"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-second" data-counter="second" data-keybinding="second::alt+k">
                 in the second: alt+k
               </button>
               <button type="button" slot="footer" class="secondary" data-testid="close-second">close second</button>
@@ -93,24 +66,12 @@
           <h2>Native dialog</h2>
           <div class="example">
             <div class="row">
-              <button
-                type="button"
-                class="secondary"
-                data-testid="open-dialog"
-                data-keybinding="open-dialog::alt+l"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" class="secondary" data-testid="open-dialog" data-keybinding="open-dialog::alt+l">
                 open native dialog: alt+l
               </button>
             </div>
             <dialog data-testid="dialog">
-              <button
-                type="button"
-                data-testid="btn-dialog"
-                data-counter="dialog"
-                data-keybinding="dialog::alt+k"
-                interestfor="shortcut-tip"
-              >
+              <button type="button" data-testid="btn-dialog" data-counter="dialog" data-keybinding="dialog::alt+k">
                 in the dialog: alt+k
               </button>
               <button type="button" class="secondary" data-testid="close-dialog">close dialog</button>

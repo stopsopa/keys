@@ -7,12 +7,12 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { activate } from "../../keys/keys.ts";
-import { TIP, bulkHtml } from "../vanilla/shared.ts";
+import { bulkHtml } from "../vanilla/shared.ts";
+import { hideLabel, showLabel } from "../vanilla/label.ts";
 import { Control, Page, Section, render, useLog } from "./common.tsx";
 
 const htmlButton = {
-  __html:
-    '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g" interestfor="shortcut-tip">html: alt+g</button>',
+  __html: '<button type="button" data-testid="btn-html" data-keybinding="html::alt+g">html: alt+g</button>',
 };
 
 const empty = { __html: "" };
@@ -21,7 +21,7 @@ const bulk = { __html: bulkHtml() };
 
 function Button({ name, shortcut }: { name: string; shortcut: string }) {
   return (
-    <button type="button" data-testid={`btn-${name}`} data-keybinding={`${name}::${shortcut}`} interestfor={TIP}>
+    <button type="button" data-testid={`btn-${name}`} data-keybinding={`${name}::${shortcut}`}>
       {name}: {shortcut}
     </button>
   );
@@ -82,9 +82,11 @@ function Dynamic() {
     return activate({
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
+        showLabel(el);
       },
       onRemoved(el, _prefix, attrValue) {
         write(`- removed ${el.tagName} ${attrValue}`);
+        hideLabel(el);
       },
       onDetect(el, _prefix, attrValue) {
         const action = "click";
@@ -132,7 +134,7 @@ function Dynamic() {
           </>
         }
       >
-        <button type="button" data-testid="btn-attr" data-keybinding={attr} interestfor={TIP}>
+        <button type="button" data-testid="btn-attr" data-keybinding={attr}>
           attribute: alt+a / alt+b
         </button>
       </Section>
@@ -251,7 +253,9 @@ function Dynamic() {
           </>
         }
       >
-        <div className="wrapper">{isBulk && <div dangerouslySetInnerHTML={bulk} />}</div>
+        <div className="wrapper" data-no-label>
+          {isBulk && <div dangerouslySetInnerHTML={bulk} />}
+        </div>
       </Section>
     </Page>
   );
