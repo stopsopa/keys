@@ -2,7 +2,9 @@ name: tests
 
 # Everything xx test runs locally, in the same order: build (transpile + typecheck + vite), unit tests,
 # Playwright (headless) against the built site served by scripts/serve.ts.
-# On main the same steps run as a part of pages.yml, before the deployment.
+# The same file in every branch. When this workflow ends green on the branch fable or opus, the workflow
+# "pages" (.github/workflows/pages.yml of main) publishes both versions to GitHub Pages: it is started by
+# the NAME of this workflow, so don't rename it.
 
 on:
   push:
