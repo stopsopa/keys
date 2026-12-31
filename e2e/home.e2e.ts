@@ -29,6 +29,13 @@ for (const demo of DEMOS) {
   }
 }
 
+test("home: link up to the root page with both versions", async ({ page }) => {
+  await page.goto("");
+
+  // relative: /keys/fable/ -> /keys/ on GitHub Pages
+  await expect(page.getByTestId("link-versions")).toHaveAttribute("href", "../");
+});
+
 test("home: format tab", async ({ page }) => {
   await page.goto("");
 
