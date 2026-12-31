@@ -88,14 +88,14 @@ Safe choice: `alt+<key>` and `ctrl+shift+<key>` / `mod+shift+<key>` outside of t
 on pages without text inputs. Demos and e2e tests use only those.
 
 The levels "can't cancel" and "risky" are verified by hand in Chrome, Firefox and Safari while building the
-Format tab, table corrected to what was observed.
+Format tab, table corrected to what was observed. **TODO**: not verified by hand yet.
 
 `event.preventDefault()` is called only when an action was executed - not when nothing matched and not when
 `onDetect` returned `null`.
 
 ### 2.4 Validation
 
-Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier, empty
+Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier (also `mod` with `ctrl` / `meta`), empty
 shortcut (`a||b`, trailing `|`): the library throws immediately, message names the symbol, the whole
 attribute value and the element:
 
@@ -465,10 +465,10 @@ touching the sources. Playwright starts it (`webServer`) in both places.
 
 1. **DONE** Tooling: project layout, `.nvmrc` + `.tool-versions`, vite, transpilation, xx commands, GitHub
    Actions (tests + Pages), `clean.sh`. Pipeline proven by placeholders: `keys/keys.ts`,
-   `tests/keys.test.ts`, `e2e/smoke.e2e.ts`, `index.html`, `demo/*/smoke.*` - to be replaced.
-2. `keys.ts` part 1: registry + MutationObserver + `onCreated` / `onRemoved`. Demo 2 with the event log.
-3. `keys.ts` part 2: shortcut parsing, `keydown`, `onDetect`, `click`, `disabled`. Demos 1, 3, 4.
-4. Demos 5 and 6 (modal, web components).
-5. React twins of all demos, homepage with tabs and the table.
-6. Unit tests, Playwright tests.
+   `tests/keys.test.ts`, `e2e/smoke.e2e.ts`, `index.html`, `demo/*/smoke.*` - replaced in steps 2-6.
+2. **DONE** `keys.ts` part 1: registry + MutationObserver + `onCreated` / `onRemoved`. Demo 2 with the event log.
+3. **DONE** `keys.ts` part 2: shortcut parsing, `keydown`, `onDetect`, `click`, `disabled`. Demos 1, 3, 4.
+4. **DONE** Demos 5 and 6 (modal, web components).
+5. **DONE** React twins of all demos, homepage with tabs and the table.
+6. **DONE** Unit tests, Playwright tests.
 7. First push to `main`: check the run of `pages.yml` and the published site.

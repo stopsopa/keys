@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - Disabled - native JS</title>
+    <link rel="stylesheet" href="../lib/gcp-css.css" />
+    <link rel="stylesheet" href="../lib/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <script type="module" src="./disabled.js"></script>
+  </head>
+  <body>
+    <main class="gcp-css">
+      <p>
+        Every element has its own shortcut. Block it with the checkbox: the shortcut stops working, nothing is
+        unregistered.
+      </p>
+      <div class="row">
+        <label><input type="checkbox" data-testid="toggle-disabled" /> disabled</label>
+        <button
+          type="button"
+          data-testid="btn-disabled"
+          data-counter="disabled"
+          data-keybinding="disabled::alt+1"
+          interestfor="shortcut-tip"
+        >
+          alt+1
+        </button>
+        <output data-testid="count-disabled">0</output>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" data-testid="toggle-fieldset" /> fieldset disabled</label>
+        <fieldset data-testid="fieldset">
+          <button
+            type="button"
+            data-testid="btn-fieldset"
+            data-counter="fieldset"
+            data-keybinding="fieldset::alt+2"
+            interestfor="shortcut-tip"
+          >
+            alt+2
+          </button>
+        </fieldset>
+        <output data-testid="count-fieldset">0</output>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" data-testid="toggle-aria" /> aria-disabled="true"</label>
+        <a
+          href="#pressed"
+          data-testid="btn-aria"
+          data-counter="aria"
+          data-keybinding="aria::alt+3"
+          interestfor="shortcut-tip"
+          >link: alt+3</a
+        >
+        <output data-testid="count-aria">0</output>
+        hash:
+        <output data-testid="hash"></output>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" data-testid="toggle-inert" /> inert on the parent</label>
+        <div data-testid="inert">
+          <button
+            type="button"
+            data-testid="btn-inert"
+            data-counter="inert"
+            data-keybinding="inert::alt+4"
+            interestfor="shortcut-tip"
+          >
+            alt+4
+          </button>
+        </div>
+        <output data-testid="count-inert">0</output>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" data-testid="toggle-hidden" /> display: none on the parent</label>
+        <div data-testid="hidden">
+          <button
+            type="button"
+            data-testid="btn-hidden"
+            data-counter="hidden"
+            data-keybinding="hidden::alt+5"
+            interestfor="shortcut-tip"
+          >
+            alt+5
+          </button>
+        </div>
+        <output data-testid="count-hidden">0</output>
+      </div>
+    </main>
+  </body>
+</html>

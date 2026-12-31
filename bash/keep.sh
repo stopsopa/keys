@@ -30,8 +30,8 @@
 #   /bin/bash bash/keep.sh transpile node node_modules/typescript/bin/tsc -p tsconfig.build.json --watch
 #     runs the command in the root of the project, restarts it when it dies, output in var/log/transpile.log
 #
-#   KEEP_PORT=4460 /bin/bash bash/keep.sh dev node --env-file=.env node_modules/vite/bin/vite.js
-#     the same, but before each start makes sure nobody else listens on port 4460
+#   KEEP_PORT=4480 /bin/bash bash/keep.sh dev node --env-file=.env node_modules/vite/bin/vite.js
+#     the same, but before each start makes sure nobody else listens on port 4480
 #
 #   ctrl+c
 #     stops the command and the script

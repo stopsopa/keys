@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - Dynamic - native JS</title>
+    <link rel="stylesheet" href="../lib/gcp-css.css" />
+    <link rel="stylesheet" href="../lib/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <script type="module" src="./dynamic.js"></script>
+  </head>
+  <body>
+    <main class="gcp-css">
+      <p>Last pressed: <output data-testid="last">-</output></p>
+      <h2>Attribute on an existing button</h2>
+      <div class="row">
+        <button type="button" data-testid="btn-attr">attribute: alt+a / alt+b</button>
+        <button type="button" class="secondary" data-testid="attr-add">add</button>
+        <button type="button" class="secondary" data-testid="attr-change">change</button>
+        <button type="button" class="secondary" data-testid="attr-remove">remove</button>
+      </div>
+      <h2>appendChild / remove</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="append-add">append</button>
+        <button type="button" class="secondary" data-testid="append-remove">remove</button>
+        <div class="box" data-testid="append-box"></div>
+      </div>
+      <h2>innerHTML</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="html-add">set</button>
+        <button type="button" class="secondary" data-testid="html-remove">empty</button>
+        <div class="box" data-testid="html-box"></div>
+      </div>
+      <h2>Wrapper with elements inside</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="wrap-add">add wrapper</button>
+        <button type="button" class="secondary" data-testid="wrap-remove">remove wrapper</button>
+        <div class="box" data-testid="wrap-box"></div>
+      </div>
+      <h2>List</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="list-add">add item</button>
+        <button type="button" class="secondary" data-testid="list-remove">remove first</button>
+        <div class="box" data-testid="list-box"></div>
+      </div>
+      <h2>replaceWith</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="replace">replace</button>
+        <button type="button" data-testid="btn-one" data-keybinding="one::alt+1">one: alt+1</button>
+      </div>
+      <h2>Move to another parent (no events)</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="move">move</button>
+        <div class="box" data-testid="box-a">
+          <button type="button" data-testid="btn-move" data-keybinding="move::alt+m">move: alt+m</button>
+        </div>
+        <div class="box" data-testid="box-b"></div>
+      </div>
+      <h2>Bulk</h2>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="bulk-add">add 1000 in a wrapper</button>
+        <button type="button" class="secondary" data-testid="bulk-remove">remove wrapper</button>
+      </div>
+      <div class="wrapper" data-testid="bulk-box"></div>
+    </main>
+  </body>
+</html>

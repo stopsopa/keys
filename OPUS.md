@@ -52,10 +52,9 @@ pnpm run ci        all three in the order of CI
 
 - e2e always headless: `pnpm run e2e`. Never `--headed`, never `xx e2e` (that one is for the human)
 - e2e doesn't need the dev server: Playwright starts its own server on `E2E_PORT`
-- arguments go to Playwright: `pnpm run e2e smoke.e2e.ts -g "react"`
+- arguments go to Playwright: `pnpm run e2e static.e2e.ts -g "react"`
 - node version: `.tool-versions` (asdf). If `node -v` differs from `.nvmrc`, ask the human to run `asdf install`
 
-## 4. Placeholders to replace
+## 4. Placeholders
 
-`keys/keys.ts`, `tests/keys.test.ts`, `e2e/smoke.e2e.ts`, `index.html`, `demo/vanilla/smoke.*`,
-`demo/react/smoke.*` only prove the pipeline works. Replace them with the real thing, keep the pipeline green.
+Replaced with the real implementation, state of the work: PLAN.md section 9.

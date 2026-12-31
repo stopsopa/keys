@@ -1,0 +1,140 @@
+/* Look of the demo site: homepage and pages of both flavours (vanilla, React). Loaded by <link> in every html. */
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #3c4043;
+}
+
+popover-modal:not(:defined) {
+  display: none;
+}
+
+main,
+.page-header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.page-header {
+  padding-bottom: 0;
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+
+    [aria-current] {
+      font-weight: bold;
+    }
+  }
+}
+
+code,
+kbd,
+pre {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+
+  th,
+  td {
+    border: 1px solid #dadce0;
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f1f3f4;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+
+  fieldset {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  output {
+    min-width: 24px;
+    border-radius: 4px;
+    padding: 2px 6px;
+    background: #f1f3f4;
+    text-align: center;
+  }
+}
+
+.box {
+  display: flex;
+  min-width: 140px;
+  min-height: 40px;
+  border: 1px dashed #99999b;
+  padding: 6px;
+}
+
+.wrapper {
+  max-height: 120px;
+  overflow: auto;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0;
+
+  [contenteditable],
+  [tabindex] {
+    border: 1px solid #99999b;
+    border-radius: 4px;
+    padding: 10px;
+  }
+}
+
+.status {
+  color: #5f6368;
+
+  &[data-registered="true"] {
+    color: #188038;
+  }
+}
+
+.log {
+  min-height: 80px;
+  max-height: 260px;
+  overflow: auto;
+  margin: 8px 0;
+  border: 1px solid #dadce0;
+  padding: 10px;
+  background: #f8f9fa;
+}
+
+.error-text {
+  min-height: 20px;
+  color: #d93025;
+}
+
+.shortcut-tip {
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #3c4043;
+  color: #fff;
+  font-size: 12px;
+  --popover-offset: 6px;
+}

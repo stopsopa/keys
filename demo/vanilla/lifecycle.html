@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - Lifecycle - native JS</title>
+    <link rel="stylesheet" href="../lib/gcp-css.css" />
+    <link rel="stylesheet" href="../lib/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <script type="module" src="./lifecycle.js"></script>
+  </head>
+  <body>
+    <main class="gcp-css">
+      <p>State: <output data-testid="state"></output></p>
+      <div class="row">
+        <button type="button" class="secondary" data-testid="activate">activate()</button>
+        <button type="button" class="secondary" data-testid="deactivate">deactivate()</button>
+      </div>
+      <p class="error-text" data-testid="error"></p>
+      <div class="row">
+        <button
+          type="button"
+          data-testid="btn-target"
+          data-counter="target"
+          data-keybinding="target::alt+j"
+          interestfor="shortcut-tip"
+        >
+          alt+j
+        </button>
+        <output data-testid="count-target">0</output>
+      </div>
+    </main>
+  </body>
+</html>

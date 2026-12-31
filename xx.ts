@@ -213,7 +213,7 @@ ${env}
 # tests run against the built site: xx build first
 pnpm run e2e --headed "\${@}"
 `,
-      description: `all Playwright tests, headed (run xx build first). Arguments go to playwright: xx e2e smoke.e2e.ts -g "react". Headless: pnpm e2e`,
+      description: `all Playwright tests, headed (run xx build first). Arguments go to playwright: xx e2e static.e2e.ts -g "react". Headless: pnpm e2e`,
     },
     [`test`]: {
       command: `

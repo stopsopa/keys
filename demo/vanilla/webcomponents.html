@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - Web components - native JS</title>
+    <link rel="stylesheet" href="../lib/gcp-css.css" />
+    <link rel="stylesheet" href="../lib/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <script src="../lib/alert-box.js"></script>
+    <script type="module" src="./webcomponents.js"></script>
+  </head>
+  <body>
+    <main class="gcp-css">
+      <alert-box type="important"
+        >Shortcut inside your web component doesn't work? Look at <code>roots</code>: elements in a shadow root are
+        tracked only with <code>activate({ roots: [el.shadowRoot] })</code>.</alert-box
+      >
+      <p>
+        <label><input type="checkbox" data-testid="roots-toggle" /> activate with <code>roots</code></label>
+      </p>
+      <demo-card data-testid="card">
+        <button
+          type="button"
+          data-testid="btn-slotted"
+          data-counter="slotted"
+          data-keybinding="slotted::alt+j"
+          interestfor="shortcut-tip"
+        >
+          slotted: alt+j
+        </button>
+        <output data-testid="count-slotted">0</output>
+      </demo-card>
+    </main>
+  </body>
+</html>

@@ -5,7 +5,7 @@
  *
  *   pnpm e2e                          headless: CI and AI agents, always
  *   xx e2e                            headed: human watching locally
- *   pnpm e2e smoke.e2e.ts -g "react"  arguments go to playwright
+ *   pnpm e2e static.e2e.ts -g "react"  arguments go to playwright
  *
  * Port comes from .env (E2E_PORT): playwright has to be started with node --env-file=.env (pnpm e2e does it).
  */
