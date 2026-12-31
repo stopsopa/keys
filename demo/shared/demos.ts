@@ -406,7 +406,7 @@ activate(options);`,
   {
     slug: "lifecycle",
     title: "lifecycle",
-    description: "activate / deactivate, second activate shows the error, shortcuts dead while deactivated",
+    description: "activate / deactivate, second activate is ignored, shortcuts dead while deactivated",
     code: `import { activate, formatShortcut } from "./keys.js";
 
 const pre = document.querySelector('[data-testid="log"]');
@@ -444,12 +444,16 @@ const options = {
 
 let deactivate = null;
 
-// button "activate()": the second call without deactivate() throws
+// button "activate()": a second call without deactivate() is ignored - nothing is started,
+// the library only says it with console.log, and the function it returns does nothing.
+// isActive() (import { isActive } from "./keys.js") tells before calling
 function onActivate() {
-  try {
+  if (isActive()) {
+    activate(options); // ignored
+
+    document.querySelector('[data-testid="error"]').textContent = "second activate() ignored";
+  } else {
     deactivate = activate(options);
-  } catch (e) {
-    document.querySelector('[data-testid="error"]').textContent = e.message;
   }
 }
 

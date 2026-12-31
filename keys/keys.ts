@@ -581,15 +581,28 @@ const OBSERVE: MutationObserverInit = {
 
 let active = false;
 
+/** is the library running: activate() was called and its deactivate() not yet */
+export function isActive(): boolean {
+  return active;
+}
+
 /**
  * Starts the library: scan, observer, global listeners. Returns deactivate() which stops everything.
- * Throws when called again without deactivate(), and when the start fails: an element present on the page
+ * Called again without deactivate(): nothing is started, the call is ignored with a console.log and the
+ * returned function does nothing (isActive() tells before calling). Throws when the start fails: an element present on the page
  * has invalid data-keybinding, onCreated of the initial scan throws, a value in `roots` is not a shadow
  * root. After such a throw nothing is left running.
  */
 export function activate(options: Options = {}): () => void {
   if (active) {
-    throw new Error("keys: activate() called while already active, call the returned deactivate() first");
+    // not an error: the page keeps working with the first activation. Only said out loud, because the
+    // options of this call (callbacks, roots) are not used
+    console.log(
+      "keys: activate() called while already active: this call is ignored together with its options, the first activation keeps working. To start again call the deactivate() returned by the first one",
+    );
+
+    // deactivate() of an ignored call: does nothing, it must not stop the activation of somebody else
+    return function () {};
   }
 
   const platform = detectPlatform();

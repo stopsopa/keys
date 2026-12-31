@@ -666,6 +666,61 @@ test("glue: failed activate() leaves nothing running", async ({ page }) => {
   expect(result.works).toBe(true);
 });
 
+test("glue: second activate() is ignored with a console.log, its deactivate() does nothing", async ({ page }) => {
+  await open(page);
+
+  const result = await page.evaluate(() => {
+    document.body.innerHTML = `<button id="a" data-keybinding="alt+a">a</button>`;
+
+    const logged: string[] = [];
+
+    const original = console.log;
+
+    console.log = (...args: unknown[]) => logged.push(args.join(" "));
+
+    const before = window.keys.isActive();
+
+    const first = window.start();
+
+    // options of the ignored call are not used: no onCreated, no onDetect
+    const second = window.keys.activate({
+      onCreated: () => window.events.push("second: created"),
+      onDetect: () => null,
+    });
+
+    console.log = original;
+
+    const during = window.keys.isActive();
+
+    second(); // must not stop the first one
+
+    const alive = window.press("KeyA", { alt: true });
+
+    first();
+
+    return {
+      before,
+      during,
+      after: window.keys.isActive(),
+      logged,
+      alive,
+      events: window.events,
+      clicks: window.clicks,
+    };
+  });
+
+  expect(result.logged).toHaveLength(1);
+  expect(result.logged[0]).toContain("keys: activate() called while already active");
+  expect(result).toMatchObject({
+    before: false,
+    during: true,
+    after: false,
+    alive: true,
+    events: ["+ alt+a"],
+    clicks: { a: 1 },
+  });
+});
+
 test("glue: stale deactivate() doesn't switch off a later activate()", async ({ page }) => {
   await open(page);
 
@@ -673,14 +728,6 @@ test("glue: stale deactivate() doesn't switch off a later activate()", async ({ 
     document.body.innerHTML = `<button id="a" data-keybinding="alt+a">a</button>`;
 
     const first = window.start();
-
-    let second = "";
-
-    try {
-      window.start();
-    } catch (e) {
-      second = (e as Error).message;
-    }
 
     first();
 
@@ -690,10 +737,9 @@ test("glue: stale deactivate() doesn't switch off a later activate()", async ({ 
 
     first(); // again: must do nothing
 
-    return { second, dead, alive: window.press("KeyA", { alt: true }), clicks: window.clicks };
+    return { dead, alive: window.press("KeyA", { alt: true }), clicks: window.clicks };
   });
 
-  expect(result.second).toContain("keys: activate() called while already active");
   expect(result).toMatchObject({ dead: false, alive: true, clicks: { a: 1 } });
 });
 

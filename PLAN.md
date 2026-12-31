@@ -160,7 +160,7 @@ const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Win
 ```
 
 - reads `data-keybinding` of the element, returns text for humans in the convention of the current
-  platform, `mod` resolved. Alternatives (`|`) joined with ` | `. Prefix not included
+  platform, `mod` resolved. Alternatives (`|`) joined with `|`. Prefix not included
 - element without the attribute → `null`. Invalid value throws like `activate()` (section 2.4)
 - works without `activate()`
 - the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)
@@ -266,8 +266,10 @@ they are removed.
 
 1. `activate()` returns `deactivate()`: disconnects the observers, removes the global listeners, empties
    the registry
-2. second `activate()` without `deactivate()` throws - clear error instead of double handling (React
-   StrictMode: `useEffect(() => activate(), [])`, the returned function is the cleanup)
+2. second `activate()` without `deactivate()` is ignored (changed from "throws"): nothing is started, no
+   double handling, the first activation keeps working. The library says it with `console.log`, the options
+   of that call are not used and the function it returns does nothing. `isActive()` tells before calling.
+   (React StrictMode: `useEffect(() => activate(), [])`, the returned function is the cleanup)
 3. `onCreated` fires for elements found by the initial scan. `onRemoved` does not fire on `deactivate()`
 4. nothing touches `document` at import time (safe for SSR and node unit tests)
 5. shadow root created after `activate()`: `deactivate()` + `activate({ roots })` again
@@ -329,7 +331,7 @@ Demos:
 | 6   | web components  | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
 | 7   | shadow DOM auto | `autoBindShadowDom`: shadow root present from the start, of a component added later, of a custom element defined later                     |
 | 8   | inputs          | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
-| 9   | lifecycle       | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
+| 9   | lifecycle       | buttons activate / deactivate, second activate is ignored, shortcuts dead while deactivated                                                |
 
 Demo 8 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
 and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable` and plain focusable `<div>`.

@@ -63,6 +63,8 @@ Decision (PLAN.md 4.4, demo 3): one function `isActionable(el)`, checked at keyd
 
 Problem: no way to stop. React StrictMode runs effects twice → two observers, double clicks.
 
+Changed later: second `activate()` does not throw, it is ignored with a `console.log` (PLAN.md 4.5 point 2).
+
 Decision (PLAN.md 4.5): `activate()` returns `deactivate()`, second `activate()` throws, initial scan fires
 `onCreated`, `deactivate()` fires no `onRemoved`, nothing touches `document` at import.
 Constraint: no listeners bound to tracked elements, ever. Events only global (document). Registry is used
