@@ -1,6 +1,6 @@
 ---
-name: keys-opus.5.6
-description: Keyboard shortcuts declared in html with the `keys` library (opus version, https://stopsopa.github.io/keys/opus/) - `<button data-keybinding="save::mod+s">` gets clicked when the shortcut is pressed. Use when the user asks for keyboard shortcuts / hotkeys / key bindings on buttons or links, in plain JavaScript or React, wants to show the shortcut of an element in a tooltip or label, or when the project already contains `data-keybinding` or `keys.js` / `keys.ts` of this version. Covers download, format of the attribute, `activate()`, modals, shadow DOM (`autoBindShadowDom`, `roots`), `formatShortcut()` and differences in React.
+name: keys-opus56
+description: keys-opus56
 license: GPL-2.0-only
 metadata:
   author: stopsopa
