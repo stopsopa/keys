@@ -10,7 +10,7 @@ export const DEMOS = [
   { id: "disabled", title: "Disabled", what: "every way of blocking an element" },
   { id: "ondetect", title: "onDetect", what: "default action, focus, cancel, natural Enter" },
   { id: "modal", title: "Modal", what: "the same shortcut on the page and in modals" },
-  { id: "webcomponents", title: "Web components", what: "shadow root given by hand: roots" },
+  { id: "webcomponents", title: "Web components", what: "shadow root given by hand: autoBindShadowDom: false + roots" },
   {
     id: "autoshadow",
     title: "Shadow DOM auto",

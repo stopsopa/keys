@@ -1,6 +1,6 @@
 /**
  * Web components of demos "Web components" and "Shadow DOM auto" (both flavours). Each has a button with
- * a shortcut inside of its shadow root, where the library doesn't look by default.
+ * a shortcut inside of its shadow root.
  *
  *   <demo-card>     slot for elements of the page + own button
  *   <nested-card>   shadow root in a shadow root

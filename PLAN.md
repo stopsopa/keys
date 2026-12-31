@@ -125,10 +125,10 @@ activate({
   onCreated: function (el, prefix, attrValue, ctx) {},
   // element with data-keybinding left the DOM
   onRemoved: function (el, prefix, attrValue, ctx) {},
-  // extra roots to track next to the document: shadow roots of web components (section 4.3)
+  // shadow roots which can't be found automatically (section 4.3)
   roots: [shadowRoot],
-  // find open shadow roots automatically (section 4.3). Default false
-  autoBindShadowDom: false,
+  // find open shadow roots automatically (section 4.3). Default true
+  autoBindShadowDom: true,
 });
 ```
 
@@ -212,25 +212,26 @@ Observer options: `childList`, `subtree`, `attributes` with `attributeFilter: ["
    processed together and the result compared with the registry by `el.isConnected`: element registered
    before and still connected → no events
 
-**Shadow DOM is not tracked by default.** A `MutationObserver` on the document doesn't see inside shadow
-roots, so elements there never get to the registry. Two cases with web components:
+**Shadow DOM.** A `MutationObserver` on the document doesn't see inside shadow roots, so each root needs its
+own scan and observing. Open ones are found by `autoBindShadowDom` (default `true`), others are given in `roots`:
 
 | where the element with `data-keybinding` lives                      | tracked                                       |
 | ------------------------------------------------------------------- | --------------------------------------------- |
 | light DOM, also slotted into a web component (`<my-modal><button>`) | yes, nothing to do                            |
-| inside a shadow root of a web component                             | only with `activate({ roots: [shadowRoot] })` |
+| inside an open shadow root                                          | yes, found automatically                      |
+| inside a closed one, or attached to an element already on the page  | only with `activate({ roots: [shadowRoot] })` |
 
 ```ts
 activate({ roots: [document.querySelector("my-component").shadowRoot] });
 ```
 
 - each root gets the same treatment as the document: initial scan + own observer, one shared registry
-- works only with open shadow roots (`mode: "open"`) or when the component hands its root over
+- closed shadow root: only when the component hands its root over, in `roots`
 - this has to be loud in the documentation: README section "Web components and shadow DOM", the same
   section on the homepage (tab Format), and an alert on the page of demo 6: "shortcut inside your web
   component doesn't work? Look at `roots`"
 
-**`autoBindShadowDom: true`** finds open shadow roots without listing them:
+**`autoBindShadowDom`** finds open shadow roots without listing them:
 
 1. at activation and for every added node the whole subtree is walked: element with `el.shadowRoot` → the root is
    scanned, observed, and searched for nested ones. Element not defined yet → searched again after
@@ -238,7 +239,8 @@ activate({ roots: [document.querySelector("my-component").shadowRoot] });
 2. component removed → `onRemoved` for its elements, the root is forgotten and found again when it comes back
 3. not found: closed roots, and `attachShadow()` called on an element already on the page: it is not a mutation
    and `Element.prototype.attachShadow` is not patched on purpose. `roots` stays for these
-4. default `false`: cost of walking through every added subtree and of observing busy components
+4. default `true`. `false`: only the document and `roots`, saves walking through every added subtree and observing
+   of busy components
 
 ### 4.4 Which element can be triggered
 
@@ -326,7 +328,7 @@ Demos:
 | 3   | disabled       | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
 | 4   | onDetect       | focus in `onCreated` + `null` from `onDetect`, cancel, default                                                                             |
 | 5   | modal          | page button with a shortcut + modal with a button using the same shortcut, opens and closes                                                |
-| 6   | web components | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
+| 6   | web components | slotted button (tracked) and button in a shadow root with `autoBindShadowDom: false`: ignored without `roots`, tracked with it             |
 | 9   | autoshadow     | `autoBindShadowDom`: component added / removed, nested, defined later, and the case which is not found                                     |
 | 7   | inputs         | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
 | 8   | lifecycle      | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |

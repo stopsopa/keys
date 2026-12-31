@@ -23,28 +23,21 @@ One file without dependencies: `keys/keys.ts`, built to `keys/keys.js` by `pnpm 
 
 ## Web components and shadow DOM
 
-**Shortcut inside of your web component doesn't work? Elements in a shadow root are not tracked by default.**
+Open shadow roots are found automatically, also nested ones and those of components added or defined later.
 
-| where the element with `data-keybinding` lives | tracked                                       |
-| ---------------------------------------------- | --------------------------------------------- |
-| light DOM, also slotted into a web component   | yes                                           |
-| inside of a shadow root                        | only with `activate({ roots: [shadowRoot] })` |
+**Shortcut inside of your web component doesn't work?** Two kinds of shadow roots can't be found, give them in `roots`:
 
-```js
-activate({ roots: [document.querySelector("my-component").shadowRoot] });
-```
-
-Or let the library find them, also in components added or defined later and nested ones:
+- closed ones (`mode: "closed"`), when the component hands its root over
+- created by `attachShadow()` called on an element which is already on the page: browsers don't report it
 
 ```js
-activate({ autoBindShadowDom: true });
+activate({ roots: [shadowRoot] });
 ```
 
-Off by default: every added part of the page has to be searched. It doesn't find closed shadow roots, nor
-`attachShadow()` called on an element which is already on the page (browsers don't report it). Use `roots` for them.
+Shadow root created after `activate()`: call `deactivate()` and `activate({ roots })` again.
 
-`roots` works with open shadow roots, or when the component hands its root over. Shadow root created after `activate()`:
-call `deactivate()` and `activate({ roots })` again.
+`activate({ autoBindShadowDom: false })` turns the search off: only the document and `roots` are tracked. Useful when
+the page adds a lot of elements all the time, every added part of it is searched for shadow roots.
 
 ## Development
 

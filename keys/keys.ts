@@ -70,12 +70,13 @@ export type ActivateOptions = {
   onCreated?: (el: HTMLElement, prefix: string | null, attrValue: string, ctx: ElementContext) => void;
   /** element with data-keybinding left the DOM */
   onRemoved?: (el: HTMLElement, prefix: string | null, attrValue: string, ctx: ElementContext) => void;
-  /** shadow roots to track next to the document: nothing inside of a shadow root is tracked by default */
+  /** shadow roots which autoBindShadowDom can't find, or the only ones to track when it is off */
   roots?: ShadowRoot[];
   /**
    * Finds open shadow roots by itself: existing ones, added later, nested, of components defined later.
    * Not found: closed roots, and attachShadow() called on an element which is already on the page (the browser
-   * reports it in no way) - use roots for them. Default false: every added subtree has to be walked through.
+   * reports it in no way) - use roots for them. Default true. false: only the document and roots are tracked,
+   * nothing searches through added parts of the page.
    */
   autoBindShadowDom?: boolean;
   /** what counts as an open modal */
@@ -414,7 +415,7 @@ export function activate(options: ActivateOptions = {}): () => void {
     onCreated,
     onRemoved,
     roots = [],
-    autoBindShadowDom = false,
+    autoBindShadowDom = true,
     modalSelector = MODAL_SELECTOR,
   } = options;
 

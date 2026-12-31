@@ -21,6 +21,8 @@ function WebComponents() {
     clear();
 
     return activate({
+      // default is true, off here to show binding by hand
+      autoBindShadowDom: false,
       roots: withRoots ? [card.current!.shadowRoot!] : [],
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
@@ -41,8 +43,8 @@ function WebComponents() {
   return (
     <Page id="webcomponents" log={log}>
       <alert-box type="important">
-        Shortcut inside your web component doesn't work? Look at <code>roots</code>: elements in a shadow root are
-        tracked only with <code>{"activate({ roots: [el.shadowRoot] })"}</code>. Found automatically: see the demo{" "}
+        This demo runs with <code>autoBindShadowDom: false</code>: elements in a shadow root are tracked only when the
+        root is given in <code>roots</code>. By default the library finds open shadow roots by itself: see the demo{" "}
         <a href="./autoshadow.html" data-testid="link-autoshadow">
           Shadow DOM auto
         </a>

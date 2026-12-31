@@ -121,7 +121,7 @@ test("library: host of a tracked shadow root removed and added again", async ({ 
   expect(log).toEqual(["+", "-", "+"]);
 });
 
-test("library: autoBindShadowDom - present at start, changed inside, moved, off by default", async ({ page }) => {
+test("library: autoBindShadowDom - present at start, changed inside, moved, on by default", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const { activate } = (await import(`${location.origin}/keys/keys.js`)) as typeof import("../keys/keys.ts");
 
@@ -144,11 +144,11 @@ test("library: autoBindShadowDom - present at start, changed inside, moved, off 
       onRemoved: (_el: HTMLElement, _prefix: string | null, value: string) => void lines.push(`-${value}`),
     };
 
-    activate(options)();
+    activate({ ...options, autoBindShadowDom: false })();
 
     const off = lines.splice(0);
 
-    const deactivate = activate({ ...options, autoBindShadowDom: true });
+    const deactivate = activate(options);
 
     root.querySelector("button")!.setAttribute("data-keybinding", "alt+b");
     await tick();

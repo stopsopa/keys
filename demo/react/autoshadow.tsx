@@ -23,7 +23,7 @@ function AutoShadow() {
     clear();
 
     return activate({
-      autoBindShadowDom: true,
+      // autoBindShadowDom: true is the default
       onCreated(el, _prefix, attrValue) {
         write(`+ created ${el.tagName} ${attrValue}`);
       },
@@ -43,7 +43,8 @@ function AutoShadow() {
   return (
     <Page id="autoshadow" log={log}>
       <p>
-        <code>{"activate({ autoBindShadowDom: true })"}</code>: open shadow roots are found by the library.
+        <code>activate()</code> is enough: open shadow roots are found by the library, <code>autoBindShadowDom</code> is
+        on by default.
       </p>
       <p>
         <KeyButton name="page" keybinding="page::alt+m" counts={counts}>

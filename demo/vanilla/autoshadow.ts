@@ -20,7 +20,7 @@ onClick("late-define", defineLateCard);
 onClick("byhand-attach", () => attachByHand(byTestId("byhand-host")));
 
 activate({
-  autoBindShadowDom: true,
+  // autoBindShadowDom: true is the default
   onCreated(el, _prefix, attrValue) {
     log.write(`+ created ${el.tagName} ${attrValue}`);
   },

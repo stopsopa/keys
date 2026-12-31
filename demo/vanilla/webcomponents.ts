@@ -17,6 +17,8 @@ function start() {
   log.clear();
 
   deactivate = activate({
+    // default is true, off here to show binding by hand
+    autoBindShadowDom: false,
     roots: toggle.checked ? [root] : [],
     onCreated(el, _prefix, attrValue) {
       log.write(`+ created ${el.tagName} ${attrValue}`);

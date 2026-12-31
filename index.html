@@ -220,27 +220,28 @@
               <section>
                 <h2>Web components and shadow DOM</h2>
                 <p>
-                  Elements inside of a shadow root are <strong>not tracked by default</strong>. Slotted elements are.
-                </p>
-                <ace-editor lang="javascript" readonly
-                  ><script type="ace">
-                    activate({ roots: [document.querySelector("my-component").shadowRoot] });
-                  </script></ace-editor
-                >
-                <p>
-                  Or found automatically, also in components added or defined later: see the demo
+                  Open shadow roots are found automatically, also nested ones and those of components added or defined
+                  later: see the demo
                   <a href="./demo/vanilla/autoshadow.html" data-testid="format-autoshadow">Shadow DOM auto</a>.
                 </p>
+                <p>
+                  <strong>Shortcut inside your web component doesn't work?</strong> Closed shadow roots, and those
+                  attached to an element which is already on the page, can't be found. Give them in <code>roots</code>:
+                </p>
                 <ace-editor lang="javascript" readonly
                   ><script type="ace">
-                    activate({ autoBindShadowDom: true });
+                    activate({ roots: [shadowRoot] });
                   </script></ace-editor
                 >
                 <p>
-                  Works with open shadow roots, or when the component hands its root over. Root created after
-                  <code>activate()</code>: deactivate and activate again. See the demo
+                  Only roots given by hand, no searching: see the demo
                   <a href="./demo/vanilla/webcomponents.html" data-testid="format-webcomponents">web components</a>.
                 </p>
+                <ace-editor lang="javascript" readonly
+                  ><script type="ace">
+                    activate({ autoBindShadowDom: false, roots: [shadowRoot] });
+                  </script></ace-editor
+                >
               </section>
             </div>
           </div>

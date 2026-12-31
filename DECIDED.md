@@ -53,6 +53,9 @@ Decision (PLAN.md 4.3): observer also watches attribute `data-keybinding`; mutat
 compared with the registry by `el.isConnected` (move = no events); shadow DOM not tracked by default, opt-in
 `activate({ roots: [shadowRoot] })`, documented prominently.
 
+Changed later: open shadow roots are found automatically, `autoBindShadowDom` is `true` by default.
+`roots` stays for the ones which can't be found.
+
 ## 6. `disabled` attribute is too narrow - ACCEPTED
 
 Problem: `<fieldset disabled>`, `aria-disabled`, `inert`, hidden elements should be skipped, none has `disabled`.
