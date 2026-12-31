@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { activate } from "../../keys/keys.ts";
 import { loggedOptions } from "../shared/demos.ts";
 
-import { KeyButton, Page, mount, useLog } from "./shared.tsx";
+import { KeyButton, Page, Row, mount, useLog } from "./shared.tsx";
 
 function App() {
   const log = useLog();
@@ -49,30 +49,39 @@ function App() {
   }
 
   return (
-    <Page slug="lifecycle" log={log}>
-      <p>
-        The library does nothing until <code>activate()</code>. Second <code>activate()</code> without{" "}
-        <code>deactivate()</code> throws.
-      </p>
-      <div className="row">
-        <button type="button" data-testid="btn-activate" onClick={onActivate}>
-          activate()
-        </button>
-        <button type="button" className="secondary" data-testid="btn-deactivate" onClick={onDeactivate}>
-          deactivate()
-        </button>
-        <span className="status" data-testid="state-active">
-          {active ? "active" : "inactive"}
-        </span>
-      </div>
-      <div className="error-text" data-testid="error">
-        {error}
-      </div>
-      <div className="row">
+    <Page
+      slug="lifecycle"
+      log={log}
+      intro={
+        <p>
+          The library does nothing until <code>activate()</code>. Second <code>activate()</code> without{" "}
+          <code>deactivate()</code> throws.
+        </p>
+      }
+    >
+      <Row
+        title=""
+        controls={
+          <>
+            <button type="button" data-testid="btn-activate" onClick={onActivate}>
+              activate()
+            </button>
+            <button type="button" className="secondary" data-testid="btn-deactivate" onClick={onDeactivate}>
+              deactivate()
+            </button>
+            <span className="status" data-testid="state-active">
+              {active ? "active" : "inactive"}
+            </span>
+            <div className="error-text" data-testid="error">
+              {error}
+            </div>
+          </>
+        }
+      >
         <KeyButton testid="btn-ping" keybinding="ping::alt+p">
           ping
         </KeyButton>
-      </div>
+      </Row>
     </Page>
   );
 }

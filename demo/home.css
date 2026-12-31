@@ -1,11 +1,52 @@
 /*
- * Styles of the homepage only (index.html): page width, tables of the Format tab, output of the generator.
+ * Styles of the homepage only (index.html): cards in columns, tables of the Format tab, the generator.
  * Shared pieces (code, .status, .tooltip) come from demo.css.
  */
 body.home {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px;
+  /* whole width of the screen is used: sections of a tab are cards laid out in columns */
+  padding: 16px 20px;
+
+  /*
+   * Cards of very different height: css columns (masonry), each card goes right under the previous one.
+   * Not a grid: there every card of a row gets the height of the tallest one = big holes under the short ones.
+   */
+  .cards {
+    columns: 480px;
+    column-gap: 20px;
+
+    .card {
+      break-inside: avoid;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+  }
+
+  .generator {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+
+    h2 {
+      margin-top: 0;
+    }
+  }
+
+  ace-editor {
+    display: block;
+    margin: 0 0 16px;
+  }
+
+  table {
+    width: 100%;
+  }
 
   h1 {
     margin: 0 0 8px;
@@ -36,15 +77,6 @@ body.home {
     }
   }
 
-  pre {
-    margin: 0 0 16px;
-    padding: 12px;
-    overflow: auto;
-    border-radius: 4px;
-    background: #f1f3f4;
-    font-size: 13px;
-  }
-
   li {
     margin-bottom: 4px;
     font-size: 14px;
@@ -54,8 +86,14 @@ body.home {
     max-width: 520px;
   }
 
-  .gen-output {
-    min-height: 1.4em;
-    font-size: 16px;
+  /* tooltip "copied" of the copy button: placement comes from libs/popover.css */
+  .tooltip {
+    border: 0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    --popover-offset: 6px;
   }
 }

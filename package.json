@@ -18,7 +18,6 @@
     "ci": "pnpm run build && pnpm run unit && pnpm run e2e"
   },
   "dependencies": {
-    "interestfor": "^1.0.14",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

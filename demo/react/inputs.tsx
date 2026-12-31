@@ -13,7 +13,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 
 import { eventToShortcut } from "../../keys/keys.ts";
 
-import { Count, Page, mount, useKeys, useLog } from "./shared.tsx";
+import { Count, Page, Row, mount, useKeys, useLog } from "./shared.tsx";
 
 /** shortcut => prefix of the testid of the status */
 const WATCHED: Record<string, string> = {
@@ -62,7 +62,7 @@ function App() {
 
   function field(name: string, render: (handler: (event: KeyboardEvent) => void) => ReactNode) {
     return (
-      <div className="row no-gcp-css">
+      <div className="controls wide no-gcp-css">
         {render((event) => onKeyDown(name, event))}
         {["status", "status-altk"].map((prefix) => {
           const status = statuses[`${prefix}-${name}`] ?? { text: "-", className: "status" };
@@ -78,27 +78,30 @@ function App() {
   }
 
   return (
-    <Page slug="inputs" log={log}>
-      <alert-box type="note">
-        Typing is not a shortcut. With focus in a field (input, textarea, select, contenteditable) shortcuts without{" "}
-        <code>ctrl</code> / <code>meta</code> / <code>alt</code> are ignored: <code>h</code> is just a letter there.
-        Shortcuts with one of those modifiers (<code>alt+k</code>) work everywhere. Focus each field below and press
-        both.
-      </alert-box>
-      <div className="row">
+    <Page
+      slug="inputs"
+      log={log}
+      intro={
+        <alert-box type="note">
+          Typing is not a shortcut. With focus in a field (input, textarea, select, contenteditable) shortcuts without{" "}
+          <code>ctrl</code> / <code>meta</code> / <code>alt</code> are ignored: <code>h</code> is just a letter there.
+          Shortcuts with one of those modifiers (<code>alt+k</code>) work everywhere. Focus each field below and press
+          both.
+        </alert-box>
+      }
+    >
+      <Row title="plain letter" controls={<p>Ignored while typing.</p>}>
         <button type="button" data-testid="btn-h" data-keybinding="plain::h" onClick={() => press("h")}>
           plain h
         </button>
         <Count testid="btn-h" value={counts.h} />
-        <code>data-keybinding="plain::h"</code>
-      </div>
-      <div className="row">
+      </Row>
+      <Row title="with a modifier" controls={<p>Works everywhere.</p>}>
         <button type="button" data-testid="btn-altk" data-keybinding="alt::alt+k" onClick={() => press("alt+k")}>
           alt+k
         </button>
         <Count testid="btn-altk" value={counts["alt+k"]} />
-        <code>data-keybinding="alt::alt+k"</code>
-      </div>
+      </Row>
       {field("field-input", (handler) => (
         <input type="text" className="field" data-testid="field-input" placeholder="input" onKeyDown={handler} />
       ))}

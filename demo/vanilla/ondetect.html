@@ -5,43 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 4. onDetect - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by ondetect.js (shared.ts). React twin: ../react/ondetect.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by ondetect.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/ondetect.html
+    -->
     <main class="demo">
-      <section>
-        <p><code>onDetect</code> decides what happens with the detected shortcut. Here it decides by the prefix.</p>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <p><code>onDetect</code> decides what happens with the detected shortcut. Here it decides by the prefix.</p>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>returns <code>"click"</code></p>
+        </div>
+        <div class="stage" data-stage="default">
           <button type="button" data-testid="btn-default" data-keybinding="default::alt+d">default</button>
           <output class="count" data-testid="count-btn-default">0</output>
-          <code>data-keybinding="default::alt+d"</code>
-          <span>returns <code>"click"</code></span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>returns <code>null</code>: detected, nothing happens</p>
+        </div>
+        <div class="stage" data-stage="cancel">
           <button type="button" data-testid="btn-cancel" data-keybinding="cancel::alt+c">cancel</button>
           <output class="count" data-testid="count-btn-cancel">0</output>
-          <code>data-keybinding="cancel::alt+c"</code>
-          <span>returns <code>null</code>: detected, nothing happens</span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>returns <code>"focus"</code></p>
+        </div>
+        <div class="stage" data-stage="focus">
           <button type="button" data-testid="btn-focus" data-keybinding="focus::alt+f">focus</button>
           <output class="count" data-testid="count-btn-focus">0</output>
-          <code>data-keybinding="focus::alt+f"</code>
-          <span>returns <code>"focus"</code></span>
         </div>
-        <h2>focus in onCreated + null from onDetect</h2>
-        <p>
-          The button is focused when it appears. The library does nothing for <code>alt+e</code>, Enter makes the
-          natural click of the browser.
-        </p>
-        <div class="row">
+        <div class="controls">
+          <p>
+            The button is focused when it appears. The library does nothing for its shortcut, Enter makes the natural
+            click of the browser.
+          </p>
           <button type="button" class="secondary" data-testid="show-enter">show</button>
           <button type="button" class="secondary" data-testid="hide-enter">hide</button>
+        </div>
+        <div class="stage" data-stage="focus in onCreated + null from onDetect">
           <div class="box" data-testid="host-enter"></div>
           <output class="count" data-testid="count-btn-enter">0</output>
         </div>

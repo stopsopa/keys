@@ -29,7 +29,8 @@ Directory where to copy icon svg files in this project is `svg`
 
 Files copied from skills, used by the demo site (homepage, demo/vanilla, demo/react). Not edited here: changes belong upstream.
 
-- [popover.css](libs/popover.css), [popover.js](libs/popover.js) - tooltips (`popover-vanilla-tooltip`, `popover-react-tooltip`)
+- [ace-web-component.js](libs/ace-web-component.js) - `<ace-editor>`, every snippet of code (`ace-editor-web-component`)
+- [popover.css](libs/popover.css) - tooltip "copied" of the generator (`popover-vanilla-tooltip`)
 - [modal.js](libs/modal.js), [PopoverModal.tsx](libs/PopoverModal.tsx) - modal (`popover-vanilla-modal-dialog`, `popover-react-modal-dialog`)
 - [vanilla-tabs.css](libs/vanilla-tabs.css), [vanilla-tabs.esm.js](libs/vanilla-tabs.esm.js) - tabs of the homepage (`vanilla-tabs`)
 - [alert-box.js](libs/alert-box.js) - `<alert-box>` (`alert-webcomponent`)

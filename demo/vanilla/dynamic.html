@@ -5,79 +5,105 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 2. dynamic - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by dynamic.js (shared.ts). React twin: ../react/dynamic.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by dynamic.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/dynamic.html
+    -->
     <main class="demo">
-      <section>
-        <p>
-          Elements with <code>data-keybinding</code> created and destroyed in different ways. The event log follows
-          every change.
-        </p>
-        <h2>appendChild / remove</h2>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <p>
+            Elements with <code>data-keybinding</code> created and destroyed in different ways. The html and the event
+            log follow every change.
+          </p>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>appendChild / remove</p>
           <button type="button" class="secondary" data-testid="add">add</button>
           <button type="button" class="secondary" data-testid="remove">remove</button>
+        </div>
+        <div class="stage" data-stage="appendChild / remove">
           <div class="box" data-testid="host-dyn"></div>
           <output class="count" data-testid="count-btn-dyn">0</output>
         </div>
-        <h2>attribute added / changed / removed on an existing button</h2>
-        <div class="row">
+        <div class="controls">
+          <p>attribute added / changed / removed on an existing button</p>
           <button type="button" class="secondary" data-testid="attr-add">add alt+a</button>
           <button type="button" class="secondary" data-testid="attr-change">change to alt+b</button>
           <button type="button" class="secondary" data-testid="attr-remove">remove</button>
+        </div>
+        <div class="stage" data-stage="attribute added / changed / removed">
           <button type="button" data-testid="btn-attr">existing button</button>
           <output class="count" data-testid="count-btn-attr">0</output>
         </div>
-        <h2>moved to another parent: the log stays silent</h2>
-        <div class="row">
+        <div class="controls">
+          <p>moved to another parent: the log stays silent</p>
           <button type="button" class="secondary" data-testid="move">move</button>
+        </div>
+        <div class="stage" data-stage="moved to another parent">
           <div class="box" data-testid="box-a">
             <button type="button" data-testid="btn-move" data-keybinding="move::alt+m">move me</button>
           </div>
           <div class="box" data-testid="box-b"></div>
           <output class="count" data-testid="count-btn-move">0</output>
         </div>
-        <h2>innerHTML</h2>
-        <div class="row">
+        <div class="controls">
+          <p>innerHTML</p>
           <button type="button" class="secondary" data-testid="html-add">set</button>
           <button type="button" class="secondary" data-testid="html-clear">clear</button>
+        </div>
+        <div class="stage" data-stage="innerHTML">
           <div class="box" data-testid="host-html"></div>
           <output class="count" data-testid="count-btn-html">0</output>
         </div>
-        <h2>wrapper with the button inside, added at once</h2>
-        <div class="row">
+        <div class="controls">
+          <p>wrapper with the button inside, added at once</p>
           <button type="button" class="secondary" data-testid="wrapper-add">add</button>
           <button type="button" class="secondary" data-testid="wrapper-remove">remove</button>
+        </div>
+        <div class="stage" data-stage="wrapper with the button inside">
           <div class="box" data-testid="host-wrapper"></div>
           <output class="count" data-testid="count-btn-wrapped">0</output>
         </div>
-        <h2>replaceWith</h2>
-        <div class="row">
+        <div class="controls">
+          <p>replaceWith</p>
           <button type="button" class="secondary" data-testid="replace">replace</button>
+        </div>
+        <div class="stage" data-stage="replaceWith">
           <div class="box" data-testid="host-replace">
             <button type="button" data-testid="btn-old" data-keybinding="old::alt+r">old</button>
           </div>
           <output class="count" data-testid="count-btn-old">0</output>
           <output class="count" data-testid="count-btn-new">0</output>
         </div>
-        <h2>list</h2>
-        <div class="row">
+        <div class="controls">
+          <p>list</p>
           <button type="button" class="secondary" data-testid="list-add">add item</button>
           <button type="button" class="secondary" data-testid="list-remove-first">remove first</button>
+        </div>
+        <div class="stage" data-stage="list">
           <div class="box" data-testid="host-list"></div>
         </div>
-        <h2>bulk: 1000 buttons nested in a wrapper, one innerHTML</h2>
-        <div class="row">
+        <div class="controls">
+          <p>bulk: 1000 buttons nested in a wrapper, one innerHTML</p>
           <button type="button" class="secondary" data-testid="bulk-add">add 1000 in a wrapper</button>
           <button type="button" class="secondary" data-testid="bulk-remove">remove wrapper</button>
         </div>
-        <div class="box" data-testid="host-bulk" data-no-tooltip></div>
+        <div class="stage" data-stage="bulk">
+          <div class="box" data-testid="host-bulk" data-no-tooltip></div>
+        </div>
       </section>
     </main>
     <!-- dynamic.js is transpiled from dynamic.ts (tsconfig.build.json) -->

@@ -5,30 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 6. web components - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by webcomponents.js (shared.ts). React twin: ../react/webcomponents.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by webcomponents.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/webcomponents.html
+    -->
     <main class="demo">
-      <section>
-        <alert-box type="warning">
-          Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
-          shadow roots until you hand them over: <code>activate({ roots: [element.shadowRoot] })</code>.
-        </alert-box>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <alert-box type="warning">
+            Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
+            shadow roots until you hand them over: <code>activate({ roots: [element.shadowRoot] })</code>.
+          </alert-box>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>Restarts the library without / with the shadow root of the component.</p>
           <button type="button" class="secondary" data-testid="toggle-roots">toggle roots</button>
           <span class="status" data-testid="state-roots">without roots</span>
-        </div>
-        <demo-card data-testid="card">
-          <button type="button" data-testid="btn-slotted" data-keybinding="slotted::alt+s">slotted</button>
-        </demo-card>
-        <div class="row">
-          <span>presses of the slotted button:</span>
+          <p>Presses of the slotted button:</p>
           <output class="count" data-testid="count-btn-slotted">0</output>
+        </div>
+        <div class="stage" data-stage="web component">
+          <demo-card data-testid="card">
+            <button type="button" data-testid="btn-slotted" data-keybinding="slotted::alt+s">slotted</button>
+          </demo-card>
         </div>
       </section>
     </main>

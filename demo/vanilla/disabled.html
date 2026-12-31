@@ -5,60 +5,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 3. disabled - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by disabled.js (shared.ts). React twin: ../react/disabled.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by disabled.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/disabled.html
+    -->
     <main class="demo">
-      <section>
-        <p>
-          Every way of blocking an element. Blocked element stays registered, it is only skipped when the shortcut is
-          pressed.
-        </p>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <p>
+            Every way of blocking an element. Blocked element stays registered (it keeps its label), it is only skipped
+            when the shortcut is pressed.
+          </p>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p><code>disabled</code> attribute</p>
           <button type="button" class="secondary" data-testid="toggle-disabled">toggle</button>
+          <span class="status" data-testid="state-disabled">blocked</span>
+        </div>
+        <div class="stage" data-stage="disabled">
           <button type="button" data-testid="btn-disabled" data-keybinding="disabled::alt+1" disabled>button</button>
           <output class="count" data-testid="count-btn-disabled">0</output>
-          <span class="status" data-testid="state-disabled">blocked</span>
-          <span><code>disabled</code> attribute, <code>alt+1</code></span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p><code>&lt;fieldset disabled&gt;</code> around</p>
           <button type="button" class="secondary" data-testid="toggle-fieldset">toggle</button>
+          <span class="status" data-testid="state-fieldset">blocked</span>
+        </div>
+        <div class="stage" data-stage="fieldset">
           <fieldset data-testid="wrap-fieldset" disabled>
             <button type="button" data-testid="btn-fieldset" data-keybinding="fieldset::alt+2">button</button>
           </fieldset>
           <output class="count" data-testid="count-btn-fieldset">0</output>
-          <span class="status" data-testid="state-fieldset">blocked</span>
-          <span><code>&lt;fieldset disabled&gt;</code> around, <code>alt+2</code></span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p><code>aria-disabled="true"</code> on a link</p>
           <button type="button" class="secondary" data-testid="toggle-aria">toggle</button>
+          <span class="status" data-testid="state-aria">blocked</span>
+        </div>
+        <div class="stage" data-stage="aria">
           <a href="#aria" data-testid="link-aria" data-keybinding="aria::alt+3" aria-disabled="true">link to #aria</a>
           <output class="count" data-testid="count-link-aria">0</output>
-          <span class="status" data-testid="state-aria">blocked</span>
-          <span><code>aria-disabled="true"</code> on a link, <code>alt+3</code></span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>inside <code>[inert]</code></p>
           <button type="button" class="secondary" data-testid="toggle-inert">toggle</button>
+          <span class="status" data-testid="state-inert">blocked</span>
+        </div>
+        <div class="stage" data-stage="inert">
           <div data-testid="wrap-inert" inert>
             <button type="button" data-testid="btn-inert" data-keybinding="inert::alt+4">button</button>
           </div>
           <output class="count" data-testid="count-btn-inert">0</output>
-          <span class="status" data-testid="state-inert">blocked</span>
-          <span>inside <code>[inert]</code>, <code>alt+4</code></span>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>inside <code>display: none</code> (<code>alt+5</code>)</p>
           <button type="button" class="secondary" data-testid="toggle-hidden">toggle</button>
+          <span class="status" data-testid="state-hidden">blocked</span>
+        </div>
+        <div class="stage" data-stage="hidden">
           <div data-testid="wrap-hidden" style="display: none">
             <button type="button" data-testid="btn-hidden" data-keybinding="hidden::alt+5">button</button>
           </div>
           <output class="count" data-testid="count-btn-hidden">0</output>
-          <span class="status" data-testid="state-hidden">blocked</span>
-          <span>inside <code>display: none</code>, <code>alt+5</code></span>
         </div>
       </section>
     </main>

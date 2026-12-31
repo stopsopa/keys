@@ -13,7 +13,7 @@
  */
 import { useRef, useState } from "react";
 
-import { Count, KeyButton, Page, mount, useCount, useKeys, useLog } from "./shared.tsx";
+import { Count, KeyButton, Page, Row, mount, useCount, useKeys, useLog } from "./shared.tsx";
 
 function Control({ testid, onClick, children }: { testid: string; onClick: () => void; children: string }) {
   return (
@@ -86,20 +86,30 @@ function App() {
   }
 
   return (
-    <Page slug="dynamic" log={log}>
-      <p>
-        Elements with <code>data-keybinding</code> created and destroyed in different ways. The event log follows every
-        change.
-      </p>
-
-      <h2>appendChild / remove</h2>
-      <div className="row">
-        <Control testid="add" onClick={() => setDyn(true)}>
-          add
-        </Control>
-        <Control testid="remove" onClick={() => setDyn(false)}>
-          remove
-        </Control>
+    <Page
+      slug="dynamic"
+      log={log}
+      intro={
+        <p>
+          Elements with <code>data-keybinding</code> created and destroyed in different ways. The html and the event log
+          follow every change.
+        </p>
+      }
+    >
+      <Row
+        title="appendChild / remove"
+        controls={
+          <>
+            <p>appendChild / remove</p>
+            <Control testid="add" onClick={() => setDyn(true)}>
+              add
+            </Control>
+            <Control testid="remove" onClick={() => setDyn(false)}>
+              remove
+            </Control>
+          </>
+        }
+      >
         <div className="box" data-testid="host-dyn">
           {dyn && (
             <button type="button" data-testid="btn-dyn" data-keybinding="dyn::alt+d" onClick={dynPress}>
@@ -108,29 +118,41 @@ function App() {
           )}
         </div>
         <Count testid="btn-dyn" value={dynCount} />
-      </div>
+      </Row>
 
-      <h2>attribute added / changed / removed on an existing button</h2>
-      <div className="row">
-        <Control testid="attr-add" onClick={() => setAttr("attr::alt+a")}>
-          add alt+a
-        </Control>
-        <Control testid="attr-change" onClick={() => setAttr("attr::alt+b")}>
-          change to alt+b
-        </Control>
-        <Control testid="attr-remove" onClick={() => setAttr(undefined)}>
-          remove
-        </Control>
-        <KeyButton testid="btn-attr" keybinding={attr} code={false}>
+      <Row
+        title="attribute added / changed / removed"
+        controls={
+          <>
+            <p>attribute added / changed / removed on an existing button</p>
+            <Control testid="attr-add" onClick={() => setAttr("attr::alt+a")}>
+              add alt+a
+            </Control>
+            <Control testid="attr-change" onClick={() => setAttr("attr::alt+b")}>
+              change to alt+b
+            </Control>
+            <Control testid="attr-remove" onClick={() => setAttr(undefined)}>
+              remove
+            </Control>
+          </>
+        }
+      >
+        <KeyButton testid="btn-attr" keybinding={attr}>
           existing button
         </KeyButton>
-      </div>
+      </Row>
 
-      <h2>moved to another parent: the log stays silent</h2>
-      <div className="row">
-        <Control testid="move" onClick={move}>
-          move
-        </Control>
+      <Row
+        title="moved to another parent"
+        controls={
+          <>
+            <p>moved to another parent: the log stays silent</p>
+            <Control testid="move" onClick={move}>
+              move
+            </Control>
+          </>
+        }
+      >
         <div className="box" data-testid="box-a" ref={boxA}>
           <button type="button" data-testid="btn-move" data-keybinding="move::alt+m" onClick={movePress}>
             move me
@@ -138,16 +160,22 @@ function App() {
         </div>
         <div className="box" data-testid="box-b" ref={boxB}></div>
         <Count testid="btn-move" value={moveCount} />
-      </div>
+      </Row>
 
-      <h2>innerHTML</h2>
-      <div className="row">
-        <Control testid="html-add" onClick={() => setHtml(true)}>
-          set
-        </Control>
-        <Control testid="html-clear" onClick={() => setHtml(false)}>
-          clear
-        </Control>
+      <Row
+        title="innerHTML"
+        controls={
+          <>
+            <p>innerHTML</p>
+            <Control testid="html-add" onClick={() => setHtml(true)}>
+              set
+            </Control>
+            <Control testid="html-clear" onClick={() => setHtml(false)}>
+              clear
+            </Control>
+          </>
+        }
+      >
         <div
           className="box"
           data-testid="host-html"
@@ -163,27 +191,39 @@ function App() {
           }}
         />
         <Count testid="btn-html" value={htmlCount} />
-      </div>
+      </Row>
 
-      <h2>wrapper with the button inside, added at once</h2>
-      <div className="row">
-        <Control testid="wrapper-add" onClick={() => setWrapper(true)}>
-          add
-        </Control>
-        <Control testid="wrapper-remove" onClick={() => setWrapper(false)}>
-          remove
-        </Control>
+      <Row
+        title="wrapper with the button inside"
+        controls={
+          <>
+            <p>wrapper with the button inside, added at once</p>
+            <Control testid="wrapper-add" onClick={() => setWrapper(true)}>
+              add
+            </Control>
+            <Control testid="wrapper-remove" onClick={() => setWrapper(false)}>
+              remove
+            </Control>
+          </>
+        }
+      >
         <div className="box" data-testid="host-wrapper">
           {wrapper && <Wrapper onPress={wrappedPress} />}
         </div>
         <Count testid="btn-wrapped" value={wrappedCount} />
-      </div>
+      </Row>
 
-      <h2>replaceWith</h2>
-      <div className="row">
-        <Control testid="replace" onClick={() => setReplaced((current) => !current)}>
-          replace
-        </Control>
+      <Row
+        title="replaceWith"
+        controls={
+          <>
+            <p>replaceWith</p>
+            <Control testid="replace" onClick={() => setReplaced((current) => !current)}>
+              replace
+            </Control>
+          </>
+        }
+      >
         <div className="box" data-testid="host-replace">
           {replaced ? (
             <button key="new" type="button" data-testid="btn-new" data-keybinding="new::alt+n" onClick={newPress}>
@@ -197,16 +237,22 @@ function App() {
         </div>
         <Count testid="btn-old" value={oldCount} />
         <Count testid="btn-new" value={newCount} />
-      </div>
+      </Row>
 
-      <h2>list</h2>
-      <div className="row">
-        <Control testid="list-add" onClick={addItem}>
-          add item
-        </Control>
-        <Control testid="list-remove-first" onClick={() => setItems((current) => current.slice(1))}>
-          remove first
-        </Control>
+      <Row
+        title="list"
+        controls={
+          <>
+            <p>list</p>
+            <Control testid="list-add" onClick={addItem}>
+              add item
+            </Control>
+            <Control testid="list-remove-first" onClick={() => setItems((current) => current.slice(1))}>
+              remove first
+            </Control>
+          </>
+        }
+      >
         <div className="box" data-testid="host-list">
           {items.map((item) => (
             <button
@@ -219,30 +265,36 @@ function App() {
             </button>
           ))}
         </div>
-      </div>
+      </Row>
 
-      <h2>bulk: 1000 buttons nested in a wrapper, one innerHTML</h2>
-      <div className="row">
-        <Control testid="bulk-add" onClick={() => setBulk(true)}>
-          add 1000 in a wrapper
-        </Control>
-        <Control testid="bulk-remove" onClick={() => setBulk(false)}>
-          remove wrapper
-        </Control>
-      </div>
-      <div className="box" data-testid="host-bulk" data-no-tooltip>
-        {bulk && (
-          <div className="bulk">
-            <div>
-              {BULK.map((i) => (
-                <button key={i} type="button" data-keybinding={`bulk-${i}::ctrl+shift+b`}>
-                  {i}
-                </button>
-              ))}
+      <Row
+        title="bulk"
+        controls={
+          <>
+            <p>bulk: 1000 buttons nested in a wrapper, one innerHTML</p>
+            <Control testid="bulk-add" onClick={() => setBulk(true)}>
+              add 1000 in a wrapper
+            </Control>
+            <Control testid="bulk-remove" onClick={() => setBulk(false)}>
+              remove wrapper
+            </Control>
+          </>
+        }
+      >
+        <div className="box" data-testid="host-bulk" data-no-tooltip>
+          {bulk && (
+            <div className="bulk">
+              <div>
+                {BULK.map((i) => (
+                  <button key={i} type="button" data-keybinding={`bulk-${i}::ctrl+shift+b`}>
+                    {i}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </Row>
     </Page>
   );
 }

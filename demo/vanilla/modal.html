@@ -5,45 +5,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 5. modal - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
     <script type="module" src="../../libs/modal.js"></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by modal.js (shared.ts). React twin: ../react/modal.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by modal.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/modal.html
+    -->
     <main class="demo">
-      <section>
-        <p>
-          Two buttons with the same shortcut <code>alt+s</code>: one on the page, one in the modal. While the modal is
-          open only elements inside of it get the press.
-        </p>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <p>
+            Two buttons with the same shortcut: one on the page, one in the modal. While the modal is open only elements
+            inside of it get the press.
+          </p>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>Button of the page and the button opening the modal.</p>
+        </div>
+        <div class="stage" data-stage="page">
           <button type="button" data-testid="btn-page-save" data-keybinding="page::alt+s">Save (page)</button>
           <output class="count" data-testid="count-btn-page-save">0</output>
-          <code>data-keybinding="page::alt+s"</code>
-        </div>
-        <div class="row">
           <button type="button" data-testid="btn-open" data-keybinding="open::alt+o">Open modal</button>
           <output class="count" data-testid="count-btn-open">0</output>
-          <code>data-keybinding="open::alt+o"</code>
         </div>
-        <div class="row">
-          <span>presses of the button in the modal:</span>
+        <div class="controls">
+          <p>Presses of the button in the modal:</p>
           <output class="count" data-testid="count-btn-modal-save">0</output>
         </div>
-        <popover-modal id="modal" class="gcp-css" data-testid="modal" header="Modal" width="420px">
-          <p>
-            The page button has <code>alt+s</code> too, but now this one wins. <code>alt+o</code> of the page is
-            blocked.
-          </p>
-          <button type="button" data-testid="btn-modal-save" data-keybinding="modal::alt+s">Save (modal)</button>
-          <button type="button" slot="footer" class="secondary" data-testid="btn-close" data-keybinding="close::alt+c">
-            Close
-          </button>
-        </popover-modal>
+        <div class="stage" data-stage="modal">
+          <popover-modal id="modal" class="gcp-css" data-testid="modal" header="Modal" width="420px">
+            <p>
+              The page button has the same shortcut, but now this one wins. The shortcut opening the modal is blocked.
+            </p>
+            <button type="button" data-testid="btn-modal-save" data-keybinding="modal::alt+s">Save (modal)</button>
+            <button
+              type="button"
+              slot="footer"
+              class="secondary"
+              data-testid="btn-close"
+              data-keybinding="close::alt+c"
+            >
+              Close
+            </button>
+          </popover-modal>
+        </div>
       </section>
     </main>
     <!-- modal.js is transpiled from modal.ts (tsconfig.build.json) -->

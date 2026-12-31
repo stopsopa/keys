@@ -1,15 +1,22 @@
 /**
  * Frame of every vanilla demo page, so the html of a demo holds only the demo itself (PLAN.md section 5):
- *   1. page(slug): navigation to the other demos and to the React twin, title, the event log
- *      (<pre data-testid="log"> + button data-testid="log-clear") next to the content
+ *   1. page(slug): navigation to the other demos and to the React twin, title, and the two columns on
+ *      the right of the demo:
+ *        - code: live html of the elements (shared/source.ts) + how the library is called, in <ace-editor>
+ *        - the event log (<pre data-testid="log"> + button data-testid="log-clear")
  *   2. counters: a click on any element with data-testid="x" increments data-testid="count-x" - shows
  *      which element was triggered by the shortcut
- *   3. button(): creates a button with data-keybinding (+ its counter) for the demos building the DOM
+ *   3. button(): creates a button with data-keybinding for the demos building the DOM
  *
- * Expected html:
+ * Expected html (rows of two cells: controls | elements, the elements in [data-stage="title of the row"]):
  *
  *   <body class="gcp-css">
- *     <main class="demo"><section>...the demo...</section></main>
+ *     <main class="demo">
+ *       <section class="rows">
+ *         <div class="controls">...</div>
+ *         <div class="stage" data-stage="">...elements with data-keybinding...</div>
+ *       </section>
+ *     </main>
  *     <script type="module" src="./static.js"></script>
  *
  * and in the script:
@@ -18,6 +25,7 @@
  *   activate(loggedOptions(log));
  */
 import { DEMOS } from "../shared/demos.ts";
+import { watchSource } from "../shared/source.ts";
 
 function link(href: string, text: string, testid: string, className: string = ""): HTMLAnchorElement {
   const a = document.createElement("a");
@@ -63,23 +71,40 @@ export function page(slug: string): (line: string) => void {
 
   const h1 = document.createElement("h1");
 
+  h1.className = "wide";
+
   h1.textContent = `${index + 1}. ${DEMOS[index].title} - native JS`;
 
   section.prepend(h1);
+
+  const source = document.createElement("aside");
+
+  source.className = "source";
+
+  source.innerHTML = `
+    <div class="panel-head"><strong>html of the elements, right now</strong></div>
+    <ace-editor id="source-html" data-testid="source" lang="html" readonly></ace-editor>
+    <div class="panel-head"><strong>javascript</strong></div>
+    <ace-editor id="source-js" lang="javascript" readonly></ace-editor>
+  `;
+
+  (source.querySelector("#source-js") as HTMLElement & { value: string }).value = DEMOS[index].code;
 
   const aside = document.createElement("aside");
 
   aside.className = "log";
 
   aside.innerHTML = `
-    <div class="log-head">
+    <div class="panel-head">
       <strong>event log</strong>
       <button type="button" class="secondary gcp-small" data-testid="log-clear">clear</button>
     </div>
     <pre data-testid="log"></pre>
   `;
 
-  main.append(aside);
+  main.append(source, aside);
+
+  watchSource(section, source.querySelector("#source-html") as HTMLElement);
 
   const pre = aside.querySelector("pre") as HTMLPreElement;
 

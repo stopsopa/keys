@@ -43,28 +43,38 @@ test("home: generator", async ({ page }) => {
 
   await page.getByTestId("tab-generator").click();
 
-  const output = page.getByTestId("gen-output");
+  // the attribute is shown in <ace-editor>: its content is the property value of the element
+  const output = {
+    toHaveText: (text: string) =>
+      expect
+        .poll(() => page.getByTestId("gen-output").evaluate((el) => (el as HTMLElement & { value: string }).value))
+        .toBe(text),
+    toBeEmpty: () =>
+      expect
+        .poll(() => page.getByTestId("gen-output").evaluate((el) => (el as HTMLElement & { value: string }).value))
+        .toBe(""),
+  };
 
   await page.getByTestId("gen-capture").click();
 
   // modifier alone is not a shortcut yet
   await page.keyboard.press("Shift");
 
-  await expect(output).toBeEmpty();
+  await output.toBeEmpty();
 
   await page.keyboard.press("Control+Shift+KeyK");
 
-  await expect(output).toHaveText('data-keybinding="ctrl+shift+k"');
+  await output.toHaveText('data-keybinding="ctrl+shift+k"');
 
   // the next press replaces it
   await page.keyboard.press("Alt+KeyS");
 
-  await expect(output).toHaveText('data-keybinding="alt+s"');
+  await output.toHaveText('data-keybinding="alt+s"');
   await expect(page.getByTestId("gen-warning")).toContainText("alt+s");
 
   await page.getByTestId("gen-prefix").fill("save");
 
-  await expect(output).toHaveText('data-keybinding="save::alt+s"');
+  await output.toHaveText('data-keybinding="save::alt+s"');
 
   await page.getByTestId("gen-add").click();
 
@@ -72,10 +82,21 @@ test("home: generator", async ({ page }) => {
 
   await page.getByTestId("gen-mod").check();
 
-  await expect(output).toHaveText('data-keybinding="save::alt+s|mod+shift+k"');
+  await output.toHaveText('data-keybinding="save::alt+s|mod+shift+k"');
   await expect(page.getByTestId("gen-preview")).not.toHaveText("-");
+
+  // copy: the attribute lands in the clipboard, tooltip "copied" shows up on the button
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+
+  await expect(page.getByTestId("gen-copied")).toBeHidden();
+
+  await page.getByTestId("gen-copy").click();
+
+  await expect(page.getByTestId("gen-copied")).toBeVisible();
+  await expect(page.getByTestId("gen-copied")).toHaveText("copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('data-keybinding="save::alt+s|mod+shift+k"');
 
   await page.getByTestId("gen-reset").click();
 
-  await expect(output).toBeEmpty();
+  await output.toBeEmpty();
 });

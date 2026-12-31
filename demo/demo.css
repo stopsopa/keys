@@ -1,8 +1,8 @@
 /*
  * Layout of the demo pages, the same file for both flavours (demo/vanilla/*.html link it, demo/react
  * imports it in shared.tsx) and for the homepage. Look of the controls comes from libs/gcp-css.css
- * (class gcp-css on <body>), here is only what the demos add: navigation, content + event log side by side,
- * rows with counters, the tooltip.
+ * (class gcp-css on <body>), here is only what the demos add: navigation, the columns of the page,
+ * counters, the label with the shortcut.
  */
 body {
   margin: 0;
@@ -30,48 +30,140 @@ body {
   }
 }
 
+/*
+ * Wide screen, whole width used: three areas side by side
+ *   1. .rows    the demo itself, two columns: controls | elements with data-keybinding (.stage)
+ *   2. .source  code: live html of the elements + how the library is called, both in <ace-editor>
+ *   3. .log     the event log
+ * Narrow screen: one under another.
+ */
 main.demo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
   gap: 24px;
   align-items: start;
-  padding: 20px;
+  padding: 16px 20px;
 
   h1 {
-    margin: 0 0 16px;
+    margin: 0 0 12px;
     font-size: 22px;
     font-weight: 500;
   }
 
+  .source,
   .log {
     position: sticky;
     top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
 
-    .log-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    margin-bottom: 6px;
+  }
+
+  .source ace-editor {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .log pre {
+    height: calc(100vh - 90px);
+    margin: 0;
+    padding: 12px;
+    overflow: auto;
+    border-radius: 4px;
+    background: #f1f3f4;
+    font-size: 12px;
+  }
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 24px;
+  align-items: stretch;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .head {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #dadce0;
+    color: #5f6368;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .controls,
+  .stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    gap: 12px;
+    /* room under the elements for the label with the shortcut */
+    padding: 14px 0 30px;
+    border-bottom: 1px solid #eceff1;
+    font-size: 14px;
+  }
+
+  .controls > p,
+  .controls > h2 {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  main.demo {
+    grid-template-columns: minmax(0, 1fr);
+
+    .source,
+    .log {
+      position: static;
+      max-height: none;
     }
 
-    pre {
-      height: 75vh;
-      margin: 0;
-      padding: 12px;
-      overflow: auto;
-      border-radius: 4px;
-      background: #f1f3f4;
-      font-size: 12px;
+    .log pre {
+      height: 300px;
     }
   }
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 16px;
+/*
+ * Black label with the current shortcut under every tracked element: demo/shared/tooltip.ts sets the
+ * attribute from formatShortcut() of the library.
+ */
+[data-shortcut-label] {
+  position: relative;
+
+  &::after {
+    content: attr(data-shortcut-label);
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #000;
+    color: #fff;
+    font:
+      11px/1.3 system-ui,
+      sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+  }
 }
 
 .count {
@@ -84,8 +176,13 @@ main.demo {
 }
 
 .box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 80px;
   min-height: 40px;
-  padding: 12px;
+  /* room for the label with the shortcut */
+  padding: 12px 12px 28px;
   border: 1px dashed #9aa0a6;
   border-radius: 4px;
 }
@@ -128,17 +225,6 @@ code {
   border-radius: 3px;
   background: #f1f3f4;
   font-size: 0.92em;
-}
-
-/* tooltip with the shortcut: demo/shared/tooltip.ts */
-.tooltip {
-  border: 0;
-  border-radius: 4px;
-  padding: 4px 8px;
-  background: #3c4043;
-  color: #fff;
-  font-size: 12px;
-  --popover-offset: 6px;
 }
 
 /* until libs/modal.js is loaded: keep the content out of the page */

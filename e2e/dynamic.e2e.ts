@@ -2,7 +2,7 @@
  * Demo 2 - dynamic: the registry follows every way of creating / destroying elements (PLAN.md 4.3),
  * including the bulk case: 1000 buttons nested in a wrapper added and removed at once.
  */
-import { FLAVOURS, count, countLines, expect, logged, openDemo, test } from "./helpers.ts";
+import { FLAVOURS, count, countLines, expect, logged, openDemo, sourceHas, test } from "./helpers.ts";
 
 for (const flavour of FLAVOURS) {
   test(`dynamic ${flavour}: add / remove`, async ({ page }) => {
@@ -32,6 +32,9 @@ for (const flavour of FLAVOURS) {
     await page.getByTestId("attr-add").click();
     await logged(page, "+ created BUTTON attr::alt+a");
 
+    await sourceHas(page, 'data-keybinding="attr::alt+a">existing button</button>');
+    await expect(page.getByTestId("btn-attr")).toHaveAttribute("data-shortcut-label", /^(⌥ A|Alt\+A)$/);
+
     await page.keyboard.press("Alt+KeyA");
 
     await expect(count(page, "btn-attr")).toHaveText("1");
@@ -45,8 +48,15 @@ for (const flavour of FLAVOURS) {
 
     await expect(count(page, "btn-attr")).toHaveText("2");
 
+    // the label and the html follow the current value
+    await expect(page.getByTestId("btn-attr")).toHaveAttribute("data-shortcut-label", /^(⌥ B|Alt\+B)$/);
+    await sourceHas(page, 'data-keybinding="attr::alt+b">existing button</button>');
+
     await page.getByTestId("attr-remove").click();
     await logged(page, "- removed BUTTON attr::alt+b");
+
+    await expect(page.getByTestId("btn-attr")).not.toHaveAttribute("data-shortcut-label");
+    await sourceHas(page, '<button type="button">existing button</button>');
 
     await page.keyboard.press("Alt+KeyB");
 

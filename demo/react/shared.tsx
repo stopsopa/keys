@@ -6,28 +6,29 @@
  *   - useLog(): lines of the event log
  *   - useKeys(log, decide, created): activate() in an effect, the returned deactivate() is the cleanup
  *     (StrictMode runs the effect twice in dev: activate, deactivate, activate - no double handling)
- *   - <Page slug log>: navigation to the other demos and to the vanilla twin, title, the event log
- *   - <KeyButton> / <KeyLink>: element with data-keybinding + counter of its clicks + the raw attribute
+ *   - <Page slug log intro>: navigation, title, and the columns of the page: the demo (rows of
+ *     controls | elements), the code (live html of the elements + how the library is called, both in
+ *     <ace-editor>), the event log
+ *   - <Row title controls>: one row of the demo, children are the elements with data-keybinding
+ *   - <KeyButton> / <KeyLink>: element with data-keybinding + counter of its clicks
  *   - <Count>: counter alone
  *
- * Styles and the pieces of the skills are imported here once: gcp-css, tooltip (popover.css, popover.js,
- * interestfor polyfill - skill popover-react-tooltip), <alert-box>.
+ * Styles and the pieces of the skills are imported here once: gcp-css, <alert-box>, <ace-editor>.
  */
 import "../../libs/gcp-css.css";
-import "../../libs/popover.css";
 import "../demo.css";
 
-import "interestfor";
-import "../../libs/popover.js";
 import "../../libs/alert-box.js";
+import "../../libs/ace-web-component.js";
 
-import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { activate } from "../../keys/keys.ts";
 import { DEMOS, loggedOptions } from "../shared/demos.ts";
 import type { Decide } from "../shared/demos.ts";
+import { watchSource } from "../shared/source.ts";
 
 export function mount(app: ReactNode) {
   createRoot(document.getElementById("root")!).render(<StrictMode>{app}</StrictMode>);
@@ -66,8 +67,29 @@ export function useKeys(log: Log, decide?: Decide, created?: (el: Element, prefi
   }, [add, clear]);
 }
 
-export function Page({ slug, log, children }: { slug: string; log: Log; children: ReactNode }) {
+/**
+ * @param intro text / alert above the rows
+ * @param children the rows of the demo: <Row> (or anything with className "wide" to span both columns)
+ */
+export function Page({
+  slug,
+  log,
+  intro,
+  children,
+}: {
+  slug: string;
+  log: Log;
+  intro: ReactNode;
+  children: ReactNode;
+}) {
   const index = DEMOS.findIndex((demo) => demo.slug === slug);
+
+  const rows = useRef<HTMLElement>(null);
+
+  const source = useRef<HTMLElement>(null);
+
+  // live html of the elements: printed again after every change of the DOM, whoever made it
+  useEffect(() => watchSource(rows.current!, source.current!), []);
 
   return (
     <>
@@ -90,14 +112,27 @@ export function Page({ slug, log, children }: { slug: string; log: Log; children
         </a>
       </nav>
       <main className="demo">
-        <section>
-          <h1>
+        <section className="rows" ref={rows}>
+          <h1 className="wide">
             {index + 1}. {DEMOS[index].title} - React
           </h1>
+          <div className="wide">{intro}</div>
+          <div className="head">controls</div>
+          <div className="head">elements</div>
           {children}
         </section>
+        <aside className="source">
+          <div className="panel-head">
+            <strong>html of the elements, right now</strong>
+          </div>
+          <ace-editor id="source-html" data-testid="source" lang="html" readonly ref={source}></ace-editor>
+          <div className="panel-head">
+            <strong>javascript</strong>
+          </div>
+          <ace-editor id="source-js" lang="javascript" readonly value={DEMOS[index].code}></ace-editor>
+        </aside>
         <aside className="log">
-          <div className="log-head">
+          <div className="panel-head">
             <strong>event log</strong>
             <button type="button" className="secondary gcp-small" data-testid="log-clear" onClick={log.clear}>
               clear
@@ -106,6 +141,22 @@ export function Page({ slug, log, children }: { slug: string; log: Log; children
           <pre data-testid="log">{log.lines.map((line) => `${line}\n`).join("")}</pre>
         </aside>
       </main>
+    </>
+  );
+}
+
+/**
+ * One row of the demo: controls on the left, elements with data-keybinding on the right.
+ *
+ * @param title name of the row in the live html (comment above its code), "" for none
+ */
+export function Row({ title, controls, children }: { title: string; controls: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      <div className="controls">{controls}</div>
+      <div className="stage" data-stage={title}>
+        {children}
+      </div>
     </>
   );
 }
@@ -131,16 +182,13 @@ type KeyProps = {
   testid: string;
   /** value of data-keybinding, without it the element has no shortcut */
   keybinding?: string;
-  /** false: only the element and the counter */
-  code?: boolean;
   children: ReactNode;
 };
 
-/** <button data-keybinding> + counter of its clicks + the raw attribute as text */
+/** <button data-keybinding> + counter of its clicks */
 export function KeyButton({
   testid,
   keybinding,
-  code = true,
   children,
   onClick,
   ...rest
@@ -163,16 +211,14 @@ export function KeyButton({
         {children}
       </button>
       <Count testid={testid} value={count} />
-      {code && keybinding !== undefined && <code>data-keybinding="{keybinding}"</code>}
     </>
   );
 }
 
-/** <a data-keybinding> + counter of its clicks + the raw attribute as text */
+/** <a data-keybinding> + counter of its clicks */
 export function KeyLink({
   testid,
   keybinding,
-  code = true,
   children,
   onClick,
   ...rest
@@ -194,7 +240,6 @@ export function KeyLink({
         {children}
       </a>
       <Count testid={testid} value={count} />
-      {code && keybinding !== undefined && <code>data-keybinding="{keybinding}"</code>}
     </>
   );
 }

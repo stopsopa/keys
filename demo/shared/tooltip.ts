@@ -1,65 +1,31 @@
 /**
- * Tooltip with the shortcut of an element, shown on hover and keyboard focus. Used by both flavours of
- * the demos, called from onCreated / onRemoved of the library (demos.ts).
+ * Black label with the CURRENT shortcut of an element, always visible right under it. Used by both
+ * flavours of the demos, called from onCreated / onRemoved of the library (demos.ts): the label
+ * appears when the library starts to track the element, changes when data-keybinding changes and
+ * disappears when the element is not tracked any more - what you see is what the library knows.
  *
  * The text comes from formatShortcut() of the library ("⌥ S" on macOS, "Alt+S" elsewhere), it is never
- * typed by hand. The library ends there: displaying is done here with the tooltip of the popover skills
- * (popover-vanilla-tooltip / popover-react-tooltip): <span popover="hint" data-popover> + interestfor on
- * the button / link. Needs libs/popover.css and the interestfor polyfill on the page. Never `title`.
+ * typed by hand. The library ends there: displaying is done here, with one attribute on the element
+ * (data-shortcut-label) and css (demo.css: [data-shortcut-label]::after). Nothing is added inside of
+ * the element, so React and the live html of the page are not disturbed.
  */
 import { formatShortcut } from "../../keys/keys.ts";
 
-const tooltips = new WeakMap<Element, HTMLElement>();
+const LABEL = "data-shortcut-label";
 
-let counter = 0;
-
-/**
- * Elements inside [data-no-tooltip] (the 1000 buttons of the bulk demo) and inside a shadow root (an id
- * can't be referenced across its border) are skipped.
- */
+/** elements inside [data-no-tooltip] (the 1000 buttons of the bulk demo) are skipped */
 export function addTooltip(el: Element): void {
-  if (el.closest("[data-no-tooltip]") !== null || el.getRootNode() !== document) {
+  if (el.closest("[data-no-tooltip]") !== null) {
     return;
   }
 
   const text = formatShortcut(el);
 
-  if (text === null) {
-    return;
+  if (text !== null) {
+    el.setAttribute(LABEL, text);
   }
-
-  // registered again after deactivate() + activate(): the old tooltip is still there
-  removeTooltip(el);
-
-  counter += 1;
-
-  const tooltip = document.createElement("span");
-
-  tooltip.id = `keys-tooltip-${counter}`;
-
-  tooltip.setAttribute("popover", "hint");
-
-  tooltip.setAttribute("data-popover", "");
-
-  tooltip.className = "bottom tooltip";
-
-  tooltip.textContent = text;
-
-  document.body.append(tooltip);
-
-  el.setAttribute("interestfor", tooltip.id);
-
-  tooltips.set(el, tooltip);
 }
 
 export function removeTooltip(el: Element): void {
-  const tooltip = tooltips.get(el);
-
-  if (tooltip) {
-    tooltip.remove();
-
-    tooltips.delete(el);
-
-    el.removeAttribute("interestfor");
-  }
+  el.removeAttribute(LABEL);
 }

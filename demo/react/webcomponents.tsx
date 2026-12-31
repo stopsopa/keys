@@ -7,13 +7,12 @@
  * The toggle is a dependency of the effect: cleanup deactivate(), then activate() without / with roots.
  */
 import { useEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
 
 import { activate } from "../../keys/keys.ts";
 import { defineDemoCard } from "../shared/demo-card.ts";
 import { loggedOptions } from "../shared/demos.ts";
 
-import { Page, mount, useLog } from "./shared.tsx";
+import { Count, Page, Row, mount, useCount, useLog } from "./shared.tsx";
 
 defineDemoCard();
 
@@ -26,6 +25,8 @@ function App() {
 
   const [withRoots, setWithRoots] = useState(false);
 
+  const [slottedCount, slottedPress] = useCount();
+
   useEffect(() => {
     return activate({
       ...loggedOptions(add),
@@ -34,47 +35,44 @@ function App() {
   }, [add, withRoots]);
 
   return (
-    <Page slug="webcomponents" log={log}>
-      <alert-box type="warning">
-        Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
-        shadow roots until you hand them over: <code>{"activate({ roots: [element.shadowRoot] })"}</code>.
-      </alert-box>
-      <div className="row">
-        <button type="button" className="secondary" data-testid="toggle-roots" onClick={() => setWithRoots(!withRoots)}>
-          toggle roots
-        </button>
-        <span className="status" data-testid="state-roots">
-          {withRoots ? "with roots" : "without roots"}
-        </span>
-      </div>
-      <SlottedCard card={card} />
+    <Page
+      slug="webcomponents"
+      log={log}
+      intro={
+        <alert-box type="warning">
+          Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
+          shadow roots until you hand them over: <code>{"activate({ roots: [element.shadowRoot] })"}</code>.
+        </alert-box>
+      }
+    >
+      <Row
+        title="web component"
+        controls={
+          <>
+            <p>Restarts the library without / with the shadow root of the component.</p>
+            <button
+              type="button"
+              className="secondary"
+              data-testid="toggle-roots"
+              onClick={() => setWithRoots(!withRoots)}
+            >
+              toggle roots
+            </button>
+            <span className="status" data-testid="state-roots">
+              {withRoots ? "with roots" : "without roots"}
+            </span>
+            <p>Presses of the slotted button:</p>
+            <Count testid="btn-slotted" value={slottedCount} />
+          </>
+        }
+      >
+        <demo-card data-testid="card" ref={card}>
+          <button type="button" data-testid="btn-slotted" data-keybinding="slotted::alt+s" onClick={slottedPress}>
+            slotted
+          </button>
+        </demo-card>
+      </Row>
     </Page>
-  );
-}
-
-/** the slotted button and its counter: the counter is rendered outside of the card */
-function SlottedCard({ card }: { card: RefObject<HTMLElement | null> }) {
-  const [count, setCount] = useState(0);
-
-  return (
-    <>
-      <demo-card data-testid="card" ref={card}>
-        <button
-          type="button"
-          data-testid="btn-slotted"
-          data-keybinding="slotted::alt+s"
-          onClick={() => setCount(count + 1)}
-        >
-          slotted
-        </button>
-      </demo-card>
-      <div className="row">
-        <span>presses of the slotted button:</span>
-        <output className="count" data-testid="count-btn-slotted">
-          {count}
-        </output>
-      </div>
-    </>
   );
 }
 

@@ -41,6 +41,13 @@ export function count(page: Page, testid: string): Locator {
   return page.getByTestId(`count-${testid}`);
 }
 
+/** live html of the elements, shown in <ace-editor data-testid="source"> */
+export async function sourceHas(page: Page, text: string) {
+  await expect
+    .poll(() => page.getByTestId("source").evaluate((el) => (el as HTMLElement & { value?: string }).value ?? ""))
+    .toContain(text);
+}
+
 /** how many lines of the event log start with the text */
 export async function countLines(page: Page, start: string): Promise<number> {
   const text = await page.getByTestId("log").textContent();

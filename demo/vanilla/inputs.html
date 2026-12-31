@@ -5,48 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 7. inputs - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by inputs.js (shared.ts). React twin: ../react/inputs.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by inputs.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/inputs.html
+    -->
     <main class="demo">
-      <section>
-        <alert-box type="note">
-          Typing is not a shortcut. With focus in a field (input, textarea, select, contenteditable) shortcuts without
-          <code>ctrl</code> / <code>meta</code> / <code>alt</code> are ignored: <code>h</code> is just a letter there.
-          Shortcuts with one of those modifiers (<code>alt+k</code>) work everywhere. Focus each field below and press
-          both.
-        </alert-box>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <alert-box type="note">
+            Typing is not a shortcut. With focus in a field (input, textarea, select, contenteditable) shortcuts without
+            <code>ctrl</code> / <code>meta</code> / <code>alt</code> are ignored: <code>h</code> is just a letter there.
+            Shortcuts with one of those modifiers (<code>alt+k</code>) work everywhere. Focus each field below and press
+            both.
+          </alert-box>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>Ignored while typing.</p>
+        </div>
+        <div class="stage" data-stage="plain letter">
           <button type="button" data-testid="btn-h" data-keybinding="plain::h">plain h</button>
           <output class="count" data-testid="count-btn-h">0</output>
-          <code>data-keybinding="plain::h"</code>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>Works everywhere.</p>
+        </div>
+        <div class="stage" data-stage="with a modifier">
           <button type="button" data-testid="btn-altk" data-keybinding="alt::alt+k">alt+k</button>
           <output class="count" data-testid="count-btn-altk">0</output>
-          <code>data-keybinding="alt::alt+k"</code>
         </div>
-        <div class="row no-gcp-css">
+        <div class="controls wide no-gcp-css">
           <input type="text" class="field" data-testid="field-input" placeholder="input" />
           <span class="status" data-testid="status-field-input">-</span>
           <span class="status" data-testid="status-altk-field-input">-</span>
         </div>
-        <div class="row no-gcp-css">
+        <div class="controls wide no-gcp-css">
           <textarea class="field" data-testid="field-textarea" placeholder="textarea"></textarea>
           <span class="status" data-testid="status-field-textarea">-</span>
           <span class="status" data-testid="status-altk-field-textarea">-</span>
         </div>
-        <div class="row no-gcp-css">
+        <div class="controls wide no-gcp-css">
           <div class="field" data-testid="field-editable" contenteditable="true"></div>
           <span class="status" data-testid="status-field-editable">-</span>
           <span class="status" data-testid="status-altk-field-editable">-</span>
         </div>
-        <div class="row no-gcp-css">
+        <div class="controls wide no-gcp-css">
           <div class="field" data-testid="field-div" tabindex="0">plain focusable div</div>
           <span class="status" data-testid="status-field-div">-</span>
           <span class="status" data-testid="status-altk-field-div">-</span>

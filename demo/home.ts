@@ -180,6 +180,12 @@ const prefix = byTestId<HTMLInputElement>("gen-prefix");
 
 const useMod = byTestId<HTMLInputElement>("gen-mod");
 
+/** <ace-editor> with the generated attribute: assigning .value is safe also before it is initialized */
+const output = byTestId<HTMLElement & { value: string }>("gen-output");
+
+/** the generated attribute, what the copy button copies */
+let generated = "";
+
 /** captured shortcuts, normalised. The next press replaces the one at `slot` */
 let shortcuts: string[] = [];
 
@@ -193,7 +199,9 @@ function render() {
   if (shortcuts.length === 0) {
     capture.value = "";
 
-    byTestId("gen-output").textContent = "";
+    generated = "";
+
+    output.value = generated;
 
     byTestId("gen-preview").textContent = "-";
 
@@ -208,7 +216,9 @@ function render() {
 
   capture.value = shortcuts.map(written).join(" | ");
 
-  byTestId("gen-output").textContent = `data-keybinding="${label === "" ? "" : `${label}::`}${value}"`;
+  generated = `data-keybinding="${label === "" ? "" : `${label}::`}${value}"`;
+
+  output.value = generated;
 
   byTestId("gen-preview").textContent = formatShortcutValue(value, platform);
 
@@ -259,17 +269,30 @@ byTestId("gen-reset").addEventListener("click", () => {
 
   slot = 0;
 
-  byTestId("gen-copied").textContent = "";
-
   render();
 });
 
-byTestId("gen-copy").addEventListener("click", async () => {
-  const text = byTestId("gen-output").textContent ?? "";
+let copiedTimer = 0;
 
-  if (text !== "") {
-    await navigator.clipboard.writeText(text);
+byTestId("gen-copy").addEventListener("click", async (event) => {
+  // read before the await: currentTarget of an event is gone once its dispatch has finished
+  const button = event.currentTarget as HTMLElement;
 
-    byTestId("gen-copied").textContent = "copied";
+  if (generated !== "") {
+    await navigator.clipboard.writeText(generated);
+
+    // tooltip "copied" anchored to the button (source = implicit anchor, placed by libs/popover.css)
+    const tooltip = byTestId("gen-copied");
+
+    tooltip.showPopover({ source: button });
+
+    clearTimeout(copiedTimer);
+
+    copiedTimer = setTimeout(() => {
+      // closed already by Esc or a click outside: hidePopover() would throw
+      if (tooltip.matches(":popover-open")) {
+        tooltip.hidePopover();
+      }
+    }, 1500);
   }
 });

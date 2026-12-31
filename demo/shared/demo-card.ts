@@ -31,7 +31,25 @@ export class DemoCard extends HTMLElement {
           display: flex;
           align-items: center;
           gap: 12px;
-          margin-top: 12px;
+          margin: 12px 0 18px;
+        }
+        [data-shortcut-label] {
+          position: relative;
+        }
+        /* label with the current shortcut, the same as in demo.css: page css doesn't reach here */
+        [data-shortcut-label]::after {
+          content: attr(data-shortcut-label);
+          position: absolute;
+          top: calc(100% + 4px);
+          left: 50%;
+          transform: translateX(-50%);
+          padding: 2px 6px;
+          border-radius: 4px;
+          background: #000;
+          color: #fff;
+          font: 11px/1.3 system-ui, sans-serif;
+          white-space: nowrap;
+          pointer-events: none;
         }
         output {
           font-family: monospace;

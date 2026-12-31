@@ -1,7 +1,7 @@
 /**
  * Demo 1 - static: elements present from the start are found by the initial scan, shortcuts click them.
  */
-import { FLAVOURS, count, expect, logged, openDemo, test } from "./helpers.ts";
+import { FLAVOURS, count, expect, logged, openDemo, sourceHas, test } from "./helpers.ts";
 
 for (const flavour of FLAVOURS) {
   test(`static ${flavour}: initial scan and clicks`, async ({ page }) => {
@@ -11,6 +11,12 @@ for (const flavour of FLAVOURS) {
     await logged(page, "+ created BUTTON open::alt+o|ctrl+shift+o");
     await logged(page, "+ created A link::alt+l");
     await logged(page, "+ created BUTTON g");
+
+    // black label with the current shortcut on the element, text from formatShortcut()
+    await expect(page.getByTestId("btn-save")).toHaveAttribute("data-shortcut-label", /^(⌥ S|Alt\+S)$/);
+
+    // live html of the elements, without the mechanics of the demo
+    await sourceHas(page, '<button type="button" data-keybinding="save::alt+s">Save</button>');
 
     await page.keyboard.press("Alt+KeyS");
 

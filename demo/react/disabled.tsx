@@ -7,34 +7,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { KeyButton, KeyLink, Page, mount, useKeys, useLog } from "./shared.tsx";
-
-function Row({
-  name,
-  blocked,
-  toggle,
-  label,
-  children,
-}: {
-  name: string;
-  blocked: boolean;
-  toggle: (name: string) => void;
-  label: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="row">
-      <button type="button" className="secondary" data-testid={`toggle-${name}`} onClick={() => toggle(name)}>
-        toggle
-      </button>
-      {children}
-      <span className="status" data-testid={`state-${name}`}>
-        {blocked ? "blocked" : "active"}
-      </span>
-      <span>{label}</span>
-    </div>
-  );
-}
+import { Count, KeyButton, KeyLink, Page, Row, mount, useCount, useKeys, useLog } from "./shared.tsx";
 
 function App() {
   const log = useLog();
@@ -49,131 +22,115 @@ function App() {
     hidden: true,
   });
 
-  function toggle(name: string) {
-    setBlocked((current) => ({ ...current, [name]: !current[name] }));
+  const [fieldsetCount, fieldsetPress] = useCount();
+  const [inertCount, inertPress] = useCount();
+  const [hiddenCount, hiddenPress] = useCount();
+
+  function controls(name: string, label: ReactNode) {
+    return (
+      <>
+        <p>{label}</p>
+        <button
+          type="button"
+          className="secondary"
+          data-testid={`toggle-${name}`}
+          onClick={() => setBlocked((current) => ({ ...current, [name]: !current[name] }))}
+        >
+          toggle
+        </button>
+        <span className="status" data-testid={`state-${name}`}>
+          {blocked[name] ? "blocked" : "active"}
+        </span>
+      </>
+    );
   }
 
   return (
-    <Page slug="disabled" log={log}>
-      <p>
-        Every way of blocking an element. Blocked element stays registered, it is only skipped when the shortcut is
-        pressed.
-      </p>
+    <Page
+      slug="disabled"
+      log={log}
+      intro={
+        <p>
+          Every way of blocking an element. Blocked element stays registered (it keeps its label), it is only skipped
+          when the shortcut is pressed.
+        </p>
+      }
+    >
       <Row
-        name="disabled"
-        blocked={blocked.disabled}
-        toggle={toggle}
-        label={
+        title="disabled"
+        controls={controls(
+          "disabled",
           <>
-            <code>disabled</code> attribute, <code>alt+1</code>
-          </>
-        }
+            <code>disabled</code> attribute
+          </>,
+        )}
       >
-        <KeyButton testid="btn-disabled" keybinding="disabled::alt+1" code={false} disabled={blocked.disabled}>
+        <KeyButton testid="btn-disabled" keybinding="disabled::alt+1" disabled={blocked.disabled}>
           button
         </KeyButton>
       </Row>
       <Row
-        name="fieldset"
-        blocked={blocked.fieldset}
-        toggle={toggle}
-        label={
+        title="fieldset"
+        controls={controls(
+          "fieldset",
           <>
-            <code>&lt;fieldset disabled&gt;</code> around, <code>alt+2</code>
-          </>
-        }
+            <code>&lt;fieldset disabled&gt;</code> around
+          </>,
+        )}
       >
-        <FieldsetRow blocked={blocked.fieldset} />
+        <fieldset data-testid="wrap-fieldset" disabled={blocked.fieldset}>
+          <button type="button" data-testid="btn-fieldset" data-keybinding="fieldset::alt+2" onClick={fieldsetPress}>
+            button
+          </button>
+        </fieldset>
+        <Count testid="btn-fieldset" value={fieldsetCount} />
       </Row>
       <Row
-        name="aria"
-        blocked={blocked.aria}
-        toggle={toggle}
-        label={
+        title="aria"
+        controls={controls(
+          "aria",
           <>
-            <code>aria-disabled="true"</code> on a link, <code>alt+3</code>
-          </>
-        }
+            <code>aria-disabled="true"</code> on a link
+          </>,
+        )}
       >
-        <KeyLink testid="link-aria" keybinding="aria::alt+3" code={false} href="#aria" aria-disabled={blocked.aria}>
+        <KeyLink testid="link-aria" keybinding="aria::alt+3" href="#aria" aria-disabled={blocked.aria}>
           link to #aria
         </KeyLink>
       </Row>
       <Row
-        name="inert"
-        blocked={blocked.inert}
-        toggle={toggle}
-        label={
+        title="inert"
+        controls={controls(
+          "inert",
           <>
-            inside <code>[inert]</code>, <code>alt+4</code>
-          </>
-        }
+            inside <code>[inert]</code>
+          </>,
+        )}
       >
-        <Wrapped testid="btn-inert" keybinding="inert::alt+4">
-          {(button) => (
-            <div data-testid="wrap-inert" inert={blocked.inert}>
-              {button}
-            </div>
-          )}
-        </Wrapped>
+        <div data-testid="wrap-inert" inert={blocked.inert}>
+          <button type="button" data-testid="btn-inert" data-keybinding="inert::alt+4" onClick={inertPress}>
+            button
+          </button>
+        </div>
+        <Count testid="btn-inert" value={inertCount} />
       </Row>
       <Row
-        name="hidden"
-        blocked={blocked.hidden}
-        toggle={toggle}
-        label={
+        title="hidden"
+        controls={controls(
+          "hidden",
           <>
-            inside <code>display: none</code>, <code>alt+5</code>
-          </>
-        }
+            inside <code>display: none</code> (<code>alt+5</code>)
+          </>,
+        )}
       >
-        <Wrapped testid="btn-hidden" keybinding="hidden::alt+5">
-          {(button) => (
-            <div data-testid="wrap-hidden" style={{ display: blocked.hidden ? "none" : undefined }}>
-              {button}
-            </div>
-          )}
-        </Wrapped>
+        <div data-testid="wrap-hidden" style={{ display: blocked.hidden ? "none" : undefined }}>
+          <button type="button" data-testid="btn-hidden" data-keybinding="hidden::alt+5" onClick={hiddenPress}>
+            button
+          </button>
+        </div>
+        <Count testid="btn-hidden" value={hiddenCount} />
       </Row>
     </Page>
-  );
-}
-
-function FieldsetRow({ blocked }: { blocked: boolean }) {
-  return (
-    <Wrapped testid="btn-fieldset" keybinding="fieldset::alt+2">
-      {(button) => (
-        <fieldset data-testid="wrap-fieldset" disabled={blocked}>
-          {button}
-        </fieldset>
-      )}
-    </Wrapped>
-  );
-}
-
-/** button with data-keybinding inside of a wrapper given by the caller, its counter outside of the wrapper */
-function Wrapped({
-  testid,
-  keybinding,
-  children,
-}: {
-  testid: string;
-  keybinding: string;
-  children: (button: ReactNode) => ReactNode;
-}) {
-  const [count, setCount] = useState(0);
-
-  return (
-    <>
-      {children(
-        <button type="button" data-testid={testid} data-keybinding={keybinding} onClick={() => setCount(count + 1)}>
-          button
-        </button>,
-      )}
-      <output className="count" data-testid={`count-${testid}`}>
-        {count}
-      </output>
-    </>
   );
 }
 

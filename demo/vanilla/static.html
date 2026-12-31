@@ -5,39 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>keys - 1. static - native JS</title>
     <link rel="stylesheet" href="../../libs/gcp-css.css" />
-    <link rel="stylesheet" href="../../libs/popover.css" />
     <link rel="stylesheet" href="../demo.css" />
     <script src="../../libs/alert-box.js"></script>
-    <!-- polyfill of interestfor (tooltips with the shortcut), does nothing where it is native -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
   </head>
   <body class="gcp-css">
-    <!-- navigation, title and the event log are added by static.js (shared.ts). React twin: ../react/static.html -->
+    <!--
+      Navigation, title, the column with the code and the event log are added by static.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/static.html
+    -->
     <main class="demo">
-      <section>
-        <p>
-          Everything below is in the html from the start. Press a shortcut: its element gets clicked, the counter goes
-          up.
-        </p>
-        <div class="row">
+      <section class="rows">
+        <div class="wide">
+          <p>
+            Everything in the column "elements" is in the html from the start. Press a shortcut: its element gets
+            clicked, the counter next to it goes up.
+          </p>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>One shortcut, with a prefix.</p>
+        </div>
+        <div class="stage" data-stage="button">
           <button type="button" data-testid="btn-save" data-keybinding="save::alt+s">Save</button>
           <output class="count" data-testid="count-btn-save">0</output>
-          <code>data-keybinding="save::alt+s"</code>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>Two alternative shortcuts separated by <code>|</code>, any of them works.</p>
+        </div>
+        <div class="stage" data-stage="alternatives">
           <button type="button" data-testid="btn-open" data-keybinding="open::alt+o|ctrl+shift+o">Open</button>
           <output class="count" data-testid="count-btn-open">0</output>
-          <code>data-keybinding="open::alt+o|ctrl+shift+o"</code>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>A link is clicked too: the hash of the page changes to <code>#pressed</code>.</p>
+        </div>
+        <div class="stage" data-stage="link">
           <a data-testid="link-pressed" data-keybinding="link::alt+l" href="#pressed">link to #pressed</a>
           <output class="count" data-testid="count-link-pressed">0</output>
-          <code>data-keybinding="link::alt+l"</code>
         </div>
-        <div class="row">
+        <div class="controls">
+          <p>No modifier and no prefix.</p>
+        </div>
+        <div class="stage" data-stage="plain letter">
           <button type="button" data-testid="btn-plain" data-keybinding="g">plain letter</button>
           <output class="count" data-testid="count-btn-plain">0</output>
-          <code>data-keybinding="g"</code>
         </div>
       </section>
     </main>

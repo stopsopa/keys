@@ -164,7 +164,8 @@ const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Win
 - works without `activate()`
 - the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)
   is up to the developer
-- demos: tooltip built from it with `popover-vanilla-tooltip` / `popover-react-tooltip`, never typed by hand
+- demos: black label with the current shortcut always visible under every tracked element, built from it
+  (`demo/shared/tooltip.ts`), never typed by hand
 
 ## 4. How it works
 
@@ -267,7 +268,10 @@ Structure copied from the linked projects (`__linked/STOPSOPA__queryParams/index
 - `demo/react/<demo>.html` + `.tsx` - the same demo in React, built by vite (multi page)
 - every demo page: link to its twin in the other flavour + navigation to the other demos
 - styling `gcp-css`, messages `alert-webcomponent`, tabs `vanilla-tabs`, modals `popover-*-modal-dialog`,
-  shortcut hint on hover `popover-*-tooltip` (never `title`)
+  snippets of code `ace-editor-web-component`, shortcut of every element in a black label under it (never `title`)
+- whole width of the screen is used, sections in columns. Demo page: controls | elements | code | event log.
+  Code = live html of the elements (printed again after every change, `demo/shared/source.ts`) + how the
+  library is called, both in `<ace-editor>`
 - every interactive element has unique `data-testid`
 
 Homepage tabs:
