@@ -42,7 +42,11 @@ function WebComponents() {
     <Page id="webcomponents" log={log}>
       <alert-box type="important">
         Shortcut inside your web component doesn't work? Look at <code>roots</code>: elements in a shadow root are
-        tracked only with <code>{"activate({ roots: [el.shadowRoot] })"}</code>.
+        tracked only with <code>{"activate({ roots: [el.shadowRoot] })"}</code>. Found automatically: see the demo{" "}
+        <a href="./autoshadow.html" data-testid="link-autoshadow">
+          Shadow DOM auto
+        </a>
+        .
       </alert-box>
       <Section
         name="card"

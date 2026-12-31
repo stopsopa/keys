@@ -2,7 +2,17 @@ import { expect, test } from "@playwright/test";
 
 import { editorValue } from "./helpers.ts";
 
-const demos = ["static", "dynamic", "disabled", "ondetect", "modal", "webcomponents", "inputs", "lifecycle"];
+const demos = [
+  "static",
+  "dynamic",
+  "disabled",
+  "ondetect",
+  "modal",
+  "webcomponents",
+  "autoshadow",
+  "inputs",
+  "lifecycle",
+];
 
 test("home: every demo reachable, twins linked with each other", async ({ page }) => {
   for (const demo of demos) {

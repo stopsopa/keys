@@ -37,6 +37,11 @@ export function createEditor(host: HTMLElement, lang: string, value: string, tes
   return editor;
 }
 
+/** shadow root worth showing: not the ones of components used only to build the page */
+function shadowOf(el: Element): ShadowRoot | null {
+  return el.matches("popover-modal, alert-box") ? null : el.shadowRoot;
+}
+
 function textOf(node: Node): string {
   return (node.textContent ?? "").replace(/\s+/g, " ").trim();
 }
@@ -85,8 +90,7 @@ function print(el: Element, indent: string, out: string[], lines: Lines) {
   out.push(...open.split("\n"));
 
   if (!VOID.has(tag)) {
-    // shadow root of our own component only, the others are not interesting here
-    const shadow = tag === "demo-card" ? el.shadowRoot : null;
+    const shadow = shadowOf(el);
 
     if (shadow === null && el.children.length === 0) {
       out[out.length - 1] += `${escapeText(textOf(el))}</${tag}>`;
@@ -154,6 +158,15 @@ export function mountLiveHtml(example: HTMLElement, host: HTMLElement, testId: s
 
     printChildren(example, "", out, lines);
 
+    // again after every render, for new shadow roots. The same node observed twice is reported once
+    for (const node of [example, ...lines.keys()]) {
+      const root = node === example ? example : shadowOf(node);
+
+      if (root) {
+        observer.observe(root, { attributes: true, childList: true, characterData: true, subtree: true });
+      }
+    }
+
     editor.value = out.length > 0 ? out.join("\n") : "<!-- nothing here now -->";
 
     highlight();
@@ -186,7 +199,8 @@ export function mountLiveHtml(example: HTMLElement, host: HTMLElement, testId: s
 
   const observer = new MutationObserver(schedule);
 
-  observer.observe(example, { attributes: true, childList: true, characterData: true, subtree: true });
+  // attachShadow() and customElements.define() change the page without a mutation: they happen after a click here
+  document.addEventListener("click", schedule);
 
   example.addEventListener("pointerover", onOver);
 
@@ -196,6 +210,8 @@ export function mountLiveHtml(example: HTMLElement, host: HTMLElement, testId: s
 
   return () => {
     observer.disconnect();
+
+    document.removeEventListener("click", schedule);
 
     cancelAnimationFrame(frame);
 

@@ -8,6 +8,8 @@ declare module "react" {
     interface IntrinsicElements {
       "alert-box": Props & { type?: "note" | "tip" | "important" | "warning" | "caution" };
       "demo-card": Props;
+      "nested-card": Props;
+      "late-card": Props;
     }
   }
 }

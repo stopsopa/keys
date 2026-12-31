@@ -15,7 +15,7 @@ https://stopsopa.github.io/keys/
 
 One file without dependencies: `keys/keys.ts`, built to `keys/keys.js` by `pnpm run build`.
 
-- `activate({ onDetect, onCreated, onRemoved, roots, modalSelector })` returns `deactivate()`. Second `activate()`
+- `activate({ onDetect, onCreated, onRemoved, roots, autoBindShadowDom, modalSelector })` returns `deactivate()`. Second `activate()`
   without `deactivate()` throws
 - `onDetect(el, prefix, attrValue, ctx)` returns `"click"`, `"focus"` or anything which is not a string = do nothing
 - `formatShortcut(element)` returns text for a tooltip: `⌘ S` on macOS, `Ctrl+S` elsewhere
@@ -34,7 +34,16 @@ One file without dependencies: `keys/keys.ts`, built to `keys/keys.js` by `pnpm 
 activate({ roots: [document.querySelector("my-component").shadowRoot] });
 ```
 
-Works with open shadow roots, or when the component hands its root over. Shadow root created after `activate()`:
+Or let the library find them, also in components added or defined later and nested ones:
+
+```js
+activate({ autoBindShadowDom: true });
+```
+
+Off by default: every added part of the page has to be searched. It doesn't find closed shadow roots, nor
+`attachShadow()` called on an element which is already on the page (browsers don't report it). Use `roots` for them.
+
+`roots` works with open shadow roots, or when the component hands its root over. Shadow root created after `activate()`:
 call `deactivate()` and `activate({ roots })` again.
 
 ## Development

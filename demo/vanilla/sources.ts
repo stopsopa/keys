@@ -12,7 +12,9 @@ function sourcesOf(id: DemoId, flavour: "vanilla" | "react"): Source[] {
   const ext = flavour === "vanilla" ? "ts" : "tsx";
 
   const card: Source[] =
-    id === "webcomponents" ? [{ url: "../vanilla/demo-card.ts", about: "the web component", helper: false }] : [];
+    id === "webcomponents" || id === "autoshadow"
+      ? [{ url: "../vanilla/demo-card.ts", about: "the web components", helper: false }]
+      : [];
 
   return [
     { url: `./${id}.${ext}`, about: "this demo", helper: false },

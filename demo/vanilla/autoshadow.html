@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js" />
+    <title>keys - Shadow DOM auto - native JS</title>
+    <link rel="stylesheet" href="../lib/gcp-css.css" />
+    <link rel="stylesheet" href="../lib/popover.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/interestfor/src/interestfor.min.js"></script>
+    <script type="module" src="./autoshadow.js"></script>
+  </head>
+  <body>
+    <main class="gcp-css demo">
+      <div class="sections">
+        <p><code>activate({ autoBindShadowDom: true })</code>: open shadow roots are found by the library.</p>
+        <p>
+          <button
+            type="button"
+            data-testid="btn-page"
+            data-counter="page"
+            data-keybinding="page::alt+m"
+            interestfor="shortcut-tip"
+          >
+            ordinary button: alt+m
+          </button>
+          <output data-testid="count-page">0</output>
+        </p>
+        <section data-section="card">
+          <h2>Component added and removed</h2>
+          <p>Its button is in the shadow root, nobody listed the root in <code>roots</code>.</p>
+          <div class="controls">
+            <button type="button" class="secondary" data-testid="card-add">add</button
+            ><button type="button" class="secondary" data-testid="card-remove">remove</button>
+          </div>
+          <div class="example"><div class="box" data-testid="card-box"></div></div>
+          <div class="code"></div>
+        </section>
+        <section data-section="nested">
+          <h2>Shadow root in a shadow root</h2>
+          <p>The button is two levels deep.</p>
+          <div class="controls">
+            <button type="button" class="secondary" data-testid="nested-add">add</button
+            ><button type="button" class="secondary" data-testid="nested-remove">remove</button>
+          </div>
+          <div class="example"><div class="box" data-testid="nested-box"></div></div>
+          <div class="code"></div>
+        </section>
+        <section data-section="late">
+          <h2>Component defined later</h2>
+          <p>
+            The element is on the page from the start, its class comes after a click. Reload the page to start again.
+          </p>
+          <div class="controls">
+            <button type="button" class="secondary" data-testid="late-define">define late-card</button>
+          </div>
+          <div class="example"><late-card></late-card></div>
+          <div class="code"></div>
+        </section>
+        <section data-section="byhand">
+          <h2>Not found: attachShadow() on an element of the page</h2>
+          <p>The browser reports it in no way, so alt+l does nothing. Here <code>roots</code> is needed.</p>
+          <div class="controls">
+            <button type="button" class="secondary" data-testid="byhand-attach">attach</button>
+          </div>
+          <div class="example"><div data-testid="byhand-host"></div></div>
+          <div class="code"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

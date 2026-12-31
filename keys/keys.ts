@@ -72,6 +72,12 @@ export type ActivateOptions = {
   onRemoved?: (el: HTMLElement, prefix: string | null, attrValue: string, ctx: ElementContext) => void;
   /** shadow roots to track next to the document: nothing inside of a shadow root is tracked by default */
   roots?: ShadowRoot[];
+  /**
+   * Finds open shadow roots by itself: existing ones, added later, nested, of components defined later.
+   * Not found: closed roots, and attachShadow() called on an element which is already on the page (the browser
+   * reports it in no way) - use roots for them. Default false: every added subtree has to be walked through.
+   */
+  autoBindShadowDom?: boolean;
   /** what counts as an open modal */
   modalSelector?: string;
 };
@@ -403,11 +409,22 @@ export function activate(options: ActivateOptions = {}): () => void {
     throw new Error("keys: already active, call the function returned by the previous activate() first");
   }
 
-  const { onDetect, onCreated, onRemoved, roots = [], modalSelector = MODAL_SELECTOR } = options;
+  const {
+    onDetect,
+    onCreated,
+    onRemoved,
+    roots = [],
+    autoBindShadowDom = false,
+    modalSelector = MODAL_SELECTOR,
+  } = options;
 
   const platform = detectPlatform();
 
-  const trackedRoots = new Set<Node>([document, ...roots]);
+  // document, roots given in options and, with autoBindShadowDom, the ones found on the page
+  const trackedRoots = new Set<Document | ShadowRoot>([document, ...roots]);
+
+  // names of custom elements which are on the page, but not defined yet
+  const awaitedNames = new Set<string>();
 
   // what is on the page right now, in order of registration
   const registry = new Map<HTMLElement, Entry>();
@@ -420,10 +437,85 @@ export function activate(options: ActivateOptions = {}): () => void {
 
   let stopped = false;
 
+  function isTracked(el: Element): boolean {
+    return el.isConnected && trackedRoots.has(el.getRootNode() as Document | ShadowRoot);
+  }
+
+  function observe(root: Document | ShadowRoot) {
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ATTRIBUTE] });
+  }
+
+  /** autoBindShadowDom: starts tracking of all open shadow roots in node, also nested. Returns the new ones */
+  function discover(node: Node): ShadowRoot[] {
+    if (!autoBindShadowDom || !(node instanceof Element || node instanceof Document || node instanceof ShadowRoot)) {
+      return [];
+    }
+
+    const found: ShadowRoot[] = [];
+
+    for (const el of [...(node instanceof Element ? [node] : []), ...node.querySelectorAll("*")]) {
+      if (!el.isConnected) {
+        continue;
+      }
+
+      const root = el.shadowRoot;
+
+      if (root) {
+        if (!trackedRoots.has(root)) {
+          trackedRoots.add(root);
+
+          observe(root);
+
+          found.push(root, ...discover(root));
+        }
+      } else if (el.localName.includes("-") && el.matches(":not(:defined)")) {
+        awaitDefinition(el.localName);
+      }
+    }
+
+    return found;
+  }
+
+  /** component defined later gets its shadow root without any mutation of the DOM */
+  function awaitDefinition(name: string) {
+    if (awaitedNames.has(name)) {
+      return;
+    }
+
+    awaitedNames.add(name);
+
+    customElements.whenDefined(name).then(
+      () => {
+        if (stopped) {
+          return;
+        }
+
+        const touched = new Set<HTMLElement>();
+
+        for (const root of [...trackedRoots]) {
+          for (const el of root.querySelectorAll(name)) {
+            for (const found of discover(el)) {
+              addAll(touched, found);
+            }
+          }
+        }
+
+        reconcile(touched, false);
+      },
+      () => {}, // reserved name, like font-face: never a component
+    );
+  }
+
+  function addAll(touched: Set<HTMLElement>, node: Node) {
+    for (const el of findIn(node)) {
+      touched.add(el);
+    }
+  }
+
   function read(el: HTMLElement): Entry | null {
     const attrValue = el.getAttribute(ATTRIBUTE);
 
-    if (attrValue === null || !el.isConnected || !trackedRoots.has(el.getRootNode())) {
+    if (attrValue === null || !isTracked(el)) {
       return null;
     }
 
@@ -473,8 +565,10 @@ export function activate(options: ActivateOptions = {}): () => void {
       }
 
       for (const node of record.addedNodes) {
-        for (const el of findIn(node)) {
-          touched.add(el);
+        addAll(touched, node);
+
+        for (const root of discover(node)) {
+          addAll(touched, root);
         }
       }
 
@@ -488,13 +582,29 @@ export function activate(options: ActivateOptions = {}): () => void {
 
     for (const root of nowConnected) {
       if (!connectedRoots.has(root)) {
-        for (const el of findIn(root)) {
-          touched.add(el);
+        addAll(touched, root);
+
+        for (const found of discover(root)) {
+          addAll(touched, found);
         }
       }
     }
 
     connectedRoots = nowConnected;
+
+    reconcile(touched, anyRemoved);
+  }
+
+  /** compares touched elements (and all registered ones, when something was removed) with the registry */
+  function reconcile(touched: Set<HTMLElement>, anyRemoved: boolean) {
+    // found by discover() and gone: forgotten, so it is found again when the component comes back
+    if (anyRemoved) {
+      for (const root of trackedRoots) {
+        if (!root.isConnected && !roots.includes(root as ShadowRoot)) {
+          trackedRoots.delete(root);
+        }
+      }
+    }
 
     // one broken element or callback must not stop the rest of the batch. Lands in the console as uncaught error
     function guarded(run: () => void) {
@@ -511,7 +621,7 @@ export function activate(options: ActivateOptions = {}): () => void {
 
     if (anyRemoved) {
       for (const [el, entry] of [...registry]) {
-        if (!el.isConnected || !trackedRoots.has(el.getRootNode())) {
+        if (!isTracked(el)) {
           guarded(() => removed(el, entry));
         }
       }
@@ -541,7 +651,7 @@ export function activate(options: ActivateOptions = {}): () => void {
   function openModals(): Element[] {
     const open = new Set<Element>();
 
-    for (const root of [document, ...roots]) {
+    for (const root of trackedRoots) {
       for (const el of root.querySelectorAll(modalSelector)) {
         open.add(el);
       }
@@ -643,6 +753,10 @@ export function activate(options: ActivateOptions = {}): () => void {
   try {
     const found: [HTMLElement, Entry][] = [];
 
+    for (const root of [...trackedRoots]) {
+      discover(root);
+    }
+
     // everything validated before the first callback
     for (const root of trackedRoots) {
       for (const el of findIn(root)) {
@@ -659,7 +773,7 @@ export function activate(options: ActivateOptions = {}): () => void {
     openModals();
 
     for (const root of trackedRoots) {
-      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ATTRIBUTE] });
+      observe(root);
     }
 
     document.addEventListener("keydown", onKeydown);

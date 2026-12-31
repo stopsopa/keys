@@ -228,6 +228,15 @@
                   </script></ace-editor
                 >
                 <p>
+                  Or found automatically, also in components added or defined later: see the demo
+                  <a href="./demo/vanilla/autoshadow.html" data-testid="format-autoshadow">Shadow DOM auto</a>.
+                </p>
+                <ace-editor lang="javascript" readonly
+                  ><script type="ace">
+                    activate({ autoBindShadowDom: true });
+                  </script></ace-editor
+                >
+                <p>
                   Works with open shadow roots, or when the component hands its root over. Root created after
                   <code>activate()</code>: deactivate and activate again. See the demo
                   <a href="./demo/vanilla/webcomponents.html" data-testid="format-webcomponents">web components</a>.

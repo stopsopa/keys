@@ -120,3 +120,51 @@ test("library: host of a tracked shadow root removed and added again", async ({ 
 
   expect(log).toEqual(["+", "-", "+"]);
 });
+
+test("library: autoBindShadowDom - present at start, changed inside, moved, off by default", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { activate } = (await import(`${location.origin}/keys/keys.js`)) as typeof import("../keys/keys.ts");
+
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+    document.body.innerHTML = "<main></main><aside></aside>";
+
+    const host = document.createElement("div");
+
+    const root = host.attachShadow({ mode: "open" });
+
+    root.innerHTML = '<button data-keybinding="alt+a"></button>';
+
+    document.querySelector("main")!.append(host);
+
+    const lines: string[] = [];
+
+    const options = {
+      onCreated: (_el: HTMLElement, _prefix: string | null, value: string) => void lines.push(`+${value}`),
+      onRemoved: (_el: HTMLElement, _prefix: string | null, value: string) => void lines.push(`-${value}`),
+    };
+
+    activate(options)();
+
+    const off = lines.splice(0);
+
+    const deactivate = activate({ ...options, autoBindShadowDom: true });
+
+    root.querySelector("button")!.setAttribute("data-keybinding", "alt+b");
+    await tick();
+
+    // moved: no events, still tracked
+    document.querySelector("aside")!.append(host);
+    await tick();
+    root.append(Object.assign(document.createElement("div"), { innerHTML: '<i data-keybinding="alt+c"></i>' }));
+    await tick();
+
+    deactivate();
+    root.replaceChildren();
+    await tick();
+
+    return { off, lines };
+  });
+
+  expect(result).toEqual({ off: [], lines: ["+alt+a", "-alt+a", "+alt+b", "+alt+c"] });
+});

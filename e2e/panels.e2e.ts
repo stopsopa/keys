@@ -115,7 +115,17 @@ both("dynamic", "log: 2/3 of the window, always scrolled to the newest line", as
   await expect.poll(fromBottom).toBeLessThanOrEqual(1);
 });
 
-for (const demo of ["static", "dynamic", "disabled", "ondetect", "modal", "webcomponents", "inputs", "lifecycle"]) {
+for (const demo of [
+  "static",
+  "dynamic",
+  "disabled",
+  "ondetect",
+  "modal",
+  "webcomponents",
+  "autoshadow",
+  "inputs",
+  "lifecycle",
+]) {
   both(demo, "source: real file with the code writing to the log, helpers unfolded on demand", async (page) => {
     const isReact = page.url().includes("/react/");
 

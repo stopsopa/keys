@@ -127,6 +127,8 @@ activate({
   onRemoved: function (el, prefix, attrValue, ctx) {},
   // extra roots to track next to the document: shadow roots of web components (section 4.3)
   roots: [shadowRoot],
+  // find open shadow roots automatically (section 4.3). Default false
+  autoBindShadowDom: false,
 });
 ```
 
@@ -228,6 +230,16 @@ activate({ roots: [document.querySelector("my-component").shadowRoot] });
   section on the homepage (tab Format), and an alert on the page of demo 6: "shortcut inside your web
   component doesn't work? Look at `roots`"
 
+**`autoBindShadowDom: true`** finds open shadow roots without listing them:
+
+1. at activation and for every added node the whole subtree is walked: element with `el.shadowRoot` → the root is
+   scanned, observed, and searched for nested ones. Element not defined yet → searched again after
+   `customElements.whenDefined()`
+2. component removed → `onRemoved` for its elements, the root is forgotten and found again when it comes back
+3. not found: closed roots, and `attachShadow()` called on an element already on the page: it is not a mutation
+   and `Element.prototype.attachShadow` is not patched on purpose. `roots` stays for these
+4. default `false`: cost of walking through every added subtree and of observing busy components
+
 ### 4.4 Which element can be triggered
 
 One function `isActionable(el)`, checked at keydown (not at registration - state changes without mutations
@@ -315,6 +327,7 @@ Demos:
 | 4   | onDetect       | focus in `onCreated` + `null` from `onDetect`, cancel, default                                                                             |
 | 5   | modal          | page button with a shortcut + modal with a button using the same shortcut, opens and closes                                                |
 | 6   | web components | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
+| 9   | autoshadow     | `autoBindShadowDom`: component added / removed, nested, defined later, and the case which is not found                                     |
 | 7   | inputs         | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
 | 8   | lifecycle      | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
 
