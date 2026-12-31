@@ -145,7 +145,11 @@ All options are optional. Without `onDetect` every detected shortcut clicks its 
 
 Rules to rely on:
 
-- **One `activate()` per page.** A second call without `deactivate()` throws. Call it once, at the start.
+- **One `activate()` per page.** Call it once, at the start. A second call without `deactivate()` is
+  ignored: nothing is started, the first activation keeps working, the console gets a `console.log` about it.
+  The options of the ignored call (callbacks, `roots`) are **not used** and the function it returns does
+  nothing - so never write `deactivate = activate()` a second time, it would replace the real one.
+  `isActive()` (also exported) tells if the library is running.
 - **`onDetect` returns the action**: `"click"` → `el.click()`, `"focus"` → `el.focus()`, anything which is not
   a string → nothing happens. Any other string throws. Decide by `prefix`:
 
@@ -310,7 +314,9 @@ export default function App() {
 }
 ```
 
-- Once for the whole application, **never in a component rendered many times** (the second `activate()` throws).
+- Once for the whole application, **never in a component rendered many times**: only the first call counts,
+  the others are ignored with a `console.log`, and when the component which made the first call unmounts the
+  shortcuts stop for everybody.
 - `data-keybinding` is a plain prop. `onClick` runs as usual: the library makes a real click.
 - Conditional rendering, lists, changed prop value: followed automatically, nothing to call.
 - Disable with the `disabled` prop (or `aria-disabled`, `inert`, not rendering): do not toggle the attribute
@@ -352,7 +358,8 @@ effect: `activate({ roots: [ref.current.root] })`.
 
 ## 9. Do not
 
-- Do not call `activate()` more than once without `deactivate()`, and not per component.
+- Do not call `activate()` more than once without `deactivate()`, and not per component: the extra calls are
+  ignored (see the console), their options are lost.
 - Do not add your own `keydown` listeners for shortcuts declared with `data-keybinding`.
 - Do not write `cmd`, `command`, `option`, `control`, `win`, `esc`, `return`, `del`, `/`, `+`, `,` in a
   shortcut: only the symbols of section 3 (`meta`, `alt`, `ctrl`, `escape`, `enter`, `delete`, `slash`...).
