@@ -97,3 +97,10 @@ body.home {
     --popover-offset: 6px;
   }
 }
+
+/* ribbon "Fork me on GitHub" of the homepage */
+@media print {
+  github-ribbon {
+    display: none;
+  }
+}

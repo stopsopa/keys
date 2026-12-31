@@ -18,9 +18,17 @@
     <script src="./libs/alert-box.js"></script>
     <!-- <ace-editor>: every snippet of code on this page (skill ace-editor-web-component) -->
     <script type="module" src="./libs/ace-web-component.js"></script>
+    <!-- ribbon "Fork me on GitHub" in the corner -->
+    <script
+      src="https://cdn.jsdelivr.net/gh/MarketingPipeline/GitHub-Ribbon-Web-Component/dist/github-ribbon-wc.min.js"
+      defer
+    ></script>
   </head>
   <!-- data-main-ace: where <ace-editor> loads Ace from (on body: vite rewrites the script tag) -->
   <body class="gcp-css home" data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js">
+    <github-ribbon link="https://github.com/stopsopa/keys" type="right" color="#679d2c"
+      >Fork me on GitHub</github-ribbon
+    >
     <h1>keys</h1>
     <p>
       Keyboard shortcuts declared in the DOM: an element says which shortcut triggers it (<code
