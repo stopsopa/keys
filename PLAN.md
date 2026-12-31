@@ -21,10 +21,94 @@ Open questions and proposed improvements of this plan: [SUGGESTED_CHANGES.md](SU
 <button data-keybinding="save-in-modal::meta+s">Save</button>
 ```
 
-- value = shortcut, e.g. `meta+h`
-- optional prefix: everything before the first `::` is ignored by the matcher. It only makes the value
-  distinguishable (two elements with the same shortcut, readable logs, selectors in tests)
 - element with `disabled` attribute is never triggered
+
+### 2.1 Format
+
+```
+[<prefix>::]<shortcut>[|<shortcut>...]
+```
+
+```html
+data-keybinding="anything we want ::mod+h|alt+5"
+data-keybinding="mod+h|alt+5"
+data-keybinding="alt+5"
+data-keybinding="space"
+```
+
+1. prefix: everything before the first `::`, ignored by the matcher. Free text: label for logs, tests and
+   decisions in `onDetect`
+2. `|` separates alternative shortcuts of the same element, any of them triggers it
+3. `+` joins symbols of one shortcut: zero or more modifiers + exactly one key
+4. case, order of modifiers and whitespace around symbols don't matter (normalised at registration)
+
+### 2.2 Accepted symbols (full list, nothing else is allowed)
+
+Modifiers:
+
+| symbol  | macOS     | Windows / Linux | purpose                               |
+| ------- | --------- | --------------- | ------------------------------------- |
+| `meta`  | ⌘ Command | ⊞ Windows       | operating system modifier             |
+| `ctrl`  | ⌃ Control | Ctrl            | control modifier                      |
+| `alt`   | ⌥ Option  | Alt             | alternative modifier                  |
+| `shift` | ⇧ Shift   | Shift           | shift modifier                        |
+| `mod`   | ⌘ Command | Ctrl            | platform independent primary modifier |
+
+`mod+s` = `meta+s` on macOS, `ctrl+s` on Windows and Linux. Replaces writing `meta+s|ctrl+s`.
+
+Keys:
+
+| group       | symbols                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| letters     | `a` - `z`                                                                                     |
+| digits      | `0` - `9`                                                                                     |
+| function    | `f1` - `f12`                                                                                  |
+| arrows      | `up` `down` `left` `right`                                                                    |
+| navigation  | `home` `end` `pageup` `pagedown`                                                              |
+| editing     | `enter` `escape` `tab` `space` `backspace` `delete` `insert`                                  |
+| punctuation | `minus` `equal` `comma` `period` `slash` `backslash` `semicolon` `quote` `backquote` `bracketleft` `bracketright` |
+
+Punctuation has names because `+`, `|` and `:` are separators of the format. Keys are matched by physical
+position (`event.code`), so `alt+5` works also where Option+5 types another character.
+
+### 2.3 Problematic shortcuts
+
+Valid for the library (no throw), but they don't work or do harm. Shown as a table on the homepage
+(tab Format) next to the list of symbols, each with the explanation. The generator shows the warning when
+the captured shortcut is on this list.
+
+| level         | shortcuts                                                                              | problem                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| never arrives | macOS: `meta+h` `meta+q` `meta+tab` `meta+space` `meta+backquote` `ctrl+up/down/left/right` `meta+shift+3/4/5` | handled by the operating system (hide, quit, app switcher, Spotlight, Mission Control, screenshot), the page gets no `keydown` |
+| never arrives | Windows: `meta+<anything>` `alt+tab` `alt+f4` `alt+space`                                | Windows key combinations and window management belong to the system                                      |
+| can't cancel  | `mod+w` `mod+t` `mod+n` `mod+shift+t` `mod+shift+n` `ctrl+tab` `ctrl+shift+tab`          | reserved by the browser: `keydown` may arrive, `preventDefault()` is ignored - tab / window closes or opens anyway |
+| risky         | `f11` `f12` `mod+l` `mod+shift+i` `alt+left` `alt+right` (mac: `meta+left` `meta+right`) | fullscreen, devtools, address bar, history back / forward - depends on the browser if it can be cancelled |
+| steals        | `mod+s` `mod+p` `mod+f` `mod+r` `f5` `mod+a` `mod+c` `mod+v` `mod+x` `mod+z`             | works, but takes away what the user expects (save, print, find, reload, clipboard, undo)                 |
+| steals        | `tab` `enter` `space` `escape` arrows `backspace` `home` `end` `pageup` `pagedown` without modifier | works, but breaks keyboard navigation, scrolling, activating the focused element, closing of dialogs    |
+| layout        | `alt+<letter>` `alt+<digit>`                                                             | macOS: types a character (`alt+h` → `˙`) - fine outside inputs. Windows: collides with browser menu / `accesskey` |
+
+Safe choice: `alt+<key>` and `ctrl+shift+<key>` / `mod+shift+<key>` outside of the rows above, plain letters
+on pages without text inputs. Demos and e2e tests use only those.
+
+The levels "can't cancel" and "risky" are verified by hand in Chrome, Firefox and Safari while building the
+Format tab, table corrected to what was observed.
+
+`event.preventDefault()` is called only when an action was executed - not when nothing matched and not when
+`onDetect` returned `null`.
+
+### 2.4 Validation
+
+Symbol not from the list, shortcut without a key (`mod+shift`), two keys (`a+b`), repeated modifier, empty
+shortcut (`a||b`, trailing `|`): the library throws immediately, message names the symbol, the whole
+attribute value and the element:
+
+```
+keys: unknown symbol "cmd" in data-keybinding="save::cmd+s" on <button id="save">. Allowed: ctrl, alt, ...
+```
+
+- elements present at activation: `activate()` throws
+- elements created later: thrown from the observer callback (lands in the console as uncaught error,
+  nothing can catch it there), the element is not registered
 
 ## 3. API
 
@@ -76,6 +160,21 @@ Structure copied from the linked projects (`__linked/STOPSOPA__queryParams/index
 - styling `gcp-css`, messages `alert-webcomponent`, tabs `vanilla-tabs`, modals `popover-*-modal-dialog`,
   shortcut hint on hover `popover-*-tooltip` (never `title`)
 - every interactive element has unique `data-testid`
+
+Homepage tabs:
+
+1. **Demos** - the table with links
+2. **Format** - explanation from section 2: format of the attribute, why macOS and Windows differ
+   (`Cmd+S` vs `Ctrl+S`), table of modifiers (symbol / macOS / Windows / purpose), "what does `mod` solve"
+   with the two html examples (`meta+s|ctrl+s` vs `mod+s`) and the table platform → what `mod+s` becomes,
+   full table of keys, validation rules
+3. **Generator** - tool producing ready attribute:
+   1. input "press shortcut here": captures the key combination (keydown, `preventDefault`), shows it in
+      the format of the library, using the same function the library uses to read the event
+   2. input "prefix": part before `::`. Not empty → output `prefix::shortcut`, empty → just `shortcut`
+   3. checkbox "use `mod`": primary modifier of the current platform written as `mod`
+   4. button "add alternative": next captured shortcut appended after `|`
+   5. output `data-keybinding="..."` + copy button
 
 Every demo page has the **event log**: `<pre>` fed by `onCreated` / `onRemoved`, one line per event:
 event name, tag name, value of `data-keybinding`. `onCreated` green, `onRemoved` red.

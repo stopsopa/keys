@@ -2,6 +2,9 @@
 
 Ordered by impact. Each point: problem → solution.
 
+Reviewed points (accepted, changed, parked) are moved from here to [DECIDED.md](DECIDED.md), numbers stay
+as they were. What is left here still waits for the decision.
+
 ## A. How the library should work
 
 ### 1. Two buttons, one shortcut - no rule who wins (blocks demo 5)
@@ -14,31 +17,20 @@ Solution - fixed order of filters on keydown:
 
 1. take all registered elements with this shortcut
 2. drop disabled and not visible ones (`el.checkVisibility()`)
-3. if a modal `<dialog>` / popover is open: keep only elements inside the topmost one
+3. if a modal `<dialog>` is open (`dialog:modal`): keep only elements inside the topmost one
 4. from the rest take the one registered last
-5. pass it to `onDetect`
+5. pass it to `onDetect`, with all candidates left after step 3 in `ctx.candidates`
 
-### 2. Shortcut syntax is not defined
+Weak spots of the first version of this rule, and fixes:
 
-Problem: `meta+h` is the only example. Unknown: allowed modifiers, their order, letter case, named keys
-(`enter`, `escape`, `f2`), mac vs windows.
-
-Solution:
-
-1. modifiers `ctrl`, `alt`, `shift`, `meta` + `mod` (= `meta` on mac, `ctrl` elsewhere)
-2. case and order don't matter: value is normalised once, at registration
-3. match letters and digits by `event.code` (`KeyH`), not `event.key` - on mac `alt+h` gives `event.key = "˙"`,
-   `shift+1` gives `"!"`
-4. invalid value: `console.warn` once, element not registered
-5. several shortcuts on one element: `meta+s|ctrl+s`
-
-### 3. Some shortcuts can't be intercepted, `meta+h` among them
-
-Problem: macOS handles `meta+h` (hide app) before the browser sees it. Same for `meta+w`, `meta+t`,
-`meta+n`, `meta+q`. Demos and tests built on them will never work.
-
-Solution: use `alt+…`, `ctrl+shift+…` or plain keys in demos. List the reserved ones in the README.
-Call `event.preventDefault()` only when an action was executed (not when `onDetect` returned `null`).
+1. "popover" removed from step 3: tooltips, menus, toasts are popovers too, an open tooltip would block
+   every shortcut of the page. Only modal dialogs scope
+2. "topmost" is not readable from the DOM (top layer order = order of opening, not document order).
+   Fix: the observer also watches attribute `open` of `<dialog>` and keeps a stack of opened modals
+3. modal built without `<dialog>` (plain `div` + overlay): library can't know it is modal. Step 3 does
+   nothing, step 4 decides. Escape hatch: `onDetect` sees `ctx.candidates` and returns `null` for the wrong one
+4. step 4 is a tiebreak only, it should rarely decide. Two visible buttons with the same shortcut in the
+   same scope = mistake of the page: `console.warn` once per shortcut
 
 ### 4. Typing in inputs triggers shortcuts
 
