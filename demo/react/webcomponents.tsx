@@ -41,7 +41,8 @@ function App() {
       intro={
         <alert-box type="warning">
           Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
-          shadow roots until you hand them over: <code>{"activate({ roots: [element.shadowRoot] })"}</code>.
+          shadow roots until you hand them over: <code>{"activate({ roots: [element.shadowRoot] })"}</code>. Or let the
+          library find them: demo 7.
         </alert-box>
       }
     >

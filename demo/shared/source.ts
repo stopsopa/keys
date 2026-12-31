@@ -10,7 +10,8 @@
  * Not printed on purpose (mechanics of the demo page, not what a user of the library would write):
  *   - counters of clicks (.count) and elements with data-source-skip
  *   - attributes data-testid, data-shortcut-label, data-no-tooltip, class="box"
- *   - what a custom element renders in its shadow root (only its tag and light DOM children)
+ *   - what a custom element renders in its shadow root (only its tag and light DOM children), unless
+ *     that shadow root holds elements with data-keybinding: then it is printed as <template shadowrootmode>
  *   - more than BULK_LIMIT children of one element: the rest is summarised in a comment (bulk demo)
  *
  *   const stop = watchSource(document.querySelector(".rows"), document.querySelector("ace-editor"));
@@ -69,6 +70,27 @@ function render(node: Node, indent: string): string {
 
   if (VOID.includes(tag)) {
     return `${indent}${openTag(node)}\n`;
+  }
+
+  // shadow root holding elements with data-keybinding: shown the way it is written as declarative shadow DOM
+  const shadow = node.shadowRoot && node.shadowRoot.querySelector("[data-keybinding]") ? node.shadowRoot : null;
+
+  if (shadow) {
+    let inner = `${indent}  <template shadowrootmode="open">\n`;
+
+    shadow.childNodes.forEach((child) => {
+      if (!(child instanceof HTMLStyleElement)) {
+        inner += render(child, `${indent}    `);
+      }
+    });
+
+    inner += `${indent}  </template>\n`;
+
+    node.childNodes.forEach((child) => {
+      inner += render(child, `${indent}  `);
+    });
+
+    return `${indent}${openTag(node)}\n${inner}${indent}</${tag}>\n`;
   }
 
   const children = Array.from(node.childNodes).filter(

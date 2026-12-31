@@ -1,5 +1,5 @@
 /**
- * Demo 8 - lifecycle: nothing works before activate(), second activate() throws, deactivate() stops
+ * Demo 9 - lifecycle: nothing works before activate(), second activate() throws, deactivate() stops
  * everything and fires no onRemoved (PLAN.md 4.5).
  */
 import { FLAVOURS, count, countLines, expect, logged, openDemo, test } from "./helpers.ts";

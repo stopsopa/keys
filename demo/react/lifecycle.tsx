@@ -1,5 +1,5 @@
 /**
- * Demo 8 - lifecycle (React twin of ../vanilla/lifecycle.html, PLAN.md 4.5): the library does nothing
+ * Demo 9 - lifecycle (React twin of ../vanilla/lifecycle.html, PLAN.md 4.5): the library does nothing
  * until activate(), which returns deactivate(). Second activate() without deactivate() throws: the error
  * is shown on the page. While deactivated the shortcut is dead. The page starts NOT activated.
  *

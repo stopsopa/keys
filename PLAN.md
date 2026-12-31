@@ -223,6 +223,11 @@ roots, so elements there never get to the registry. Two cases with web component
 activate({ roots: [document.querySelector("my-component").shadowRoot] });
 ```
 
+- opt-in alternative `activate({ autoBindShadowDom: true })`: the library finds open shadow roots itself -
+  present at activation, of elements added later (the observer reports the host, its `shadowRoot` is read),
+  nested ones, and of custom elements defined later (`customElements.whenDefined`). Root is dropped
+  (`onRemoved` for its elements) when its host leaves the page. Not seen: closed roots (still `roots`) and
+  a root attached to a plain element already on the page. Demo 7
 - each root gets the same treatment as the document: initial scan + own observer, one shared registry
 - works only with open shadow roots (`mode: "open"`) or when the component hands its root over
 - this has to be loud in the documentation: README section "Web components and shadow DOM", the same
@@ -305,18 +310,19 @@ of the `<pre>`.
 
 Demos:
 
-| #   | demo           | what it shows                                                                                                                              |
-| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | static         | buttons and links present in the html from the start, shortcut clicks them                                                                 |
-| 2   | dynamic        | buttons / links created and destroyed in different ways, the log follows every change                                                      |
-| 3   | disabled       | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
-| 4   | onDetect       | focus in `onCreated` + `null` from `onDetect`, cancel, default                                                                             |
-| 5   | modal          | page button with a shortcut + modal with a button using the same shortcut, opens and closes                                                |
-| 6   | web components | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
-| 7   | inputs         | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
-| 8   | lifecycle      | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
+| #   | demo            | what it shows                                                                                                                              |
+| --- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | static          | buttons and links present in the html from the start, shortcut clicks them                                                                 |
+| 2   | dynamic         | buttons / links created and destroyed in different ways, the log follows every change                                                      |
+| 3   | disabled        | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
+| 4   | onDetect        | focus in `onCreated` + `null` from `onDetect`, cancel, default                                                                             |
+| 5   | modal           | page button with a shortcut + modal with a button using the same shortcut, opens and closes                                                |
+| 6   | web components  | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
+| 7   | shadow DOM auto | `autoBindShadowDom`: shadow root present from the start, of a component added later, of a custom element defined later                     |
+| 8   | inputs          | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
+| 9   | lifecycle       | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
 
-Demo 7 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
+Demo 8 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
 and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable` and plain focusable `<div>`.
 Next to every field a live status fed by the demo: "`h` pressed here → **registered**" (green, focus on the
 div / page) or "`h` pressed here → **ignored, you are typing**" (grey, focus in a field). `alt+k` shows

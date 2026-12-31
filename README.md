@@ -28,6 +28,7 @@ const deactivate = activate({
   onCreated: (el, prefix, attrValue, ctx) => {},
   onRemoved: (el, prefix, attrValue, ctx) => {},
   roots: [], // shadow roots to track, see below
+  autoBindShadowDom: false, // true: open shadow roots are found by the library, see below
   modalSelector: "dialog:modal, popover-modal:popover-open",
 });
 
@@ -55,6 +56,17 @@ activate({ roots: [document.querySelector("my-component").shadowRoot] });
 - each root gets the same treatment as the document: initial scan + observer, one shared registry
 - works only with open shadow roots (`mode: "open"`) or when the component hands its root over
 - shadow root created after `activate()`: `deactivate()` + `activate({ roots })` again
+
+Or let the library find the shadow roots itself:
+
+```ts
+activate({ autoBindShadowDom: true });
+```
+
+- open shadow roots present at activation, of elements added later (nested too) and of custom elements
+  defined later are tracked, dropped again when their host leaves the page
+- not seen: closed shadow roots (hand them over in `roots`, both options work together) and a shadow root
+  attached to a plain element which is already on the page (nothing reports that)
 
 ## Development
 

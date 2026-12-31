@@ -145,7 +145,9 @@ export function Page({
               clear
             </button>
           </div>
-          <pre data-testid="log" ref={pre}>{log.lines.map((line) => `${line}\n`).join("")}</pre>
+          <pre data-testid="log" ref={pre}>
+            {log.lines.map((line) => `${line}\n`).join("")}
+          </pre>
         </aside>
       </main>
     </>

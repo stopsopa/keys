@@ -1,5 +1,5 @@
 /**
- * Demo 7 - inputs: shortcut without ctrl / meta / alt is ignored while typing, with alt it works
+ * Demo 8 - inputs: shortcut without ctrl / meta / alt is ignored while typing, with alt it works
  * everywhere (PLAN.md 4.2).
  */
 import { FLAVOURS, count, expect, logged, openDemo, test } from "./helpers.ts";

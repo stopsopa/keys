@@ -12,12 +12,33 @@
  *   <demo-card>
  *     <button data-keybinding="slotted::alt+s">slotted</button>
  *   </demo-card>
+ *
+ *   <demo-card name="first" keybinding="first::alt+1"></demo-card>
+ *     keybinding: data-keybinding of the button in the shadow root (default "shadow::alt+w")
+ *     name: suffix of data-testid of that button and its counter (btn-shadow-first), for pages with several cards
  */
 export class DemoCard extends HTMLElement {
   constructor() {
     super();
 
-    const root = this.attachShadow({ mode: "open" });
+    this.attachShadow({ mode: "open" });
+  }
+
+  /**
+   * Content is built here, not in the constructor: attributes of an element made with
+   * document.createElement() are not there yet in the constructor.
+   */
+  connectedCallback() {
+    const root = this.shadowRoot as ShadowRoot;
+
+    if (root.childElementCount > 0) {
+      return;
+    }
+
+    const keybinding = this.getAttribute("keybinding") ?? "shadow::alt+w";
+
+    // several cards on one page: the name makes data-testid of the button and of the counter unique
+    const testid = this.hasAttribute("name") ? `btn-shadow-${this.getAttribute("name")}` : "btn-shadow";
 
     root.innerHTML = `
       <style>
@@ -61,8 +82,8 @@ export class DemoCard extends HTMLElement {
       <div>light DOM, slotted: <slot></slot></div>
       <div class="row">
         shadow root:
-        <button type="button" data-testid="btn-shadow" data-keybinding="shadow::alt+w">in shadow root (alt+w)</button>
-        <output data-testid="count-btn-shadow">0</output>
+        <button type="button" data-testid="${testid}" data-keybinding="${keybinding}">in shadow root</button>
+        <output class="count" data-testid="count-${testid}">0</output>
       </div>
     `;
 

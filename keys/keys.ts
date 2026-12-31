@@ -19,6 +19,9 @@
  *      which should get the press (actionable, inside the topmost modal, registered last)
  *   4. onDetect() decides about the action (default "click"), the action is executed
  *
+ * Shadow DOM: not tracked by default (the observer of the document doesn't see inside). Either hand the
+ * roots over (activate({ roots })) or let the library find the open ones (activate({ autoBindShadowDom: true })).
+ *
  * No listener is ever bound to a tracked element: everything is global and removed by deactivate().
  *
  *   import { activate, formatShortcut } from "./keys.js";
@@ -76,6 +79,13 @@ export type Options = {
   onRemoved?: (el: Element, prefix: string | null, attrValue: string, ctx: TrackContext) => void;
   /** extra roots tracked next to the document: open shadow roots of web components (PLAN.md 4.3) */
   roots?: (ShadowRoot | Element)[];
+  /**
+   * true: open shadow roots are found and tracked by the library itself - the ones present at activation
+   * and the ones of elements added later (nested ones too), no `roots` needed. Default false.
+   * Can't see: closed shadow roots (hand them over in `roots`) and a shadow root attached to an element
+   * which is already on the page and is not a custom element being defined (nothing reports that).
+   */
+  autoBindShadowDom?: boolean;
   /** what counts as an open modal, default DEFAULT_MODAL_SELECTOR */
   modalSelector?: string;
 };
@@ -426,6 +436,34 @@ function isEditable(target: EventTarget | undefined): boolean {
   return target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target.isContentEditable;
 }
 
+/** what the observer watches in every root */
+const OBSERVE: MutationObserverInit = {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: [ATTRIBUTE],
+};
+
+/** the node (when it is an element) and all elements under it, shadow roots not entered */
+function elementsOf(node: ParentNode): Element[] {
+  const inside = Array.from(node.querySelectorAll("*"));
+
+  return node instanceof Element ? [node, ...inside] : inside;
+}
+
+/** open shadow roots of the node and of everything under it, nested ones included */
+function findShadowRoots(node: ParentNode): ShadowRoot[] {
+  const found: ShadowRoot[] = [];
+
+  for (const el of elementsOf(node)) {
+    if (el.shadowRoot) {
+      found.push(el.shadowRoot, ...findShadowRoots(el.shadowRoot));
+    }
+  }
+
+  return found;
+}
+
 let active = false;
 
 /**
@@ -443,6 +481,12 @@ export function activate(options: Options = {}): () => void {
   const modalSelector = options.modalSelector ?? DEFAULT_MODAL_SELECTOR;
 
   const roots: (Document | ShadowRoot | Element)[] = [document, ...(options.roots ?? [])];
+
+  /** autoBindShadowDom: shadow roots found by the library itself, they come and go with their hosts */
+  const autoRoots = new Set<ShadowRoot>();
+
+  /** autoBindShadowDom: names of custom elements seen on the page before their definition */
+  const awaited = new Set<string>();
 
   /** what is on the page right now, in the order of registration. The single source of truth for keydown */
   const registry = new Map<Element, Entry>();
@@ -518,6 +562,74 @@ export function activate(options: Options = {}): () => void {
       }
     }
 
+    if (options.autoBindShadowDom) {
+      // host gone: its shadow root is not tracked any more, elements inside get onRemoved
+      for (const root of autoRoots) {
+        if (!root.host.isConnected) {
+          autoRoots.delete(root);
+
+          roots.splice(roots.indexOf(root), 1);
+
+          root.querySelectorAll(`[${ATTRIBUTE}]`).forEach((el) => touched.add(el));
+        }
+      }
+
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof Element && node.isConnected) {
+            bindShadowRoots(node).forEach((el) => touched.add(el));
+          }
+        });
+      }
+    }
+
+    reconcileAll(touched);
+  }
+
+  /**
+   * autoBindShadowDom: starts to track open shadow roots under the node which are not tracked yet.
+   *
+   * @returns elements with data-keybinding found inside of them, to be registered by the caller
+   */
+  function bindShadowRoots(node: ParentNode): Element[] {
+    const found: Element[] = [];
+
+    const scanned: ParentNode[] = [node];
+
+    for (const root of findShadowRoots(node)) {
+      scanned.push(root);
+
+      if (!roots.includes(root)) {
+        roots.push(root);
+
+        autoRoots.add(root);
+
+        observer.observe(root, OBSERVE);
+
+        found.push(...root.querySelectorAll(`[${ATTRIBUTE}]`));
+      }
+    }
+
+    // custom element not defined yet has no shadow root, and nothing reports when it gets one:
+    // wait for the definition of its name, then look again
+    for (const place of scanned) {
+      for (const el of elementsOf(place)) {
+        if (el.localName.includes("-") && !customElements.get(el.localName) && !awaited.has(el.localName)) {
+          awaited.add(el.localName);
+
+          customElements.whenDefined(el.localName).then(() => {
+            if (!stopped) {
+              reconcileAll(new Set(roots.flatMap((root) => bindShadowRoots(root))));
+            }
+          });
+        }
+      }
+    }
+
+    return found;
+  }
+
+  function reconcileAll(touched: Set<Element>) {
     const errors: unknown[] = [];
 
     for (const el of touched) {
@@ -632,6 +744,19 @@ export function activate(options: Options = {}): () => void {
     }
   }
 
+  // 0. autoBindShadowDom: open shadow roots present right now join the roots
+  if (options.autoBindShadowDom) {
+    for (const root of [...roots]) {
+      for (const shadow of findShadowRoots(root)) {
+        if (!roots.includes(shadow)) {
+          roots.push(shadow);
+
+          autoRoots.add(shadow);
+        }
+      }
+    }
+  }
+
   // 1. validate everything first: when it throws nothing was started
   const found: [Element, Entry][] = [];
 
@@ -645,7 +770,7 @@ export function activate(options: Options = {}): () => void {
   const observer = new MutationObserver(onMutations);
 
   for (const root of roots) {
-    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [ATTRIBUTE] });
+    observer.observe(root, OBSERVE);
   }
 
   document.addEventListener("keydown", onKeydown);
@@ -655,6 +780,11 @@ export function activate(options: Options = {}): () => void {
   active = true;
 
   let stopped = false;
+
+  if (options.autoBindShadowDom) {
+    // nothing new to bind here (step 0 did it): this starts waiting for custom elements not defined yet
+    bindShadowRoots(document);
+  }
 
   function deactivate() {
     // called again (React cleanup, stale reference): must not switch off a later activate()
@@ -671,6 +801,8 @@ export function activate(options: Options = {}): () => void {
     document.removeEventListener("toggle", onToggle, true);
 
     registry.clear();
+
+    autoRoots.clear();
 
     modals = [];
 

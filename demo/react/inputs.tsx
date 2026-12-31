@@ -1,5 +1,5 @@
 /**
- * Demo 7 - inputs (React twin of ../vanilla/inputs.html): typing is not a shortcut (PLAN.md 4.2).
+ * Demo 8 - inputs (React twin of ../vanilla/inputs.html): typing is not a shortcut (PLAN.md 4.2).
  * Two buttons: plain "h" and "alt+k". With focus in a field where the user types (input, textarea,
  * contenteditable) "h" is ignored by the library, in a plain focusable div it is registered.
  * "alt+k" is registered in all of them.

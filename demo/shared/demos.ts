@@ -309,6 +309,54 @@ function withRoots() {
 }`,
   },
   {
+    slug: "shadowauto",
+    title: "shadow DOM auto",
+    description:
+      "autoBindShadowDom: shadow roots found by the library itself, also of components added or defined later",
+    code: `import { activate, formatShortcut } from "./keys.js";
+
+const pre = document.querySelector('[data-testid="log"]');
+
+function log(line) {
+  pre.append(line + "\\n");
+
+  pre.scrollTop = pre.scrollHeight;
+}
+
+// the three callbacks of the library: every line of the event log comes from here
+const options = {
+  // element with data-keybinding appeared (also found by the initial scan)
+  onCreated: (el, prefix, attrValue, ctx) => {
+    log(\`+ created \${el.tagName} \${attrValue}\`);
+
+    // black label under the element: "⌥ S" on macOS, "Alt+S" elsewhere
+    el.setAttribute("data-shortcut-label", formatShortcut(el));
+  },
+  // element left the page or lost the attribute
+  onRemoved: (el, prefix, attrValue, ctx) => {
+    log(\`- removed \${el.tagName} \${attrValue}\`);
+
+    el.removeAttribute("data-shortcut-label");
+  },
+  // shortcut pressed and its element found: the returned action is executed
+  onDetect: (el, prefix, attrValue, ctx) => {
+    const action = "click";
+
+    log(\`> detect  \${el.tagName} \${attrValue} -> \${action}\`);
+
+    return action;
+  },
+};
+
+// open shadow roots are found by the library: the ones on the page now, the ones of
+// components added later (nested too) and of custom elements defined later.
+// Not seen: closed shadow roots - hand those over in roots: [...]
+activate({
+  ...options,
+  autoBindShadowDom: true,
+});`,
+  },
+  {
     slug: "inputs",
     title: "inputs",
     description: "shortcuts while typing: where the press is registered and where (input, textarea) it is not",

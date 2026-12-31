@@ -306,6 +306,22 @@
                   <code>activate({ roots })</code> again
                 </li>
               </ul>
+              <p>Or let the library find the shadow roots itself (demo 7):</p>
+              <ace-editor lang="javascript" readonly>
+                <script type="ace">
+                  activate({ autoBindShadowDom: true });
+                </script>
+              </ace-editor>
+              <ul>
+                <li>
+                  tracked: open shadow roots present at activation, of elements added later (nested too) and of custom
+                  elements defined later. Dropped again when their host leaves the page
+                </li>
+                <li>
+                  not seen: closed shadow roots (hand them over in <code>roots</code>, both options work together) and a
+                  shadow root attached to a plain element which is already on the page
+                </li>
+              </ul>
             </section>
           </div>
         </div>

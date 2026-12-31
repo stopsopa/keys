@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>keys - 7. shadow DOM auto - native JS</title>
+    <link rel="stylesheet" href="../../libs/gcp-css.css" />
+    <link rel="stylesheet" href="../demo.css" />
+    <script src="../../libs/alert-box.js"></script>
+    <!-- <ace-editor>: the code in the column next to the demo (skill ace-editor-web-component) -->
+    <script
+      type="module"
+      src="../../libs/ace-web-component.js"
+      data-main-ace="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.3/ace.min.js"
+    ></script>
+  </head>
+  <body class="gcp-css">
+    <!--
+      Navigation, title, the column with the code and the event log are added by shadowauto.js (shared.ts).
+      Here only the demo: rows of two cells, controls | elements. React twin: ../react/shadowauto.html
+    -->
+    <main class="demo">
+      <section class="rows">
+        <div class="wide">
+          <alert-box type="tip">
+            With <code>autoBindShadowDom: true</code> nothing has to be handed over: the library finds open shadow roots
+            itself. Compare with demo 6, where the same component needs <code>roots</code>. Closed shadow roots stay
+            invisible: those still need <code>roots</code>.
+          </alert-box>
+        </div>
+        <div class="head">controls</div>
+        <div class="head">elements</div>
+        <div class="controls">
+          <p>Component present in the html from the start: its shadow root is found by the initial scan.</p>
+        </div>
+        <div class="stage" data-stage="present from the start">
+          <demo-card name="first" keybinding="first::alt+1"></demo-card>
+        </div>
+        <div class="controls">
+          <p>Component added and removed later: its shadow root is bound when it appears, dropped when it leaves.</p>
+          <button type="button" class="secondary" data-testid="card-add">add component</button>
+          <button type="button" class="secondary" data-testid="card-remove">remove component</button>
+        </div>
+        <div class="stage" data-stage="added later">
+          <div class="box" data-testid="host-card"></div>
+        </div>
+        <div class="controls">
+          <p>
+            <code>&lt;late-card&gt;</code> is in the html, but its class is not defined yet: no shadow root, nothing to
+            track. The library waits for the definition.
+          </p>
+          <button type="button" class="secondary" data-testid="card-define">customElements.define("late-card")</button>
+        </div>
+        <div class="stage" data-stage="defined later">
+          <late-card name="late" keybinding="late::alt+3"></late-card>
+        </div>
+      </section>
+    </main>
+    <!-- shadowauto.js is transpiled from shadowauto.ts (tsconfig.build.json) -->
+    <script type="module" src="./shadowauto.js"></script>
+  </body>
+</html>
