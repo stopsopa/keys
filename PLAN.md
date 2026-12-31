@@ -21,7 +21,7 @@ Open questions and proposed improvements of this plan: [SUGGESTED_CHANGES.md](SU
 <button data-keybinding="save-in-modal::meta+s">Save</button>
 ```
 
-- element with `disabled` attribute is never triggered
+- element which is disabled or not visible is never triggered (section 4.4)
 
 ### 2.1 Format
 
@@ -115,26 +115,59 @@ keys: unknown symbol "cmd" in data-keybinding="save::cmd+s" on <button id="save"
 ```ts
 import { activate } from "./keys.js";
 
-activate(); // defaults: every detected shortcut clicks its element
+const deactivate = activate(); // defaults: every detected shortcut clicks its element
+deactivate(); // stops everything (section 4.5)
 
 activate({
   // shortcut pressed and element found. Decides what happens
-  onDetect: function (el, attrValue) {
-    return "click"; // default. Other actions possible later
+  onDetect: function (el, prefix, attrValue, ctx) {
+    return "click"; // default. Or "focus". Any other string throws
     // return null | undefined (anything not a string): do nothing, even though the shortcut was detected
   },
   // element with data-keybinding appeared in the DOM
-  onCreated: function (el, attrValue) {},
+  onCreated: function (el, prefix, attrValue, ctx) {},
   // element with data-keybinding left the DOM
-  onRemoved: function (el, attrValue) {},
+  onRemoved: function (el, prefix, attrValue, ctx) {},
+  // extra roots to track next to the document: shadow roots of web components (section 4.3)
+  roots: [shadowRoot],
 });
 ```
+
+Arguments of all three callbacks:
+
+| argument    | value                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `el`        | the element                                                                                        |
+| `prefix`    | text before the first `::`, trimmed. `null` when the attribute has no `::`                         |
+| `attrValue` | whole value of `data-keybinding`, as written                                                       |
+| `ctx`       | `onDetect`: `{ event, shortcut, candidates }` - keyboard event, the shortcut which matched (normalised), all elements left after the modal filter (4.1). `onCreated` / `onRemoved`: `{ shortcuts }` - all shortcuts of the element, normalised |
+
+Purpose of the prefix: label / id of the element for logs, tests and decisions in `onDetect`.
+
+Actions (return value of `onDetect`), closed list for v1: `"click"` (`el.click()`), `"focus"` (`el.focus()`),
+anything which is not a string = do nothing. Unknown string throws.
 
 - all three callbacks optional
 - `onDetect` is always called when present: it can allow the default, pick another action or cancel
 - default action `click`. Design leaves room for other actions / other ways to simulate the press
 - typical use of the pair `onCreated` + `onDetect`: focus a button in `onCreated`, return `null` for it in
   `onDetect` - the library does nothing, user presses Enter and the browser triggers the natural click
+
+### 3.1 `formatShortcut(element)`
+
+```ts
+import { formatShortcut } from "./keys.js";
+
+const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Windows / Linux
+```
+
+- reads `data-keybinding` of the element, returns text for humans in the convention of the current
+  platform, `mod` resolved. Alternatives (`|`) joined with ` / `. Prefix not included
+- element without the attribute → `null`. Invalid value throws like `activate()` (section 2.4)
+- works without `activate()`
+- the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)
+  is up to the developer
+- demos: tooltip built from it with `popover-vanilla-tooltip` / `popover-react-tooltip`, never typed by hand
 
 ## 4. How it works
 
@@ -144,9 +177,88 @@ activate({
    removed node (and its descendants) → unregister + `onRemoved`.
 3. One `keydown` listener on the document: builds the shortcut from the event, finds the registered element
    with this shortcut, skips disabled ones.
-4. Element found → `onDetect(el, attrValue)` (or the default `"click"`) → action executed.
+4. Element found → `onDetect(el, prefix, attrValue, ctx)` (or the default `"click"`) → action executed.
 
 The registry (what is on the page right now) is the single source of truth for step 3 - no DOM query on keydown.
+
+### 4.1 Which element gets the press
+
+More than one element can have the same shortcut (page button + button in a modal). Fixed order of filters
+on keydown:
+
+1. take all registered elements with this shortcut
+2. drop not actionable ones (`isActionable(el)`, section 4.4)
+3. modal open: keep only elements inside the topmost one. Modal = element matching option `modalSelector`,
+   default `dialog:modal, popover-modal:popover-open` (the modal of our skills is `<popover-modal>` built on
+   `popover="manual"`, not on `showModal()`; other popovers don't count - a tooltip would block the page).
+   Order of opening known from `toggle` events (capture listener on the document)
+4. from the rest take the one registered last, `console.warn` when more than one was left
+5. pass it to `onDetect` with `ctx.candidates` (escape hatch for modals not built on `<dialog>`)
+
+### 4.2 Typing is not a shortcut
+
+1. focus in editable element (`<input>`, `<textarea>`, `<select>`, `contenteditable`): shortcuts without
+   `ctrl` / `meta` / `alt` are ignored (`h`, `shift+a`, `space` are just typing there). Shortcuts with one of
+   those modifiers work everywhere
+2. `event.repeat` (key held down) and `event.isComposing` (IME) are ignored always
+
+### 4.3 What the observer tracks
+
+Observer options: `childList`, `subtree`, `attributes` with `attributeFilter: ["data-keybinding"]`.
+
+1. element added / removed (with descendants) → `onCreated` / `onRemoved`
+2. attribute added to existing element → `onCreated`. Removed → `onRemoved`. Value changed →
+   `onRemoved(old value)` + `onCreated(new value)`
+3. element moved to another parent: the browser reports removed + added. All mutations of one batch are
+   processed together and the result compared with the registry by `el.isConnected`: element registered
+   before and still connected → no events
+
+**Shadow DOM is not tracked by default.** A `MutationObserver` on the document doesn't see inside shadow
+roots, so elements there never get to the registry. Two cases with web components:
+
+| where the element with `data-keybinding` lives                  | tracked                                       |
+| --------------------------------------------------------------- | --------------------------------------------- |
+| light DOM, also slotted into a web component (`<my-modal><button>`) | yes, nothing to do                            |
+| inside a shadow root of a web component                         | only with `activate({ roots: [shadowRoot] })` |
+
+```ts
+activate({ roots: [document.querySelector("my-component").shadowRoot] });
+```
+
+- each root gets the same treatment as the document: initial scan + own observer, one shared registry
+- works only with open shadow roots (`mode: "open"`) or when the component hands its root over
+- this has to be loud in the documentation: README section "Web components and shadow DOM", the same
+  section on the homepage (tab Format), and an alert on the page of demo 6: "shortcut inside your web
+  component doesn't work? Look at `roots`"
+
+### 4.4 Which element can be triggered
+
+One function `isActionable(el)`, checked at keydown (not at registration - state changes without mutations
+of the element itself). All have to be true:
+
+1. not `el.matches(":disabled")` - own `disabled` and `<fieldset disabled>` around
+2. not `aria-disabled="true"` - links and custom buttons have no `disabled`
+3. not inside `[inert]`
+4. `el.checkVisibility()` - `display: none` on it or on any ancestor, closed `<details>`, closed dialog
+
+Not actionable elements stay registered (`onCreated` / `onRemoved` don't depend on it), they are only
+skipped when the shortcut is pressed.
+
+### 4.5 Lifecycle and where the events are bound
+
+**No listener is ever bound to a tracked element.** All listeners are global, on the document: one `keydown`,
+one `toggle` (capture, order of modals). Tracking of elements (registry) serves only two things: `onCreated`
+/ `onRemoved` and deciding who has priority (4.1). What counts is the state at the moment of the event: the
+element has to exist and be actionable right then. Nothing to clean up on elements, nothing leaks when
+they are removed.
+
+1. `activate()` returns `deactivate()`: disconnects the observers, removes the global listeners, empties
+   the registry
+2. second `activate()` without `deactivate()` throws - clear error instead of double handling (React
+   StrictMode: `useEffect(() => activate(), [])`, the returned function is the cleanup)
+3. `onCreated` fires for elements found by the initial scan. `onRemoved` does not fire on `deactivate()`
+4. nothing touches `document` at import time (safe for SSR and node unit tests)
+5. shadow root created after `activate()`: `deactivate()` + `activate({ roots })` again
 
 ## 5. Demo site
 
@@ -176,8 +288,19 @@ Homepage tabs:
    4. button "add alternative": next captured shortcut appended after `|`
    5. output `data-keybinding="..."` + copy button
 
-Every demo page has the **event log**: `<pre>` fed by `onCreated` / `onRemoved`, one line per event:
-event name, tag name, value of `data-keybinding`. `onCreated` green, `onRemoved` red.
+Every demo page has the **event log**: one `<pre data-testid="log">` with raw text, nothing more. One line
+per event, appended as plain text in fixed format:
+
+```
++ created BUTTON save::alt+s
+- removed BUTTON save::alt+s
+> detect  BUTTON save::alt+s -> click
+> detect  BUTTON save::alt+s -> null
+```
+
+Marker, event name, tag name, value of `data-keybinding`, for detect also what `onDetect` returned (so
+cancelled presses are visible). Next to it button `data-testid="log-clear"`. Playwright asserts on the text
+of the `<pre>`.
 
 Demos:
 
@@ -185,12 +308,21 @@ Demos:
 | --- | --------------- | --------------------------------------------------------------------------------------------- |
 | 1   | static          | buttons and links present in the html from the start, shortcut clicks them                    |
 | 2   | dynamic         | buttons / links created and destroyed in different ways, the log follows every change         |
-| 3   | disabled        | toggle `disabled` on a button, shortcut ignored while disabled                                |
+| 3   | disabled        | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
 | 4   | onDetect        | focus in `onCreated` + `null` from `onDetect`, cancel, default                                |
 | 5   | modal           | page button with a shortcut + modal with a button using the same shortcut, opens and closes   |
-| 6   | web components  | buttons rendered by web components from the skills (alert, modal) - does the observer see them |
+| 6   | web components  | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it  |
+| 7   | inputs          | shortcuts while typing: where the press is registered and where (input, textarea) it is not     |
+| 8   | lifecycle       | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated |
 
-Ways of creating / destroying used in demo 2: `appendChild` / `remove`, `innerHTML`, wrapper with the button
+Demo 7 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
+and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable` and plain focusable `<div>`.
+Next to every field a live status fed by the demo: "`h` pressed here → **registered**" (green, focus on the
+div / page) or "`h` pressed here → **ignored, you are typing**" (grey, focus in a field). `alt+k` shows
+registered in all of them.
+
+Ways of creating / destroying used in demo 2: attribute `data-keybinding` added / changed / removed on an
+existing button, moving the element to another parent (log has to stay empty), `appendChild` / `remove`, `innerHTML`, wrapper with the button
 inside added at once, `replaceWith`, moving the element to another parent. React: conditional rendering, list
 with keys, unmounting whole component.
 
@@ -199,11 +331,33 @@ mostly in demo 5: we have to be able to tell which of the two buttons got the pr
 
 ## 6. Tests
 
-- unit: `node:test` + `node:assert`, `*.test.ts` run directly by node (strip types). Covers logic which
-  doesn't need a browser
+- unit: `node:test` + `node:assert`, `*.test.ts` run directly by node (strip types). Covers the pure
+  functions of section 6.1
 - e2e: Playwright, one spec per demo, run for both flavours (vanilla and React) with shared helpers.
   Elements found only by `data-testid`. Assertions: counters of the buttons + lines of the event log
 - e2e runs against the built site (`dist/` served like GitHub Pages), so vanilla pages are tested as shipped
+
+- one spec, two flavours: twins have identical `data-testid`s and identical text of the log. Each spec loops
+  `for (const flavour of ["vanilla", "react"])` and opens `demo/${flavour}/<demo>.html`. A difference between
+  the twins fails the test
+- no sleeps in e2e: the observer is asynchronous (microtask), so after every change of the DOM the test
+  first waits for its line in the log (`await expect(log).toContainText("+ created BUTTON save::alt+s")`),
+  only then presses the shortcut
+
+### 6.1 Pure functions of `keys.ts`
+
+`keys.ts` = pure functions (no DOM, exported, unit tested) + thin DOM glue (observer, global listeners)
+calling them.
+
+| function                                | does                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------- |
+| `parseAttr(value)`                      | → `{ prefix, shortcuts }`, throws on invalid value (2.4)                               |
+| `normaliseShortcut(text, platform)`     | case, order of modifiers, whitespace, `mod` resolved for the platform                  |
+| `eventToShortcut(event)`                | plain object `{ code, ctrlKey, altKey, shiftKey, metaKey }` → normalised shortcut. Used also by the generator |
+| `pickTarget(candidates, deps)`          | rule 4.1. `isActionable` and the stack of modals injected through `deps`               |
+| `formatShortcutValue(value, platform)`  | text for humans. `formatShortcut(element)` (3.1) = reads the attribute + platform, calls this |
+
+Observer and keydown wiring: covered by Playwright only, no jsdom.
 
 ## 7. xx commands
 
