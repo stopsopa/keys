@@ -344,7 +344,8 @@ mostly in demo 5: we have to be able to tell which of the two buttons got the pr
   functions of section 6.1
 - e2e: Playwright, one spec per demo, run for both flavours (vanilla and React) with shared helpers.
   Elements found only by `data-testid`. Assertions: counters of the buttons + lines of the event log
-- e2e runs against the built site (`dist/` served like GitHub Pages), so vanilla pages are tested as shipped
+- e2e runs against the built site served like GitHub Pages (`scripts/serve.ts`, section 8), so vanilla pages
+  are tested as shipped
 
 - one spec, two flavours: twins have identical `data-testid`s and identical text of the log. Each spec loops
   `for (const flavour of ["vanilla", "react"])` and opens `demo/${flavour}/<demo>.html`. A difference between
@@ -384,8 +385,8 @@ committed. Build goes first everywhere: locally `xx build` before `xx unit` / `x
 itself), in CI before the tests and before the artifact for GitHub Pages - Pages get the `.js` files from
 the CI build. `xx dev` transpiles once + keeps a watcher next to vite.
 
-Headed and headless run the same thing: same specs, same `playwright.config.ts`, same built site (`dist/`)
-served the same way. The only difference is the flag:
+Headed and headless run the same thing: same specs, same `playwright.config.ts`, same built site
+served the same way (`scripts/serve.ts`, section 8). The only difference is the flag:
 
 | who                         | command                         | mode     |
 | --------------------------- | ------------------------------- | -------- |
@@ -404,7 +405,7 @@ demo/vanilla/         native ESM demos
 demo/react/           React twins
 tests/                unit tests (*.test.ts)
 e2e/                  Playwright specs (*.e2e.ts)
-scripts/              transpile, assemble of dist/
+scripts/              transpile, serve
 index.html            homepage
 .github/              workflows, clean.sh
 ```
@@ -424,11 +425,20 @@ Locked to the current LTS, the same version locally and in the pipeline:
 
 ## 8. CI/CD (GitHub Actions)
 
-1. `tests.yml` - on push / PR: install, build, unit tests, e2e tests.
-2. `pages.yml` - on push to `main`: install, build, tests, `.github/clean.sh`, upload artifact, deploy to
-   GitHub Pages.
-3. `.github/clean.sh` - removes `node_modules` (and other build leftovers) after the build, before the
-   artifact for GitHub Pages is assembled.
+The site published to GitHub Pages = the repository itself after the build, cleaned.
+
+1. `tests.yml` - on push / PR: install, `xx type` equivalent, build, unit tests, e2e (headless).
+2. `pages.yml` - on push to `main`: install, build, tests, then:
+   1. `cp -R dist/. .` - vite output (built homepage + React demos) laid over the sources, so every page has
+      the same url as in `xx dev`
+   2. `.github/clean.sh`
+   3. upload the whole directory as the artifact, deploy to GitHub Pages
+3. `.github/clean.sh` - removes what must not be published or only adds weight: `node_modules`, `dist`,
+   `__linked`, `.git`, reports of Playwright. Runs after the build and the tests, right before the upload.
+
+Same environment for e2e locally and in CI: `scripts/serve.ts`, static server answering from `dist/` first
+and from the root of the project when the file is not there - exactly the result of step 2.1, without
+touching the sources. Playwright starts it (`webServer`) in both places.
 
 ## 9. Implementation order
 
