@@ -145,7 +145,11 @@ All options are optional. Without `onDetect` every detected shortcut clicks its 
 
 Rules to rely on:
 
-- **One `activate()` per page.** A second call without `deactivate()` throws. Call it once, at the start.
+- **One `activate()` per page.** Call it once, at the start. A second call without `deactivate()` is
+  ignored: nothing is started, the first activation keeps working, the console gets a `console.log` about it.
+  The options of the ignored call (callbacks, `roots`) are **not used** and the function it returns does
+  nothing - so never write `deactivate = activate()` a second time, it would replace the real one.
+  `isActive()` (also exported) tells if the library is running.
 - **`onDetect` returns the action**: `"click"` → `el.click()`, `"focus"` → `el.focus()`, anything which is not
   a string → nothing happens. Any other string throws. Decide by `prefix`:
 
@@ -218,27 +222,56 @@ a label or a menu. Never type that text by hand: it differs per platform and it 
 ```js
 import { formatShortcut } from "./keys/keys.js";
 
-formatShortcut(button); // data-keybinding="save::mod+s|alt+5"  ->  "⌘ S / ⌥ 5" on macOS, "Ctrl+S / Alt+5" elsewhere
+formatShortcut(button); // data-keybinding="save::mod+s|alt+5"  ->  "⌘ S | ⌥ 5" on macOS, "Ctrl+S | Alt+5" elsewhere
 formatShortcut(div); //    no data-keybinding  ->  null
 ```
 
-- `mod` is resolved, alternatives are joined with `/`, the prefix is not included
+- `mod` is resolved, alternatives are joined with `|` (` | `), the prefix is not included
 - works without `activate()`. Invalid value throws
-- the library only returns the text, displaying is yours. A label for every tracked element, always up to
-  date (also for elements added later and when the attribute changes):
+- the library only returns the text, displaying is yours
 
-  ```js
-  activate({
-    onCreated: (el) => el.setAttribute("data-shortcut-label", formatShortcut(el)), // or build your tooltip here
-    onRemoved: (el) => el.removeAttribute("data-shortcut-label"),
-  });
-  ```
+Complete example: every element with a shortcut shows it in a small black tooltip **on hover and on keyboard
+focus**. `onCreated` / `onRemoved` keep the text up to date, also for elements added later and when the
+attribute changes. No html is added: one attribute + css.
 
-  ```css
-  [data-shortcut-label]::after {
-    content: " (" attr(data-shortcut-label) ")";
-  }
-  ```
+```js
+import { activate, formatShortcut } from "./keys/keys.js";
+
+activate({
+  onCreated: (el) => el.setAttribute("data-shortcut-label", formatShortcut(el)),
+  onRemoved: (el) => el.removeAttribute("data-shortcut-label"),
+});
+```
+
+```css
+[data-shortcut-label] {
+  position: relative;
+}
+
+[data-shortcut-label]:is(:hover, :focus-visible)::after {
+  content: attr(data-shortcut-label);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font:
+    11px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+```
+
+- Visible all the time (a cheat sheet, a demo page): drop `:is(:hover, :focus-visible)` from the selector.
+- The project has its own tooltip component: use it in place of the css, create / update / remove it in the
+  same two callbacks, with `formatShortcut(el)` as its text.
+- Limits of the css version: the element must not use `::after` for something else, and a parent with
+  `overflow: hidden` cuts the tooltip off.
 
 Without an element: `formatShortcutValue(value, platform)` with `detectPlatform()` (`"mac"` | `"other"`):
 
@@ -281,7 +314,9 @@ export default function App() {
 }
 ```
 
-- Once for the whole application, **never in a component rendered many times** (the second `activate()` throws).
+- Once for the whole application, **never in a component rendered many times**: only the first call counts,
+  the others are ignored with a `console.log`, and when the component which made the first call unmounts the
+  shortcuts stop for everybody.
 - `data-keybinding` is a plain prop. `onClick` runs as usual: the library makes a real click.
 - Conditional rendering, lists, changed prop value: followed automatically, nothing to call.
 - Disable with the `disabled` prop (or `aria-disabled`, `inert`, not rendering): do not toggle the attribute
@@ -323,7 +358,8 @@ effect: `activate({ roots: [ref.current.root] })`.
 
 ## 9. Do not
 
-- Do not call `activate()` more than once without `deactivate()`, and not per component.
+- Do not call `activate()` more than once without `deactivate()`, and not per component: the extra calls are
+  ignored (see the console), their options are lost.
 - Do not add your own `keydown` listeners for shortcuts declared with `data-keybinding`.
 - Do not write `cmd`, `command`, `option`, `control`, `win`, `esc`, `return`, `del`, `/`, `+`, `,` in a
   shortcut: only the symbols of section 3 (`meta`, `alt`, `ctrl`, `escape`, `enter`, `delete`, `slash`...).
