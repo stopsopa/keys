@@ -9,10 +9,10 @@ shortcut is pressed.
 The same plan ([PLAN.md](PLAN.md)) was implemented twice, independently, by two AI models. Each
 implementation lives in its own branch and is published to its own directory of the same GitHub Pages site:
 
-| branch                                                 | built by     | demo site                              |
-| ------------------------------------------------------ | ------------ | -------------------------------------- |
-| [`fable`](https://github.com/stopsopa/keys/tree/fable) | Claude Fable | https://stopsopa.github.io/keys/fable/ |
-| [`opus`](https://github.com/stopsopa/keys/tree/opus)   | Claude Opus  | https://stopsopa.github.io/keys/opus/  |
+| branch                                                 | built by         | demo site                              |
+| ------------------------------------------------------ | ---------------- | -------------------------------------- |
+| [`fable`](https://github.com/stopsopa/keys/tree/fable) | Claude Fable 5.2 | https://stopsopa.github.io/keys/fable/ |
+| [`opus`](https://github.com/stopsopa/keys/tree/opus)   | Claude Opus 5.6  | https://stopsopa.github.io/keys/opus/  |
 
 https://stopsopa.github.io/keys/ is a page with links to both.
 
