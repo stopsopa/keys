@@ -284,3 +284,10 @@ table {
     grid-column: 1 / -1;
   }
 }
+
+/* ribbon "Fork me on GitHub" of the homepage */
+@media print {
+  github-ribbon {
+    display: none;
+  }
+}
