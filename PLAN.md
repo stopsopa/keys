@@ -211,8 +211,9 @@ Observer options: `childList`, `subtree`, `attributes` with `attributeFilter: ["
    processed together and the result compared with the registry by `el.isConnected`: element registered
    before and still connected → no events
 
-**Shadow DOM is not tracked by default.** A `MutationObserver` on the document doesn't see inside shadow
-roots, so elements there never get to the registry. Two cases with web components:
+**Open shadow roots are tracked automatically** (`autoBindShadowDom`, default `true`, changed from the
+original decision "not tracked by default"). A `MutationObserver` on the document doesn't see inside shadow
+roots, so the library finds them itself. With `autoBindShadowDom: false` (and always for closed roots):
 
 | where the element with `data-keybinding` lives                      | tracked                                       |
 | ------------------------------------------------------------------- | --------------------------------------------- |
@@ -223,7 +224,7 @@ roots, so elements there never get to the registry. Two cases with web component
 activate({ roots: [document.querySelector("my-component").shadowRoot] });
 ```
 
-- opt-in alternative `activate({ autoBindShadowDom: true })`: the library finds open shadow roots itself -
+- default `autoBindShadowDom: true`: the library finds open shadow roots itself -
   present at activation, of elements added later (the observer reports the host, its `shadowRoot` is read),
   nested ones, and of custom elements defined later (`customElements.whenDefined`). Root is dropped
   (`onRemoved` for its elements) when its host leaves the page. Not seen: closed roots (still `roots`) and

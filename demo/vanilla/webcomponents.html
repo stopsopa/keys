@@ -23,9 +23,10 @@
       <section class="rows">
         <div class="wide">
           <alert-box type="warning">
-            Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
-            shadow roots until you hand them over: <code>activate({ roots: [element.shadowRoot] })</code>. Or let the
-            library find them: demo 7.
+            Open shadow roots are tracked automatically (demo 7). This page switches that off (<code
+              >autoBindShadowDom: false</code
+            >) to show the manual way, needed for closed shadow roots: hand the root over with
+            <code>activate({ roots: [element.shadowRoot] })</code>.
           </alert-box>
         </div>
         <div class="head">controls</div>

@@ -1,5 +1,5 @@
 /**
- * Demo 7 - shadow DOM auto: activate({ autoBindShadowDom: true }). The same <demo-card> as in demo 6
+ * Demo 7 - shadow DOM auto: autoBindShadowDom, on by default. The same <demo-card> as in demo 6
  * (../shared/demo-card.ts, a button with data-keybinding in its open shadow root), but nothing is handed
  * over in `roots` - the library finds the shadow roots itself:
  *   - of a component present in the html from the start (initial scan)
@@ -17,10 +17,8 @@ defineDemoCard();
 
 const log = page("shadowauto");
 
-activate({
-  ...loggedOptions(log),
-  autoBindShadowDom: true,
-});
+// autoBindShadowDom is true by default: nothing to pass
+activate(loggedOptions(log));
 
 const host = byTestId("host-card");
 

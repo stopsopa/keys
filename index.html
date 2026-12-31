@@ -269,8 +269,9 @@
             <section class="card">
               <h2>Web components and shadow DOM</h2>
               <alert-box type="warning">
-                Shadow DOM is not tracked by default. Shortcut inside your web component doesn't work? Look at
-                <code>roots</code>.
+                Open shadow roots are tracked automatically (<code>autoBindShadowDom</code>, default <code>true</code>).
+                Shortcut inside your web component doesn't work? Its shadow root is closed, or the option is switched
+                off: look at <code>roots</code>. The table below: with <code>autoBindShadowDom: false</code>.
               </alert-box>
               <table>
                 <thead>
@@ -306,12 +307,9 @@
                   <code>activate({ roots })</code> again
                 </li>
               </ul>
-              <p>Or let the library find the shadow roots itself (demo 7):</p>
-              <ace-editor lang="javascript" readonly>
-                <script type="ace">
-                  activate({ autoBindShadowDom: true });
-                </script>
-              </ace-editor>
+              <p>
+                What the default covers (demo 7), switched off with <code>activate({ autoBindShadowDom: false })</code>:
+              </p>
               <ul>
                 <li>
                   tracked: open shadow roots present at activation, of elements added later (nested too) and of custom

@@ -28,7 +28,7 @@ const deactivate = activate({
   onCreated: (el, prefix, attrValue, ctx) => {},
   onRemoved: (el, prefix, attrValue, ctx) => {},
   roots: [], // shadow roots to track, see below
-  autoBindShadowDom: false, // true: open shadow roots are found by the library, see below
+  autoBindShadowDom: true, // default: open shadow roots are found by the library, see below
   modalSelector: "dialog:modal, popover-modal:popover-open",
 });
 
@@ -39,10 +39,11 @@ React: `useEffect(() => activate(), [])` - the returned function is the cleanup.
 
 ## Web components and shadow DOM
 
-**Shadow DOM is not tracked by default.** Shortcut inside your web component doesn't work? Look at `roots`.
+**Open shadow roots are tracked automatically** (`autoBindShadowDom`, default `true`). Shortcut inside your
+web component doesn't work? Its shadow root is closed, or the option is switched off: look at `roots`.
 
-A `MutationObserver` on the document doesn't see inside shadow roots, so elements there never get to the
-registry of the library.
+A `MutationObserver` on the document doesn't see inside shadow roots, so the library finds the open ones
+itself and observes each of them. With `autoBindShadowDom: false`:
 
 | where the element with `data-keybinding` lives                      | tracked                                       |
 | ------------------------------------------------------------------- | --------------------------------------------- |
@@ -57,11 +58,7 @@ activate({ roots: [document.querySelector("my-component").shadowRoot] });
 - works only with open shadow roots (`mode: "open"`) or when the component hands its root over
 - shadow root created after `activate()`: `deactivate()` + `activate({ roots })` again
 
-Or let the library find the shadow roots itself:
-
-```ts
-activate({ autoBindShadowDom: true });
-```
+What the default (`autoBindShadowDom: true`) covers:
 
 - open shadow roots present at activation, of elements added later (nested too) and of custom elements
   defined later are tracked, dropped again when their host leaves the page

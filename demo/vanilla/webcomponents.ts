@@ -2,8 +2,9 @@
  * Demo 6 - web components (PLAN.md 4.3). <demo-card> (../shared/demo-card.ts) has a button in its
  * shadow root and takes a slotted button:
  *   - slotted button lives in the light DOM: tracked, nothing to do
- *   - button in the shadow root: the library doesn't see it until the root is handed over with
- *     activate({ roots: [card.shadowRoot] })
+ *   - button in the shadow root: tracked automatically by default (demo 7). Here that is switched off
+ *     (autoBindShadowDom: false) to show the manual way: the library doesn't see it until the root is
+ *     handed over with activate({ roots: [card.shadowRoot] }) - the only way for closed shadow roots
  * The toggle restarts the library (deactivate() + activate()) without / with roots.
  */
 import { activate } from "../../keys/keys.ts";
@@ -20,7 +21,8 @@ const card = byTestId("card");
 
 let withRoots = false;
 
-let deactivate = activate(loggedOptions(log));
+// autoBindShadowDom is on by default: switched off here, this demo shows the manual way
+let deactivate = activate({ ...loggedOptions(log), autoBindShadowDom: false });
 
 byTestId("toggle-roots").addEventListener("click", () => {
   withRoots = !withRoots;
@@ -29,6 +31,7 @@ byTestId("toggle-roots").addEventListener("click", () => {
 
   deactivate = activate({
     ...loggedOptions(log),
+    autoBindShadowDom: false,
     roots: withRoots ? [card.shadowRoot as ShadowRoot] : [],
   });
 

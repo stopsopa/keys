@@ -1,5 +1,5 @@
 /**
- * Demo 7 - shadow DOM auto (React twin of ../vanilla/shadowauto.html): activate({ autoBindShadowDom: true }).
+ * Demo 7 - shadow DOM auto (React twin of ../vanilla/shadowauto.html): autoBindShadowDom, on by default.
  * The same <demo-card> as in demo 6 (../shared/demo-card.ts, a button with data-keybinding in its open
  * shadow root), but nothing is handed over in `roots` and no refs are needed - the library finds the
  * shadow roots itself:
@@ -28,10 +28,8 @@ function App() {
   useEffect(() => {
     clear();
 
-    return activate({
-      ...loggedOptions(add),
-      autoBindShadowDom: true,
-    });
+    // autoBindShadowDom is true by default: nothing to pass
+    return activate(loggedOptions(add));
   }, [add, clear]);
 
   return (
@@ -40,9 +38,9 @@ function App() {
       log={log}
       intro={
         <alert-box type="tip">
-          With <code>autoBindShadowDom: true</code> nothing has to be handed over: the library finds open shadow roots
-          itself. Compare with demo 6, where the same component needs <code>roots</code>. Closed shadow roots stay
-          invisible: those still need <code>roots</code>.
+          Nothing has to be handed over: by default (<code>autoBindShadowDom: true</code>) the library finds open shadow
+          roots itself. Compare with demo 6, where it is switched off and the same component needs <code>roots</code>.
+          Closed shadow roots stay invisible: those still need <code>roots</code>.
         </alert-box>
       }
     >

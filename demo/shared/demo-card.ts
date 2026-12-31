@@ -3,7 +3,8 @@
  *
  * Shows the two places where an element with data-keybinding can live in a web component (PLAN.md 4.3):
  *   - light DOM, slotted into the component: tracked by the library, nothing to do
- *   - inside of the (open) shadow root: invisible for the observer of the document, tracked only with
+ *   - inside of the (open) shadow root: invisible for the observer of the document. Found by the library
+ *     itself by default (autoBindShadowDom), with that switched off tracked only with
  *     activate({ roots: [card.shadowRoot] })
  *
  * The button in the shadow root has its own counter next to it: clicks inside of a shadow root are

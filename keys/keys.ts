@@ -19,8 +19,9 @@
  *      which should get the press (actionable, inside the topmost modal, registered last)
  *   4. onDetect() decides about the action (default "click"), the action is executed
  *
- * Shadow DOM: not tracked by default (the observer of the document doesn't see inside). Either hand the
- * roots over (activate({ roots })) or let the library find the open ones (activate({ autoBindShadowDom: true })).
+ * Shadow DOM: the observer of the document doesn't see inside of shadow roots, so by default the library
+ * finds the open ones itself and tracks them like the document (autoBindShadowDom, default true).
+ * Closed ones have to be handed over: activate({ roots }).
  *
  * No listener is ever bound to a tracked element: everything is global and removed by deactivate().
  *
@@ -80,8 +81,9 @@ export type Options = {
   /** extra roots tracked next to the document: open shadow roots of web components (PLAN.md 4.3) */
   roots?: (ShadowRoot | Element)[];
   /**
-   * true: open shadow roots are found and tracked by the library itself - the ones present at activation
-   * and the ones of elements added later (nested ones too), no `roots` needed. Default false.
+   * Default true: open shadow roots are found and tracked by the library itself - the ones present at
+   * activation and the ones of elements added later (nested ones too), no `roots` needed.
+   * false: only the document and what is given in `roots` is tracked.
    * Can't see: closed shadow roots (hand them over in `roots`) and a shadow root attached to an element
    * which is already on the page and is not a custom element being defined (nothing reports that).
    */
@@ -482,6 +484,9 @@ export function activate(options: Options = {}): () => void {
 
   const roots: (Document | ShadowRoot | Element)[] = [document, ...(options.roots ?? [])];
 
+  /** on unless switched off explicitly */
+  const autoBind = options.autoBindShadowDom !== false;
+
   /** autoBindShadowDom: shadow roots found by the library itself, they come and go with their hosts */
   const autoRoots = new Set<ShadowRoot>();
 
@@ -562,7 +567,7 @@ export function activate(options: Options = {}): () => void {
       }
     }
 
-    if (options.autoBindShadowDom) {
+    if (autoBind) {
       // host gone: its shadow root is not tracked any more, elements inside get onRemoved
       for (const root of autoRoots) {
         if (!root.host.isConnected) {
@@ -745,7 +750,7 @@ export function activate(options: Options = {}): () => void {
   }
 
   // 0. autoBindShadowDom: open shadow roots present right now join the roots
-  if (options.autoBindShadowDom) {
+  if (autoBind) {
     for (const root of [...roots]) {
       for (const shadow of findShadowRoots(root)) {
         if (!roots.includes(shadow)) {
@@ -781,7 +786,7 @@ export function activate(options: Options = {}): () => void {
 
   let stopped = false;
 
-  if (options.autoBindShadowDom) {
+  if (autoBind) {
     // nothing new to bind here (step 0 did it): this starts waiting for custom elements not defined yet
     bindShadowRoots(document);
   }

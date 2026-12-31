@@ -259,7 +259,8 @@ activate(options);
   {
     slug: "webcomponents",
     title: "web components",
-    description: "slotted button (tracked) and button in a shadow root: ignored without roots, tracked with it",
+    description:
+      "manual way (autoBindShadowDom: false): button in a shadow root ignored without roots, tracked with it",
     code: `import { activate, formatShortcut } from "./keys.js";
 
 const pre = document.querySelector('[data-testid="log"]');
@@ -295,8 +296,12 @@ const options = {
   },
 };
 
-// without roots: the button in the shadow root is invisible for the library
-let deactivate = activate(options);
+// autoBindShadowDom is on by default: switched off, this demo shows the manual way.
+// Without roots the button in the shadow root is invisible for the library
+let deactivate = activate({
+  ...options,
+  autoBindShadowDom: false,
+});
 
 // button "toggle roots": restart with the shadow root handed over (and back)
 function withRoots() {
@@ -304,6 +309,7 @@ function withRoots() {
 
   deactivate = activate({
     ...options,
+    autoBindShadowDom: false,
     roots: [document.querySelector("demo-card").shadowRoot],
   });
 }`,
@@ -311,8 +317,7 @@ function withRoots() {
   {
     slug: "shadowauto",
     title: "shadow DOM auto",
-    description:
-      "autoBindShadowDom: shadow roots found by the library itself, also of components added or defined later",
+    description: "default: open shadow roots found by the library itself, also of components added or defined later",
     code: `import { activate, formatShortcut } from "./keys.js";
 
 const pre = document.querySelector('[data-testid="log"]');
@@ -348,13 +353,12 @@ const options = {
   },
 };
 
-// open shadow roots are found by the library: the ones on the page now, the ones of
-// components added later (nested too) and of custom elements defined later.
+// autoBindShadowDom is true by default, nothing to pass: open shadow roots are found
+// by the library - the ones on the page now, the ones of components added later
+// (nested too) and of custom elements defined later.
 // Not seen: closed shadow roots - hand those over in roots: [...]
-activate({
-  ...options,
-  autoBindShadowDom: true,
-});`,
+// Switch it off: activate({ ...options, autoBindShadowDom: false });
+activate(options);`,
   },
   {
     slug: "inputs",

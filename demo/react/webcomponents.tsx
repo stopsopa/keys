@@ -2,8 +2,9 @@
  * Demo 6 - web components (React twin of ../vanilla/webcomponents.html, PLAN.md 4.3). <demo-card>
  * (../shared/demo-card.ts) has a button in its shadow root and takes a slotted button:
  *   - slotted button is rendered by React into the light DOM: tracked, nothing to do
- *   - button in the shadow root: the library doesn't see it until the root is handed over with
- *     activate({ roots: [card.shadowRoot] })
+ *   - button in the shadow root: tracked automatically by default (demo 7). Here that is switched off
+ *     (autoBindShadowDom: false) to show the manual way: the library doesn't see it until the root is
+ *     handed over with activate({ roots: [card.shadowRoot] }) - the only way for closed shadow roots
  * The toggle is a dependency of the effect: cleanup deactivate(), then activate() without / with roots.
  */
 import { useEffect, useRef, useState } from "react";
@@ -30,6 +31,8 @@ function App() {
   useEffect(() => {
     return activate({
       ...loggedOptions(add),
+      // on by default: switched off here, this demo shows the manual way
+      autoBindShadowDom: false,
       roots: withRoots ? [card.current!.shadowRoot!] : [],
     });
   }, [add, withRoots]);
@@ -40,9 +43,9 @@ function App() {
       log={log}
       intro={
         <alert-box type="warning">
-          Shortcut inside your web component doesn't work? Look at <code>roots</code>: the library doesn't see inside
-          shadow roots until you hand them over: <code>{"activate({ roots: [element.shadowRoot] })"}</code>. Or let the
-          library find them: demo 7.
+          Open shadow roots are tracked automatically (demo 7). This page switches that off (
+          <code>autoBindShadowDom: false</code>) to show the manual way, needed for closed shadow roots: hand the root
+          over with <code>{"activate({ roots: [element.shadowRoot] })"}</code>.
         </alert-box>
       }
     >
