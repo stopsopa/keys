@@ -39,7 +39,8 @@ body {
  */
 main.demo {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
+  /* the code is the widest: its lines are long, the demo and the log need less */
+  grid-template-columns: minmax(0, 6fr) minmax(0, 9fr) minmax(0, 5fr);
   gap: 24px;
   align-items: start;
   padding: 16px 20px;
@@ -72,7 +73,8 @@ main.demo {
   }
 
   .log pre {
-    height: calc(100vh - 90px);
+    /* two thirds of the viewport, the newest line always in view (scrolled to the bottom by the page) */
+    height: 66vh;
     margin: 0;
     padding: 12px;
     overflow: auto;

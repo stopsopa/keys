@@ -1,5 +1,6 @@
 /**
- * Script of the homepage (index.html), bundled by vite. Three things (PLAN.md section 5):
+ * Script of the homepage (index.html), bundled by vite. Four things (PLAN.md section 5):
+ *   0. the active tab is kept in the url (?p=...), so reload / shared link / back button keep the place
  *   1. tab Demos: rows of the table from the shared list of demos, links to both flavours
  *   2. tab Format: rows of the table of problematic shortcuts (PLAN.md 2.3) - the same data the generator
  *      uses for its warnings, so the two can't drift apart
@@ -18,6 +19,9 @@ import {
 } from "../keys/keys.ts";
 import type { Platform } from "../keys/keys.ts";
 
+import { createLocationStore } from "../libs/queryparams/core/locationStore.ts";
+import { createQueryParams } from "../libs/queryparams/core/queryParams.ts";
+
 import { DEMOS } from "./shared/demos.ts";
 
 const platform = detectPlatform();
@@ -29,6 +33,50 @@ function byTestId<T extends HTMLElement = HTMLElement>(testid: string): T {
 function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// 0. navigation of the page (the active tab) lives in the url: ?p=format, ?p=generator (skill queryparams-vanilla)
+//    reload, shared link and the back button of the browser land on the same tab. Default tab: no parameter
+// ---------------------------------------------------------------------------------------------------------
+
+/** names of the tabs in the url, in the order of the buttons in index.html */
+const TABS = ["demos", "format", "generator"];
+
+const qp = createQueryParams({
+  tab: {
+    default: TABS[0],
+    key: "p",
+    history: "push",
+    encode: (value) => value,
+    decode: (value) => (TABS.includes(value) ? value : TABS[0]),
+  },
+});
+
+const store = createLocationStore(qp);
+
+const tabs = byTestId("tabs");
+
+/** libs/vanilla-tabs.esm.js, enabled by the inline script of index.html which runs before this module */
+const vanillaTabs = (window as unknown as { vanillaTabs: { activeByIndex: (element: Element, index: number) => void } })
+  .vanillaTabs;
+
+// url -> tabs (also back / forward of the browser)
+function renderTab() {
+  vanillaTabs.activeByIndex(tabs, TABS.indexOf(store.getParams().tab));
+}
+
+store.subscribe(renderTab);
+
+renderTab();
+
+// tabs -> url
+document.addEventListener("vanilla-tabs:change", (event) => {
+  const detail = (event as CustomEvent<{ parent: Element; index: number }>).detail;
+
+  if (detail.parent === tabs) {
+    store.setParam("tab", TABS[detail.index]);
+  }
+});
 
 // ---------------------------------------------------------------------------------------------------------
 // 1. table of the demos

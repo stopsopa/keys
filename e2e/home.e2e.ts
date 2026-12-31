@@ -100,3 +100,44 @@ test("home: generator", async ({ page }) => {
 
   await output.toBeEmpty();
 });
+
+test("home: active tab is kept in the url (?p=)", async ({ page }) => {
+  await page.goto("");
+
+  await expect(page.getByTestId("demos")).toBeVisible();
+
+  await page.getByTestId("tab-format").click();
+
+  await expect(page).toHaveURL(/\?p=format$/);
+  await expect(page.getByTestId("problems")).toBeVisible();
+
+  await page.getByTestId("tab-generator").click();
+
+  await expect(page).toHaveURL(/\?p=generator$/);
+
+  // reload lands on the same tab
+  await page.reload();
+
+  await expect(page.getByTestId("gen-capture")).toBeVisible();
+  await expect(page.getByTestId("demos")).toBeHidden();
+
+  // back button of the browser goes through the tabs
+  await page.goBack();
+
+  await expect(page).toHaveURL(/\?p=format$/);
+  await expect(page.getByTestId("problems")).toBeVisible();
+
+  await page.goBack();
+
+  await expect(page).not.toHaveURL(/p=/);
+  await expect(page.getByTestId("demos")).toBeVisible();
+
+  // link straight to a tab, unknown value falls back to the first one
+  await page.goto("?p=generator");
+
+  await expect(page.getByTestId("gen-capture")).toBeVisible();
+
+  await page.goto("?p=nonsense");
+
+  await expect(page.getByTestId("demos")).toBeVisible();
+});

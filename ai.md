@@ -34,3 +34,4 @@ Files copied from skills, used by the demo site (homepage, demo/vanilla, demo/re
 - [modal.js](libs/modal.js), [PopoverModal.tsx](libs/PopoverModal.tsx) - modal (`popover-vanilla-modal-dialog`, `popover-react-modal-dialog`)
 - [vanilla-tabs.css](libs/vanilla-tabs.css), [vanilla-tabs.esm.js](libs/vanilla-tabs.esm.js) - tabs of the homepage (`vanilla-tabs`)
 - [alert-box.js](libs/alert-box.js) - `<alert-box>` (`alert-webcomponent`)
+- [queryparams/core/](libs/queryparams/core/) - state in the url, `?p=` = active tab of the homepage (`queryparams-vanilla`)

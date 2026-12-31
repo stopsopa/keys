@@ -88,6 +88,13 @@ export function Page({
 
   const source = useRef<HTMLElement>(null);
 
+  const pre = useRef<HTMLPreElement>(null);
+
+  // the event log follows its end: the newest line is always in view
+  useEffect(() => {
+    pre.current!.scrollTop = pre.current!.scrollHeight;
+  }, [log.lines]);
+
   // live html of the elements: printed again after every change of the DOM, whoever made it
   useEffect(() => watchSource(rows.current!, source.current!), []);
 
@@ -138,7 +145,7 @@ export function Page({
               clear
             </button>
           </div>
-          <pre data-testid="log">{log.lines.map((line) => `${line}\n`).join("")}</pre>
+          <pre data-testid="log" ref={pre}>{log.lines.map((line) => `${line}\n`).join("")}</pre>
         </aside>
       </main>
     </>

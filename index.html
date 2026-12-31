@@ -28,7 +28,8 @@
       >), the library watches the page and clicks the element when the shortcut is pressed.
     </p>
 
-    <div data-vanilla-tabs>
+    <!-- active tab is kept in the url (?p=format, ?p=generator) by demo/home.ts -->
+    <div data-vanilla-tabs data-testid="tabs">
       <div data-buttons>
         <button type="button" class="no-gcp-css" data-testid="tab-demos">Demos</button>
         <button type="button" class="no-gcp-css" data-testid="tab-format">Format</button>
@@ -356,7 +357,9 @@
               <p>
                 <button type="button" data-testid="gen-copy">copy</button>
                 <!-- tooltip of the copy button (skill popover-vanilla-tooltip), shown for a moment by demo/home.ts -->
-                <span id="gen-copied" data-testid="gen-copied" popover="hint" data-popover class="top tooltip">copied</span>
+                <span id="gen-copied" data-testid="gen-copied" popover="hint" data-popover class="top tooltip"
+                  >copied</span
+                >
               </p>
               <p>shown to the user (<code>formatShortcut()</code>): <strong data-testid="gen-preview">-</strong></p>
               <div data-testid="gen-warnings"></div>

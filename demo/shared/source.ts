@@ -39,7 +39,10 @@ function openTag(el: Element): string {
   for (const attr of Array.from(el.attributes)) {
     const isDemoClass = attr.name === "class" && (attr.value === "box" || attr.value === "");
 
-    if (!SKIP_ATTRIBUTES.includes(attr.name) && !isDemoClass) {
+    // left behind by React after the last property of the style was removed
+    const isEmptyStyle = attr.name === "style" && attr.value === "";
+
+    if (!SKIP_ATTRIBUTES.includes(attr.name) && !isDemoClass && !isEmptyStyle) {
       attrs += attr.value === "" ? ` ${attr.name}` : ` ${attr.name}="${escapeAttr(attr.value)}"`;
     }
   }
