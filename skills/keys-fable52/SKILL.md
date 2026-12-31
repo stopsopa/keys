@@ -224,21 +224,50 @@ formatShortcut(div); //    no data-keybinding  ->  null
 
 - `mod` is resolved, alternatives are joined with `|` (` | `), the prefix is not included
 - works without `activate()`. Invalid value throws
-- the library only returns the text, displaying is yours. A label for every tracked element, always up to
-  date (also for elements added later and when the attribute changes):
+- the library only returns the text, displaying is yours
 
-  ```js
-  activate({
-    onCreated: (el) => el.setAttribute("data-shortcut-label", formatShortcut(el)), // or build your tooltip here
-    onRemoved: (el) => el.removeAttribute("data-shortcut-label"),
-  });
-  ```
+Complete example: every element with a shortcut shows it in a small black tooltip **on hover and on keyboard
+focus**. `onCreated` / `onRemoved` keep the text up to date, also for elements added later and when the
+attribute changes. No html is added: one attribute + css.
 
-  ```css
-  [data-shortcut-label]::after {
-    content: " (" attr(data-shortcut-label) ")";
-  }
-  ```
+```js
+import { activate, formatShortcut } from "./keys/keys.js";
+
+activate({
+  onCreated: (el) => el.setAttribute("data-shortcut-label", formatShortcut(el)),
+  onRemoved: (el) => el.removeAttribute("data-shortcut-label"),
+});
+```
+
+```css
+[data-shortcut-label] {
+  position: relative;
+}
+
+[data-shortcut-label]:is(:hover, :focus-visible)::after {
+  content: attr(data-shortcut-label);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font:
+    11px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+```
+
+- Visible all the time (a cheat sheet, a demo page): drop `:is(:hover, :focus-visible)` from the selector.
+- The project has its own tooltip component: use it in place of the css, create / update / remove it in the
+  same two callbacks, with `formatShortcut(el)` as its text.
+- Limits of the css version: the element must not use `::after` for something else, and a parent with
+  `overflow: hidden` cuts the tooltip off.
 
 Without an element: `formatShortcutValue(value, platform)` with `detectPlatform()` (`"mac"` | `"other"`):
 
