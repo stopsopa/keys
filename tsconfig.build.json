@@ -1,0 +1,23 @@
+{
+  // Transpilation for the browser: x.ts -> x.js (+ x.d.ts) right next to the source, file by file, no bundling.
+  // The output is loaded by the vanilla demos as native ES modules. Imports of "./x.ts" become "./x.js".
+  // Generated files are gitignored. React demos are not here: vite builds them.
+  //   pnpm transpile            once
+  //   xx transpile              watch mode
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "declaration": true,
+    "skipLibCheck": true,
+
+    "strict": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["keys/*.ts", "demo/vanilla/**/*.ts"],
+  "exclude": ["**/*.d.ts"]
+}

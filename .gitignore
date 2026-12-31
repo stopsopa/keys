@@ -1,1 +1,14 @@
 node_modules
+/dist/
+/var/
+/__linked/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+.DS_Store
+
+# transpiled by tsc -p tsconfig.build.json (xx build, xx transpile) - never committed, see PLAN.md section 7
+/keys/*.js
+/keys/*.d.ts
+/demo/vanilla/**/*.js
+/demo/vanilla/**/*.d.ts

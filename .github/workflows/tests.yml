@@ -1,0 +1,39 @@
+name: tests
+
+# Everything xx test runs locally, in the same order: build (transpile + typecheck + vite), unit tests,
+# Playwright (headless) against the built site served by scripts/serve.ts.
+# On main the same steps run as a part of pages.yml, before the deployment.
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # version of pnpm: "packageManager" in package.json
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          # the same version as locally (asdf)
+          node-version-file: .tool-versions
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # transpile (*.js next to *.ts, not committed) + typecheck + vite build to dist/
+      - run: pnpm run build
+      - run: pnpm run unit
+
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run e2e
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

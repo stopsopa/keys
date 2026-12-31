@@ -1,0 +1,73 @@
+name: pages
+
+# Builds, tests and publishes the demo site to GitHub Pages: https://stopsopa.github.io/keys/
+#
+# The published site = the repository itself after the build, cleaned (PLAN.md section 8):
+#   build -> tests -> dist/ copied over the root -> .github/clean.sh -> whole directory is the artifact
+#
+# One time setup: repository Settings -> Pages -> Source: "GitHub Actions"
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # version of pnpm: "packageManager" in package.json
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          # the same version as locally (asdf)
+          node-version-file: .tool-versions
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # transpile (*.js next to *.ts, not committed) + typecheck + vite build to dist/
+      - run: pnpm run build
+      - run: pnpm run unit
+
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run e2e
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      # built homepage + React demos laid over their sources: every page keeps the url it has in xx dev.
+      # scripts/serve.ts gave the e2e tests above exactly this layout
+      - name: dist/ over the root
+        run: cp -R dist/. .
+
+      - name: remove what must not be published
+        run: /bin/bash .github/clean.sh
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
