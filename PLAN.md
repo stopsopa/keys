@@ -17,8 +17,7 @@ Open questions and proposed improvements of this plan: [SUGGESTED_CHANGES.md](SU
 ## 2. Declaring a shortcut
 
 ```html
-<button data-keybinding="meta+h">Help</button>
-<button data-keybinding="save-in-modal::meta+s">Save</button>
+<button data-keybinding="meta+h">Help</button> <button data-keybinding="save-in-modal::meta+s">Save</button>
 ```
 
 - element which is disabled or not visible is never triggered (section 4.4)
@@ -30,9 +29,7 @@ Open questions and proposed improvements of this plan: [SUGGESTED_CHANGES.md](SU
 ```
 
 ```html
-data-keybinding="anything we want ::mod+h|alt+5"
-data-keybinding="mod+h|alt+5"
-data-keybinding="alt+5"
+data-keybinding="anything we want ::mod+h|alt+5" data-keybinding="mod+h|alt+5" data-keybinding="alt+5"
 data-keybinding="space"
 ```
 
@@ -58,14 +55,14 @@ Modifiers:
 
 Keys:
 
-| group       | symbols                                                                                       |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| letters     | `a` - `z`                                                                                     |
-| digits      | `0` - `9`                                                                                     |
-| function    | `f1` - `f12`                                                                                  |
-| arrows      | `up` `down` `left` `right`                                                                    |
-| navigation  | `home` `end` `pageup` `pagedown`                                                              |
-| editing     | `enter` `escape` `tab` `space` `backspace` `delete` `insert`                                  |
+| group       | symbols                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| letters     | `a` - `z`                                                                                                         |
+| digits      | `0` - `9`                                                                                                         |
+| function    | `f1` - `f12`                                                                                                      |
+| arrows      | `up` `down` `left` `right`                                                                                        |
+| navigation  | `home` `end` `pageup` `pagedown`                                                                                  |
+| editing     | `enter` `escape` `tab` `space` `backspace` `delete` `insert`                                                      |
 | punctuation | `minus` `equal` `comma` `period` `slash` `backslash` `semicolon` `quote` `backquote` `bracketleft` `bracketright` |
 
 Punctuation has names because `+`, `|` and `:` are separators of the format. Keys are matched by physical
@@ -77,15 +74,15 @@ Valid for the library (no throw), but they don't work or do harm. Shown as a tab
 (tab Format) next to the list of symbols, each with the explanation. The generator shows the warning when
 the captured shortcut is on this list.
 
-| level         | shortcuts                                                                              | problem                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| level         | shortcuts                                                                                                      | problem                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | never arrives | macOS: `meta+h` `meta+q` `meta+tab` `meta+space` `meta+backquote` `ctrl+up/down/left/right` `meta+shift+3/4/5` | handled by the operating system (hide, quit, app switcher, Spotlight, Mission Control, screenshot), the page gets no `keydown` |
-| never arrives | Windows: `meta+<anything>` `alt+tab` `alt+f4` `alt+space`                                | Windows key combinations and window management belong to the system                                      |
-| can't cancel  | `mod+w` `mod+t` `mod+n` `mod+shift+t` `mod+shift+n` `ctrl+tab` `ctrl+shift+tab`          | reserved by the browser: `keydown` may arrive, `preventDefault()` is ignored - tab / window closes or opens anyway |
-| risky         | `f11` `f12` `mod+l` `mod+shift+i` `alt+left` `alt+right` (mac: `meta+left` `meta+right`) | fullscreen, devtools, address bar, history back / forward - depends on the browser if it can be cancelled |
-| steals        | `mod+s` `mod+p` `mod+f` `mod+r` `f5` `mod+a` `mod+c` `mod+v` `mod+x` `mod+z`             | works, but takes away what the user expects (save, print, find, reload, clipboard, undo)                 |
-| steals        | `tab` `enter` `space` `escape` arrows `backspace` `home` `end` `pageup` `pagedown` without modifier | works, but breaks keyboard navigation, scrolling, activating the focused element, closing of dialogs    |
-| layout        | `alt+<letter>` `alt+<digit>`                                                             | macOS: types a character (`alt+h` → `˙`) - fine outside inputs. Windows: collides with browser menu / `accesskey` |
+| never arrives | Windows: `meta+<anything>` `alt+tab` `alt+f4` `alt+space`                                                      | Windows key combinations and window management belong to the system                                                            |
+| can't cancel  | `mod+w` `mod+t` `mod+n` `mod+shift+t` `mod+shift+n` `ctrl+tab` `ctrl+shift+tab`                                | reserved by the browser: `keydown` may arrive, `preventDefault()` is ignored - tab / window closes or opens anyway             |
+| risky         | `f11` `f12` `mod+l` `mod+shift+i` `alt+left` `alt+right` (mac: `meta+left` `meta+right`)                       | fullscreen, devtools, address bar, history back / forward - depends on the browser if it can be cancelled                      |
+| steals        | `mod+s` `mod+p` `mod+f` `mod+r` `f5` `mod+a` `mod+c` `mod+v` `mod+x` `mod+z`                                   | works, but takes away what the user expects (save, print, find, reload, clipboard, undo)                                       |
+| steals        | `tab` `enter` `space` `escape` arrows `backspace` `home` `end` `pageup` `pagedown` without modifier            | works, but breaks keyboard navigation, scrolling, activating the focused element, closing of dialogs                           |
+| layout        | `alt+<letter>` `alt+<digit>`                                                                                   | macOS: types a character (`alt+h` → `˙`) - fine outside inputs. Windows: collides with browser menu / `accesskey`              |
 
 Safe choice: `alt+<key>` and `ctrl+shift+<key>` / `mod+shift+<key>` outside of the rows above, plain letters
 on pages without text inputs. Demos and e2e tests use only those.
@@ -135,11 +132,11 @@ activate({
 
 Arguments of all three callbacks:
 
-| argument    | value                                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| `el`        | the element                                                                                        |
-| `prefix`    | text before the first `::`, trimmed. `null` when the attribute has no `::`                         |
-| `attrValue` | whole value of `data-keybinding`, as written                                                       |
+| argument    | value                                                                                                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `el`        | the element                                                                                                                                                                                                                                    |
+| `prefix`    | text before the first `::`, trimmed. `null` when the attribute has no `::`                                                                                                                                                                     |
+| `attrValue` | whole value of `data-keybinding`, as written                                                                                                                                                                                                   |
 | `ctx`       | `onDetect`: `{ event, shortcut, candidates }` - keyboard event, the shortcut which matched (normalised), all elements left after the modal filter (4.1). `onCreated` / `onRemoved`: `{ shortcuts }` - all shortcuts of the element, normalised |
 
 Purpose of the prefix: label / id of the element for logs, tests and decisions in `onDetect`.
@@ -162,7 +159,7 @@ const tooltipMsg = formatShortcut(element); // "⌘ S" on macOS, "Ctrl+S" on Win
 ```
 
 - reads `data-keybinding` of the element, returns text for humans in the convention of the current
-  platform, `mod` resolved. Alternatives (`|`) joined with ` / `. Prefix not included
+  platform, `mod` resolved. Alternatives (`|`) joined with `/`. Prefix not included
 - element without the attribute → `null`. Invalid value throws like `activate()` (section 2.4)
 - works without `activate()`
 - the library ends here: how the text gets displayed (`title`, tooltip component, label inside the button)
@@ -216,10 +213,10 @@ Observer options: `childList`, `subtree`, `attributes` with `attributeFilter: ["
 **Shadow DOM is not tracked by default.** A `MutationObserver` on the document doesn't see inside shadow
 roots, so elements there never get to the registry. Two cases with web components:
 
-| where the element with `data-keybinding` lives                  | tracked                                       |
-| --------------------------------------------------------------- | --------------------------------------------- |
+| where the element with `data-keybinding` lives                      | tracked                                       |
+| ------------------------------------------------------------------- | --------------------------------------------- |
 | light DOM, also slotted into a web component (`<my-modal><button>`) | yes, nothing to do                            |
-| inside a shadow root of a web component                         | only with `activate({ roots: [shadowRoot] })` |
+| inside a shadow root of a web component                             | only with `activate({ roots: [shadowRoot] })` |
 
 ```ts
 activate({ roots: [document.querySelector("my-component").shadowRoot] });
@@ -304,16 +301,16 @@ of the `<pre>`.
 
 Demos:
 
-| #   | demo            | what it shows                                                                                 |
-| --- | --------------- | --------------------------------------------------------------------------------------------- |
-| 1   | static          | buttons and links present in the html from the start, shortcut clicks them                    |
-| 2   | dynamic         | buttons / links created and destroyed in different ways, the log follows every change         |
-| 3   | disabled        | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
-| 4   | onDetect        | focus in `onCreated` + `null` from `onDetect`, cancel, default                                |
-| 5   | modal           | page button with a shortcut + modal with a button using the same shortcut, opens and closes   |
-| 6   | web components  | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it  |
-| 7   | inputs          | shortcuts while typing: where the press is registered and where (input, textarea) it is not     |
-| 8   | lifecycle       | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated |
+| #   | demo           | what it shows                                                                                                                              |
+| --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | static         | buttons and links present in the html from the start, shortcut clicks them                                                                 |
+| 2   | dynamic        | buttons / links created and destroyed in different ways, the log follows every change                                                      |
+| 3   | disabled       | every way of blocking a button, each with a toggle: `disabled`, `<fieldset disabled>`, `aria-disabled` on a link, `inert`, `display: none` |
+| 4   | onDetect       | focus in `onCreated` + `null` from `onDetect`, cancel, default                                                                             |
+| 5   | modal          | page button with a shortcut + modal with a button using the same shortcut, opens and closes                                                |
+| 6   | web components | slotted button (tracked) and button in a shadow root: ignored without `roots`, tracked with it                                             |
+| 7   | inputs         | shortcuts while typing: where the press is registered and where (input, textarea) it is not                                                |
+| 8   | lifecycle      | buttons activate / deactivate, second activate shows the error, shortcuts dead while deactivated                                           |
 
 Demo 7 (inputs): alert (`alert-webcomponent`) on top explains what the page shows. Two buttons: plain `h`
 and `alt+k`, each with counter. Below: `<input>`, `<textarea>`, `contenteditable` and plain focusable `<div>`.
@@ -359,45 +356,62 @@ mostly in demo 5: we have to be able to tell which of the two buttons got the pr
 `keys.ts` = pure functions (no DOM, exported, unit tested) + thin DOM glue (observer, global listeners)
 calling them.
 
-| function                                | does                                                                                   |
-| --------------------------------------- | -------------------------------------------------------------------------------------- |
-| `parseAttr(value)`                      | → `{ prefix, shortcuts }`, throws on invalid value (2.4)                               |
-| `normaliseShortcut(text, platform)`     | case, order of modifiers, whitespace, `mod` resolved for the platform                  |
-| `eventToShortcut(event)`                | plain object `{ code, ctrlKey, altKey, shiftKey, metaKey }` → normalised shortcut. Used also by the generator |
-| `pickTarget(candidates, deps)`          | rule 4.1. `isActionable` and the stack of modals injected through `deps`               |
-| `formatShortcutValue(value, platform)`  | text for humans. `formatShortcut(element)` (3.1) = reads the attribute + platform, calls this |
+| function                               | does                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `parseAttr(value)`                     | → `{ prefix, shortcuts }`, throws on invalid value (2.4)                                                      |
+| `normaliseShortcut(text, platform)`    | case, order of modifiers, whitespace, `mod` resolved for the platform                                         |
+| `eventToShortcut(event)`               | plain object `{ code, ctrlKey, altKey, shiftKey, metaKey }` → normalised shortcut. Used also by the generator |
+| `pickTarget(candidates, deps)`         | rule 4.1. `isActionable` and the stack of modals injected through `deps`                                      |
+| `formatShortcutValue(value, platform)` | text for humans. `formatShortcut(element)` (3.1) = reads the attribute + platform, calls this                 |
 
 Observer and keydown wiring: covered by Playwright only, no jsdom.
 
 ## 7. xx commands
 
-| command    | what it does                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| `xx build` | transpile all ts (especially `keys.ts` → `keys.js`) + vite build of the site to `dist/`  |
-| `xx dev`   | vite dev mode, static files served from the root of the project                          |
-| `xx unit`  | all node.js unit tests                                                                   |
-| `xx e2e`   | all Playwright tests, headed - for a human watching locally                              |
-| `xx test`  | everything CI runs, in the same order (unit, build, e2e headless)                        |
-| `xx type`  | typecheck of the whole project: library, demos (vite / React), scripts, tests, e2e, configs (`tsc -b`) |
+| command           | what it does                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `xx build`        | transpile all ts (especially `keys.ts` → `keys.js`) + vite build of the site to `dist/`                |
+| `xx dev`          | vite dev mode on `DEV_PORT`, static files served from the root of the project                          |
+| `xx transpile`    | watch: `keys/*.ts`, `demo/vanilla/**/*.ts` → `*.js` next to them                                       |
+| `xx "type watch"` | watch: typecheck of the whole project                                                                  |
+| `xx all`          | the three above in one terminal                                                                        |
+| `xx unit`         | all node.js unit tests                                                                                 |
+| `xx e2e`          | all Playwright tests, headed - for a human watching locally                                            |
+| `xx test`         | everything CI runs, in the same order (unit, build, e2e headless)                                      |
+| `xx type`         | typecheck of the whole project: library, demos (vite / React), scripts, tests, e2e, configs (`tsc -b`) |
 
 Transpiled files (`keys/keys.js`, `keys/keys.d.ts`, `.js` of vanilla demos) are generated, gitignored, never
 committed. Build goes first everywhere: locally `xx build` before `xx unit` / `xx e2e` (`xx test` does it by
 itself), in CI before the tests and before the artifact for GitHub Pages - Pages get the `.js` files from
-the CI build. `xx dev` transpiles once + keeps a watcher next to vite.
+the CI build.
+
+Transpilation = `tsc -p tsconfig.build.json` (no bundling, `./x.ts` imports rewritten to `./x.js`).
+Typecheck = `tsc -b` (`tsconfig.app.json`: browser code, `tsconfig.node.json`: node code), both `noEmit`.
+
+The three watchers (`dev`, `transpile`, `type watch`) run under `bash/keep.sh`: restarted when they die
+(also after a crash on broken code), output in the terminal and live in `var/log/dev.log`,
+`var/log/transpile.log`, `var/log/type.log` (gitignored) - so an AI agent can read it.
+
+Ports live only in `.env` (committed): `DEV_PORT` (vite), `E2E_PORT` (`scripts/serve.ts` for Playwright).
+Node scripts get them through `node --env-file=.env`. Two clones worked on in parallel use different ports:
+`FABLE.md`, `OPUS.md`.
+
+Every xx command has its `pnpm run` twin for CI and AI agents: `build`, `type`, `unit`, `e2e`, `ci` (= `xx test`).
 
 Headed and headless run the same thing: same specs, same `playwright.config.ts`, same built site
 served the same way (`scripts/serve.ts`, section 8). The only difference is the flag:
 
-| who                         | command                         | mode     |
-| --------------------------- | ------------------------------- | -------- |
-| human, locally              | `xx e2e`                        | headed   |
-| CI                          | `pnpm e2e`                      | headless |
-| AI agent working on the project locally | `pnpm e2e`          | headless, always |
+| who                                     | command        | mode             |
+| --------------------------------------- | -------------- | ---------------- |
+| human, locally                          | `xx e2e`       | headed           |
+| CI                                      | `pnpm run e2e` | headless         |
+| AI agent working on the project locally | `pnpm run e2e` | headless, always |
 
 ### 7.1 Layout
 
 One pnpm package in the root (like queryParams). The vite scaffold in `keys/` (`App.tsx`, assets, own
-`package.json`, `package-lock.json`) is deleted, its vite / tsconfig / eslint configs move to the root.
+`package.json`, `package-lock.json`) is deleted, its vite / tsconfig configs moved to the root (eslint of the
+scaffold dropped, not part of the pipeline).
 
 ```
 keys/keys.ts          the library (+ generated, gitignored keys.js, keys.d.ts next to it)
@@ -405,7 +419,10 @@ demo/vanilla/         native ESM demos
 demo/react/           React twins
 tests/                unit tests (*.test.ts)
 e2e/                  Playwright specs (*.e2e.ts)
-scripts/              transpile, serve
+scripts/serve.ts      static server of the built site for e2e (section 8)
+bash/keep.sh          supervisor of the watchers
+.env                  ports
+var/                  logs and pid files of the watchers (gitignored)
 index.html            homepage
 .github/              workflows, clean.sh
 ```
@@ -417,7 +434,7 @@ skill itself is not part of this plan.
 
 Locked to the current LTS, the same version locally and in the pipeline:
 
-- `.tool-versions` (`nodejs 26.15.1`) - asdf locally
+- `.tool-versions` (`nodejs 26.15.1`, `pnpm 10.33.0`) - asdf locally
 - `.nvmrc` (`v26.15.1`) - has to match `.tool-versions`, mismatch is an error
 - CI: `actions/setup-node` with `node-version-file: .tool-versions`
 - `engines.node` in `package.json`: `>=26`
@@ -427,14 +444,18 @@ Locked to the current LTS, the same version locally and in the pipeline:
 
 The site published to GitHub Pages = the repository itself after the build, cleaned.
 
-1. `tests.yml` - on push / PR: install, `xx type` equivalent, build, unit tests, e2e (headless).
+1. `tests.yml` - on push (not `main`) / PR: install, build (transpile + typecheck + vite), unit tests, e2e
+   (headless).
 2. `pages.yml` - on push to `main`: install, build, tests, then:
    1. `cp -R dist/. .` - vite output (built homepage + React demos) laid over the sources, so every page has
       the same url as in `xx dev`
    2. `.github/clean.sh`
    3. upload the whole directory as the artifact, deploy to GitHub Pages
 3. `.github/clean.sh` - removes what must not be published or only adds weight: `node_modules`, `dist`,
-   `__linked`, `.git`, reports of Playwright. Runs after the build and the tests, right before the upload.
+   `__linked`, `var`, reports of Playwright. Runs after the build and the tests, right before the upload.
+   `.git` and other dot files stay: the upload of the artifact skips them. Refuses to run outside of CI
+   (without `--force`).
+4. One time setup: repository Settings → Pages → Source: "GitHub Actions".
 
 Same environment for e2e locally and in CI: `scripts/serve.ts`, static server answering from `dist/` first
 and from the root of the project when the file is not there - exactly the result of step 2.1, without
@@ -442,10 +463,12 @@ touching the sources. Playwright starts it (`webServer`) in both places.
 
 ## 9. Implementation order
 
-1. Tooling: project layout, `.nvmrc` + `.tool-versions`, vite, transpile script, xx commands.
+1. **DONE** Tooling: project layout, `.nvmrc` + `.tool-versions`, vite, transpilation, xx commands, GitHub
+   Actions (tests + Pages), `clean.sh`. Pipeline proven by placeholders: `keys/keys.ts`,
+   `tests/keys.test.ts`, `e2e/smoke.e2e.ts`, `index.html`, `demo/*/smoke.*` - to be replaced.
 2. `keys.ts` part 1: registry + MutationObserver + `onCreated` / `onRemoved`. Demo 2 with the event log.
 3. `keys.ts` part 2: shortcut parsing, `keydown`, `onDetect`, `click`, `disabled`. Demos 1, 3, 4.
 4. Demos 5 and 6 (modal, web components).
 5. React twins of all demos, homepage with tabs and the table.
 6. Unit tests, Playwright tests.
-7. GitHub Actions: tests + Pages, `clean.sh`.
+7. First push to `main`: check the run of `pages.yml` and the published site.

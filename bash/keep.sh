@@ -118,8 +118,9 @@ function cleanup {
 
     OLD_COMMAND="$(sed -n '2p' "${PIDFILE}")"
 
-    # PID might have been given to another process since: kill only if it is still our command
-    if [[ "${OLD_PID}" =~ ^[0-9]+$ && "$(ps -p "${OLD_PID}" -o command= 2> /dev/null)" == "${OLD_COMMAND}" ]]; then
+    # PID might have been given to another process since: kill only if it is still our command.
+    # Compared without the first word: "node" is a shim (asdf), ps shows the full path of the real binary
+    if [[ "${OLD_PID}" =~ ^[0-9]+$ && "$(ps -p "${OLD_PID}" -o command= 2> /dev/null)" == *" ${OLD_COMMAND#* }" ]]; then
 
       kill -TERM -- "-${OLD_PID}" 1> /dev/null 2> /dev/null
     fi
