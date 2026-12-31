@@ -234,7 +234,7 @@ activate({ roots: [document.querySelector("my-component").shadowRoot] });
 
 - each root gets the same treatment as the document: initial scan + own observer, one shared registry
 - closed shadow root: only when the component hands its root over, in `roots`
-- this has to be loud in the documentation: README section "Web components and shadow DOM", the same
+- this has to be loud in the documentation: `keys/README.md` section "Web components and shadow DOM", the same
   section on the homepage (tab Format), and an alert on the page of demo 6: "shortcut inside your web
   component doesn't work? Look at `roots`"
 
@@ -477,23 +477,40 @@ Locked to the current LTS, the same version locally and in the pipeline:
 
 ## 8. CI/CD (GitHub Actions)
 
-The site published to GitHub Pages = the repository itself after the build, cleaned.
+The project exists in two versions, each in its own branch (`fable`, `opus`), `main` is the common ground
+of both and is never published. Both versions go to ONE GitHub Pages site, each to its own directory:
+
+| branch  | url                                    |
+| ------- | -------------------------------------- |
+| `fable` | https://stopsopa.github.io/keys/fable/ |
+| `opus`  | https://stopsopa.github.io/keys/opus/  |
+
+https://stopsopa.github.io/keys/ = `.github/pages/index.html` of `main`: page with links to both.
+
+The published site of a version = its branch after the build, cleaned.
 
 1. `tests.yml` - on push (not `main`) / PR: install, build (transpile + typecheck + vite), unit tests, e2e
-   (headless).
-2. `pages.yml` - on push to `main`: install, build, tests, then:
-   1. `cp -R dist/. .` - vite output (built homepage + React demos) laid over the sources, so every page has
+   (headless). The same file in every branch, its name `tests` must stay: `pages.yml` is started by it.
+2. `pages.yml` - one for the whole repository, the file of `main` is the one which runs. Pages are one site
+   per repository and every deployment replaces all of it, so the branches can't deploy on their own. Started
+   by `workflow_run` after `tests` finished green on `fable` or `opus` (such a run always uses the workflow
+   and the permissions of the default branch, so the environment `github-pages` needs no change), or by hand
+   (Actions → pages → Run workflow, branch `main`). A push to `main` deploys nothing. Steps:
+   1. once per branch: checkout of the branch, install, build
+   2. `cp -R dist/. .` - vite output (built homepage + React demos) laid over the sources, so every page has
       the same url as in `xx dev`
-   2. `.github/clean.sh`
-   3. upload the whole directory as the artifact, deploy to GitHub Pages
+   3. `.github/clean.sh`, the directory is the artifact of that version
+   4. both artifacts side by side (`site/fable`, `site/opus`) + the page with links, deployed together
 3. `.github/clean.sh` - removes what must not be published or only adds weight: `node_modules`, `dist`,
-   `__linked`, `var`, reports of Playwright. Runs after the build and the tests, right before the upload.
+   `__linked`, `var`, reports of Playwright. Runs after the build, right before the upload.
    `.git` and other dot files stay: the upload of the artifact skips them. Refuses to run outside of CI
    (without `--force`).
 4. One time setup: repository Settings → Pages → Source: "GitHub Actions".
 
+Every page uses only relative urls (vite `base: "./"`): a version works from any directory.
+
 Same environment for e2e locally and in CI: `scripts/serve.ts`, static server answering from `dist/` first
-and from the root of the project when the file is not there - exactly the result of step 2.1, without
+and from the root of the project when the file is not there - exactly the result of step 2.2, without
 touching the sources. Playwright starts it (`webServer`) in both places.
 
 ## 9. Implementation order
@@ -506,4 +523,5 @@ touching the sources. Playwright starts it (`webServer`) in both places.
 4. **DONE** Demos 5 and 6 (modal, web components).
 5. **DONE** React twins of all demos, homepage with tabs and the table.
 6. **DONE** Unit tests, Playwright tests.
-7. First push to `main`: check the run of `pages.yml` and the published site.
+7. First push to the branch of the version (`fable` / `opus`): check the run of `tests.yml`, then of
+   `pages.yml` and the published site.

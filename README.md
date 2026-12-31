@@ -1,56 +1,43 @@
 # keys
 
-Keyboard shortcuts declared in the DOM. Demos, format of the attribute and its generator:
-https://stopsopa.github.io/keys/
+Keyboard shortcuts declared in the DOM. An element says which shortcut triggers it
+(`<button data-keybinding="save::mod+s">`), the library watches the page and clicks the element when the
+shortcut is pressed.
 
-```html
-<button data-keybinding="save::mod+s|alt+5">Save</button>
+## Two versions
 
-<script type="module">
-  import { activate, formatShortcut } from "./keys.js";
+The same plan ([PLAN.md](PLAN.md)) was implemented twice, independently, by two AI models. Each
+implementation lives in its own branch and is published to its own directory of the same GitHub Pages site:
 
-  const deactivate = activate(); // pressed shortcut clicks its element
-</script>
-```
+| branch                                                 | built by     | demo site                              |
+| ------------------------------------------------------ | ------------ | -------------------------------------- |
+| [`fable`](https://github.com/stopsopa/keys/tree/fable) | Claude Fable | https://stopsopa.github.io/keys/fable/ |
+| [`opus`](https://github.com/stopsopa/keys/tree/opus)   | Claude Opus  | https://stopsopa.github.io/keys/opus/  |
 
-One file without dependencies: `keys/keys.ts`, built to `keys/keys.js` by `pnpm run build`.
+https://stopsopa.github.io/keys/ is a page with links to both.
 
-- `activate({ onDetect, onCreated, onRemoved, roots, autoBindShadowDom, modalSelector })` returns `deactivate()`. Second `activate()`
-  without `deactivate()` throws
-- `onDetect(el, prefix, attrValue, ctx)` returns `"click"`, `"focus"` or anything which is not a string = do nothing
-- `formatShortcut(element)` returns text for a tooltip: `⌘ S` on macOS, `Ctrl+S` elsewhere
-- React: `useEffect(() => activate(), [])`
+**`main` is not a version and is never published.** It holds the common starting point (tooling, the plan,
+placeholders) and the workflow which publishes the two branches. Work happens in `fable` and `opus`.
 
-## When a shortcut is ignored
+Documentation of the library of a version: `keys/README.md` in its branch.
 
-- while typing: in text fields shortcuts without ctrl, meta or alt, and everything typed with AltGr
-- element is disabled, `aria-disabled="true"`, inside of `[inert]`, or not visible (`display: none`, `visibility: hidden`)
-- a modal is open and the element is not inside of the topmost one
-- `keydown` stopped by the page with `stopPropagation()` before it reaches the document
+## How publishing works
 
-Typing in a field inside of a **closed** shadow root can't be recognised: the page sees only the component. Pages with
-such components should use shortcuts with ctrl, meta or alt. On macOS Option + key types characters (`ą`, `@`), a
-shortcut like `alt+a` takes them away also in text fields.
+GitHub Pages is one site per repository and every deployment replaces all of it, so the two branches can't
+deploy on their own: one would overwrite the other. One workflow builds both and deploys them together:
+[.github/workflows/pages.yml](.github/workflows/pages.yml) of `main`.
 
-## Web components and shadow DOM
+1. push to `fable` or `opus` runs the workflow `tests` of that branch (`.github/workflows/tests.yml`: build,
+   unit tests, Playwright)
+2. when it is green, `pages` starts (`workflow_run`). It always runs from `main`, whatever branch was
+   pushed, so the branches need no deployment workflow and the `github-pages` environment needs no change
+3. it builds **both** branches (each with its own versions of node and pnpm) and puts them side by side:
+   `site/fable`, `site/opus`, plus [.github/pages/index.html](.github/pages/index.html) as the root page
+4. the whole `site/` is deployed
 
-Open shadow roots are found automatically, also nested ones and those of components added or defined later.
+- red tests = nothing is deployed, the site stays as it was
+- a push to `main` deploys nothing. To publish by hand: Actions → pages → Run workflow (branch `main`)
+- the workflow `tests` must keep its name in both branches: `pages` is started by that name
+- both versions use only relative urls, that is why they work from a subdirectory
 
-**Shortcut inside of your web component doesn't work?** Two kinds of shadow roots can't be found, give them in `roots`:
-
-- closed ones (`mode: "closed"`), when the component hands its root over
-- created by `attachShadow()` called on an element which is already on the page: browsers don't report it
-
-```js
-activate({ roots: [shadowRoot] });
-```
-
-Shadow root created after `activate()`: call `deactivate()` and `activate({ roots })` again.
-
-`activate({ autoBindShadowDom: false })` turns the search off: only the document and `roots` are tracked. Useful when
-the page adds a lot of elements all the time: every added part of it is searched, and changes inside of all found
-shadow roots are observed, also of components which have nothing to do with shortcuts.
-
-## Development
-
-`xx help`. Design: [PLAN.md](PLAN.md), decisions: [DECIDED.md](DECIDED.md).
+One time setup: repository Settings → Pages → Source: "GitHub Actions".
